@@ -8,6 +8,13 @@ import { env } from "@/server/env";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = {
+  // Paylaşım önizlemeleri (WhatsApp vb.) için mutlak adres: APP_URL, ör. https://payimiztr.com
+  metadataBase: new URL(env.appUrl),
+  openGraph: {
+    type: "website", locale: "tr_TR", siteName: brand.name, title: `${brand.name} · ${brand.tagline}`, description: brand.description,
+    images: [{ url: "/brand/og.png", width: 1200, height: 630, alt: brand.name }],
+  },
+  twitter: { card: "summary_large_image", title: `${brand.name} · ${brand.tagline}`, description: brand.description, images: ["/brand/og.png"] },
   title: { default: `${brand.name} · ${brand.tagline}`, template: `%s · ${brand.name}` },
   description: brand.description,
   manifest: "/manifest.webmanifest",

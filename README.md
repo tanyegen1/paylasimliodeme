@@ -21,6 +21,15 @@ Teknik adlar (veritabanı `payimiz_*`, Render hizmeti `payimiz`) eski proje adı
 
 Bu kurulum **DEMO** içindir (örnek kişiler, sandbox ödeme, gerçek para yok). Ücretsiz planın sınırları Render'ın fiyat sayfasında yazar; ücretsiz sunucu bir süre kullanılmayınca uyur ve ilk açılış yavaş olabilir, ücretsiz veritabanının da süresi sınırlı olabilir. Yüklenen fiş fotoğrafları kalıcı değildir (sunucu yeniden başlayınca silinir).
 
+## Alan adı: payimiztr.com
+
+1. Render panelinde `payimiz` web hizmetini aç → **Settings → Custom Domains → Add Custom Domain**.
+   `payimiztr.com` ve `www.payimiztr.com` adreslerini ekle.
+2. Render her biri için girilmesi gereken DNS kaydını (tür ve değer) gösterir. Bu değerleri alan adını aldığın
+   firmanın DNS panelinde **aynen** oluştur. Aynı ad için eski A/AAAA/CNAME kayıtları varsa sil.
+3. Render'da **Verify** de. DNS yayılması birkaç dakika ile birkaç saat sürebilir; HTTPS sertifikasını Render kendisi alır.
+4. `render.yaml` içinde `APP_URL=https://payimiztr.com` tanımlı: davet ve ödeme bağlantıları bu adresle üretilir.
+
 ## GitHub'da çalıştır (Codespaces)
 
 [![GitHub Codespaces'ta aç](https://github.com/codespaces/badge.svg)](https://codespaces.new/tanyegen1/paylasimliodeme)
