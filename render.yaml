@@ -10,8 +10,8 @@ services:
     name: payimiz
     runtime: node
     buildCommand: npm ci && npm run build
-    # Her yayından önce: veritabanı güncellemeleri + eski demo verisinin temizliği (ücretli hizmetlerde çalışır)
-    preDeployCommand: npm run db:migrate && npm run db:cleanup-demo
+    # Her yayından önce veritabanı güncellemeleri (ücretli hizmetlerde çalışır)
+    preDeployCommand: npm run db:migrate
     startCommand: npx next start
     healthCheckPath: /login
     # Alan adı: Render www.paydatr.com'u da ekler ve paydatr.com'a yönlendirir. DNS kayıtlarını panel gösterir.
@@ -35,11 +35,7 @@ services:
         generateValue: true
       - key: CRON_SECRET
         generateValue: true
-      - key: PAYMENT_WEBHOOK_SECRET
-        generateValue: true
-      # Canlı ortam: demo kapalı, gerçek para hareketi yok (ödeme IBAN + bildirim + alıcı onayıyla)
-      - key: DEMO_MODE
-        value: "false"
+      # Gerçek para hareketi yok: ödeme IBAN + "ödeme yaptım" bildirimi + alıcı onayıyla
       - key: PAYMENT_PROVIDER
         value: none
       - key: OCR_PROVIDER
@@ -59,5 +55,5 @@ services:
 
 databases:
   - name: payimiz-db
-    databaseName: payimiz_demo # yalnızca ilk kurulum adı; değiştirilemez, içeriği canlı veridir
+    databaseName: payimiz_demo # Render'daki ilk kurulum adı; değiştirilemez. Adına rağmen içeriği CANLI veridir.
     user: payimiz

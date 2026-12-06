@@ -41,9 +41,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <style id="pz-themes" dangerouslySetInnerHTML={{ __html: CSS }} />
       </head>
       <body className="font-sans">
-        {env.demoMode && (
-          <div role="status" className="bg-warm-50 px-4 py-1.5 text-center text-xs font-semibold text-warm-700">{t("demo.banner")}</div>
-        )}
         {children}
         <script dangerouslySetInnerHTML={{ __html: `if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))}` }} />
       </body>

@@ -8,10 +8,6 @@ export const tr = {
     cancel: "Vazgeç", copy: "Kopyala", copied: "Kopyalandı", you: "sen", all: "Tümü", done: "Tamam",
   },
   nav: { label: "Ana gezinme", home: "Ana Sayfa", groups: "Gruplar", add: "Harcama ekle", addShort: "Ekle", activity: "Hareketler", profile: "Profil", unread: "Okunmamış bildirim var" },
-  demo: {
-    banner: "DEMO ortamı · Buradaki kişiler ve tutarlar örnektir, gerçek para hareketi yoktur.",
-    loginTitle: "Demo hesabıyla gez", loginBody: "Örnek gruplarla dolu hazır hesaplar. Yalnızca demo ortamında görünür.",
-  },
   landing: {
     h1a: "Hesabı paylaş.", h1b: "Kolayca ödeş.",
     lead: "Ev, tatil ya da yemek… Harcamaları yaz, kimin payı ne görün, arkadaşlarınla bir bağlantıyla ödeşin.",
@@ -175,7 +171,6 @@ export const tr = {
   payments: {
     emptyTitle: "Henüz ödeme yok", emptyBody: "“Kim kime” bölümünden ödeşebilir ya da ödeme isteyebilirsin.",
     manualOnly: "Ödemeler şimdilik banka uygulamandan IBAN ile yapılıyor. Ödeyen bildirir, alan onaylar. Uygulama içinden otomatik doğrulanan ödeme henüz yok.",
-    sandboxNote: "DEMO ödeme simülatörü açık. Buradaki “sağlayıcı ödemeleri” gerçek para hareketi değildir.",
     awaitingConfirm: "Onay bekleyen bildirimler", confirm: "Ödemeyi aldım, onayla", reject: "Ulaşmadı", rejectConfirm: "Bu ödemenin sana ulaşmadığını bildirmek istiyor musun? Borç açık kalır.",
     waitingFor: "{name} onayı bekleniyor.", viaLink: "ödeme bağlantısından",
     proofNote: "Onaylamadan önce banka hesabını kontrol et. Bildirim ya da dekont görseli tek başına ödeme kanıtı değildir.",
@@ -194,8 +189,8 @@ export const tr = {
     processingTitle: "Ödemen işleniyor", processingBody: "Sonucu ödeme sağlayıcısından bekliyoruz. Bu sırada ikinci bir ödeme başlatılamaz.", refresh: "Durumu yenile",
     failedTitle: "Son ödeme denemesi tamamlanamadı", failedBody: "Borcun değişmedi, hesabından para çekilmediyse yeniden deneyebilirsin.",
     reportedBody: "{amount} için bildirimin {to} onayını bekliyor.", sentTitle: "Bildirimin iletildi", sentBody: "{to} ödemeyi görünce onaylayacak; o zaman borcun kapanır.",
-    withProvider: "Uygulama üzerinden öde", sandboxWarn: "Bu bir DEMO simülatörüdür. Gerçek banka bağlantısı yoktur, para hareketi olmaz.",
-    amount: "Tutar", fee: "İşlem ücreti", total: "Toplam", methods: "Desteklenen yöntem", methodSandbox: "Demo banka simülatörü",
+    withProvider: "Uygulama üzerinden öde",
+    amount: "Tutar", fee: "İşlem ücreti", total: "Toplam", methods: "Desteklenen yöntem", methodTest: "Test ödeme yöntemi",
     goProvider: "Onay sayfasına git", providerNote: "Onay, ödeme sağlayıcısının sayfasında yapılır. Banka şifren ya da kart bilgin burada istenmez.",
     orManual: "Ya da kendi bankandan gönder", manualTitle: "Kendi bankandan gönder", manualLead: "Parayı banka uygulamandan {to} hesabına gönder, sonra buradan bildir.",
     showIban: "{to} IBAN bilgisini göster", recipient: "Alıcı", copyIban: "IBAN'ı kopyala", copyAmount: "Tutarı kopyala",
@@ -205,13 +200,6 @@ export const tr = {
     proposeTitle: "Şu an ödeyemiyorum, tarih önermek istiyorum", proposeDate: "Önerdiğin tarih", proposeHint: "{to} kabul ederse o güne kadar hatırlatma almazsın. Borç tutarı değişmez.", proposeSubmit: "Tarih öner",
     proposal_pending: "{date} önerin {to} yanıtını bekliyor.", proposal_accepted: "{date} önerin kabul edildi.", proposal_declined: "{date} önerin kabul edilmedi.",
     openGroup: "Grubu aç", scopeNote: "Bu bağlantı yalnızca bu ödeme talebini gösterir; gruptaki diğer bilgilere erişim vermez.",
-  },
-  sandbox: {
-    badge: "DEMO · gerçek ödeme değil", title: "Ödeme onay simülatörü",
-    body: "Gerçek bir entegrasyonda bu adım yetkili ödeme sağlayıcısının kendi güvenli sayfasında gerçekleşir. Burada yalnızca sonucun uygulamaya imzalı webhook ile nasıl ulaştığı sınanır.",
-    status: "Durum", st_initiated: "Onay bekliyor", st_succeeded: "Onaylandı", st_failed: "Reddedildi", st_reversed: "Geri alındı",
-    approve: "Ödemeyi onayla (demo)", decline: "Reddet (demo)", reverse: "Ödemeyi geri al (demo)",
-    delivered: "Sonuç uygulamaya iletildi. Geri dönülüyor…", notDelivered: "Webhook iletilemedi; uygulama durumu sağlayıcıdan sorgulayacak. Geri dönülüyor…",
   },
   members: {
     title: "Gruptakiler ({n})", admin: "Yönetici", member: "Üye", guest: "Misafir", notJoined: "Henüz katılmadı", left: "ayrıldı", couple: "{name} ile birlikte",
@@ -247,7 +235,6 @@ export const tr = {
     photo: "Fiş fotoğrafı ekle", photoChange: "Fotoğrafı değiştir", takePhoto: "Fotoğraf çek", fromGallery: "Galeriden seç",
     photoUnreadable: "Bu fotoğraf açılamadı. Başka bir fotoğraf seç ya da fişi yeniden çek.", uploading: "Yükleniyor…", reading: "Fiş okunuyor…",
     ocrNone: "Otomatik fiş okuma bu kurulumda etkin değil. Fotoğrafı belge olarak ekleyip kalemleri elle girebilirsin.",
-    ocrDemo: "DEMO: Fotoğrafın okunmuyor; ne yüklersen yükle aynı örnek fiş doldurulur.",
     ocrDone: "Fiş okundu. Kaydetmeden önce kalemleri kontrol et.", ocrUncertain: "{n} kalem belirsiz okundu.",
     title: "Başlık", titlePh: "Örn. Cuma yemeği", items: "Kalemler", qty: "Adet",
     uncertain: "Belirsiz okundu, kontrol et", markOk: "Doğru", uncertainShort: "Belirsiz", uncertainCount: "{n} kalem kontrol bekliyor",

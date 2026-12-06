@@ -12,10 +12,10 @@ const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number) => 
 const SESSION_DAYS = 90;
 
 export type User = {
-  id: string; display_name: string; email: string | null; is_guest: boolean; is_demo: boolean;
+  id: string; display_name: string; email: string | null; is_guest: boolean;
   iban: string | null; iban_holder: string | null; timezone: string; marketing_opt_in: boolean; created_at: Date;
 };
-const USER_COLS = "id, display_name, email, is_guest, is_demo, iban, iban_holder, timezone, marketing_opt_in, created_at";
+const USER_COLS = "id, display_name, email, is_guest, iban, iban_holder, timezone, marketing_opt_in, created_at";
 
 const nameSchema = z.string().trim().min(1, "name_required").max(60);
 const emailSchema = z.string().trim().toLowerCase().email().max(254);

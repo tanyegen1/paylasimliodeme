@@ -13,7 +13,7 @@ export type GroupType = (typeof GROUP_TYPES)[number];
 export type Group = {
   id: string; name: string; type: GroupType; currency: string; simplify_debts: boolean;
   settle_schedule: string; settle_date: string | null; start_date: string | null; end_date: string | null;
-  is_demo: boolean; settled_at: Date | null; archived_at: Date | null; created_at: Date; created_by: string | null;
+  settled_at: Date | null; archived_at: Date | null; created_at: Date; created_by: string | null;
 };
 export type Member = {
   id: string; group_id: string; user_id: string | null; display_name: string; role: "admin" | "member" | "guest";
@@ -54,13 +54,13 @@ export async function createGroup(userId: string, raw: unknown): Promise<Group> 
   const input = parse(groupSchema, raw);
   if (input.settleSchedule === "date" && !input.settleDate) throw new AppError("settle_date_required");
   if (input.startDate && input.endDate && input.endDate < input.startDate) throw new AppError("date_range_invalid");
-  const user = await q1(`select display_name, is_demo from users where id=$1`, [userId]);
+  const user = await q1(`select display_name from users where id=$1`, [userId]);
   if (!user) throw forbidden();
   const group = await tx(async (db) => {
     const g = await q1<Group>(
-      `insert into groups (name, type, currency, start_date, end_date, settle_schedule, settle_date, created_by, is_demo)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
-      [input.name, input.type, input.currency, input.startDate ?? null, input.endDate ?? null, input.settleSchedule, input.settleDate ?? null, userId, user.is_demo], db);
+      `insert into groups (name, type, currency, start_date, end_date, settle_schedule, settle_date, created_by)
+       values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`,
+      [input.name, input.type, input.currency, input.startDate ?? null, input.endDate ?? null, input.settleSchedule, input.settleDate ?? null, userId], db);
     const owner = await q1(`insert into members (group_id, user_id, display_name, role, position) values ($1,$2,$3,'admin',0) returning id`, [g!.id, userId, user.display_name], db);
     const names = new Set([user.display_name.toLocaleLowerCase("tr")]);
     let pos = 1;

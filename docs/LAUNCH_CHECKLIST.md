@@ -41,4 +41,3 @@ Bu liste bitmeden uygulama gerçek kullanıcıya açılmamalıdır. Ücretli ser
 - [ ] Gerçek cihazlarda (iOS Safari, Android Chrome) deneme; sesle ekleme bu cihazlarda sınansın.
 - [ ] Bildirim kanalları (push / e-posta) ve gerekirse WhatsApp Business şablonları.
 - [ ] İngilizce yerelleştirme.
-- [ ] Demo modunun üretim dağıtımında kapalı olduğu doğrulansın.

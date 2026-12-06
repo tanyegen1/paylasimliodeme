@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { demoLoginAction, loginAction, registerAction, startGuestAction } from "@/app/actions";
+import { loginAction, registerAction, startGuestAction } from "@/app/actions";
 import { ErrorText, Field, useAct } from "@/components/client";
 import { Notice } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
 type Mode = "start" | "login" | "register";
 
-export function AuthForms({ next, initial, demoUsers }: { next: string; initial: Mode; demoUsers: { id: string; display_name: string }[] }) {
+export function AuthForms({ next, initial }: { next: string; initial: Mode }) {
   const [mode, setMode] = useState<Mode>(initial);
   const [f, setF] = useState({ name: "", email: "", password: "", terms: false, marketing: false });
   const { pending, error, run, setError } = useAct();
@@ -53,17 +53,6 @@ export function AuthForms({ next, initial, demoUsers }: { next: string; initial:
         <ErrorText>{error}</ErrorText>
         <button className="btn-primary" disabled={pending}>{pending ? t("common.wait") : t(`auth.submit_${mode}`)}</button>
       </form>
-      {demoUsers.length > 0 && (
-        <section className="mt-8 rounded-3xl bg-warm-50 p-5 ring-1 ring-warm-200">
-          <p className="text-sm font-bold text-warm-700">{t("demo.loginTitle")}</p>
-          <p className="mt-1 text-xs text-warm-700">{t("demo.loginBody")}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {demoUsers.map((u) => (
-              <button key={u.id} type="button" className="btn-secondary btn-sm" disabled={pending} onClick={() => run(() => demoLoginAction(u.id), done)}>{u.display_name}</button>
-            ))}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

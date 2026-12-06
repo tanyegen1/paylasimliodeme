@@ -7,7 +7,7 @@ Her dış servis bir adaptörün arkasındadır. Anahtar yoksa ilgili özellik k
 Durum: gerçek sağlayıcı **bağlı değil**. Uygulamanın FAST'e ya da açık bankacılığa doğrudan erişimi yoktur.
 
 - `PAYMENT_PROVIDER=none` (varsayılan): IBAN göster → kullanıcı kendi bankasından gönderir → "Ödeme yaptım" → alıcı onaylar.
-- `PAYMENT_PROVIDER=sandbox`: uygulama içi DEMO simülatörü. Üretimde yalnızca `DEMO_MODE=true` iken açılır.
+- `PAYMENT_PROVIDER=sandbox`: yalnızca otomatik testlerde (`NODE_ENV=test`) açılan sahte sağlayıcı; canlıda hiçbir ayarla açılmaz.
 
 Gerçek sağlayıcı eklemek için `src/server/providers/payment.ts` içindeki `PaymentProvider` arayüzü, yetkili bir ödeme kuruluşunun ya da bankanın **belgelenmiş** API'siyle uygulanır:
 
@@ -25,7 +25,7 @@ Banka şifresi, OTP, kart numarası ya da CVV uygulamada toplanmaz; onay sağlay
 
 ## Fiş okuma (OCR) ve metinden taslak
 
-- `OCR_PROVIDER=none | demo | anthropic`, `NLP_PROVIDER=rules | anthropic`
+- `OCR_PROVIDER=none | anthropic`, `NLP_PROVIDER=rules | anthropic`
 - `anthropic` için `ANTHROPIC_API_KEY` gerekir; model `ANTHROPIC_MODEL` ile değiştirilebilir (varsayılan `claude-opus-5-5`). Anahtar yalnızca sunucuda okunur.
 - Adaptör: `src/server/providers/ai.ts`. Çıktı şemayla doğrulanır; görsel ve metin "güvenilmeyen veri" olarak işlenir; model yalnızca taslak üretir, kayıt ya da ödeme başlatamaz. Paylar her zaman sunucuda yeniden hesaplanır.
 - Bu adaptör anahtar olmadığı için canlı çağrıyla **sınanmadı**. İlk kurulumda gerçek fişlerle doğruluk ölçülmeli ve görsellerin üçüncü tarafa aktarımı aydınlatma metnine eklenmelidir.

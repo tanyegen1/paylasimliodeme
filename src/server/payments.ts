@@ -348,7 +348,7 @@ export async function getPayLink(token: string) {
     toName: to!.display_name as string, hasIban: !!to!.has_iban, amount: r.amount_minor, paid, reported: Number(reported!.s),
     remaining: Math.max(0, r.amount_minor - paid), currency: r.currency, status: r.status, note: r.note, expiresAt: r.expires_at,
     proposedDate: r.proposed_date, proposalStatus: r.proposal_status, expenses,
-    provider: provider ? { id: provider.id, isDemo: provider.isDemo, methods: provider.methods, fee: provider.quoteFee(Math.max(0, r.amount_minor - paid), r.currency) } : null,
+    provider: provider ? { id: provider.id, methods: provider.methods, fee: provider.quoteFee(Math.max(0, r.amount_minor - paid), r.currency) } : null,
     attemptStatus: (attempt?.status ?? null) as string | null,
   };
 }

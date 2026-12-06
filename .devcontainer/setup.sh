@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Codespace ilk oluşturulduğunda bir kez çalışır: bağımlılıklar, ayarlar, demo verisi, derleme.
+# Codespace ilk oluşturulduğunda bir kez çalışır: bağımlılıklar, ayarlar, veritabanı tabloları, derleme.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -10,13 +10,11 @@ if [ ! -f .env.local ]; then
 DATABASE_URL=${DATABASE_URL}
 APP_SECRET=$(node -e 'console.log(require("crypto").randomBytes(32).toString("hex"))')
 CRON_SECRET=$(node -e 'console.log(require("crypto").randomBytes(16).toString("hex"))')
-DEMO_MODE=true
-PAYMENT_PROVIDER=sandbox
-PAYMENT_WEBHOOK_SECRET=$(node -e 'console.log(require("crypto").randomBytes(16).toString("hex"))')
-OCR_PROVIDER=demo
+PAYMENT_PROVIDER=none
+OCR_PROVIDER=none
 NLP_PROVIDER=rules
 ANALYTICS_PROVIDER=db
-STORAGE_DIR=./storage/demo
+STORAGE_DIR=./storage
 SERVER_ACTIONS_ALLOWED_ORIGINS=*.app.github.dev
 ENV
 fi
@@ -27,6 +25,6 @@ for i in $(seq 1 30); do
   echo "Veritabanı bekleniyor…"; sleep 2
 done
 
-npm run db:seed:demo
+npm run db:migrate
 npm run build
 echo "Kurulum tamam. Uygulama başlatılıyor…"

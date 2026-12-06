@@ -12,7 +12,7 @@ import { t } from "@/lib/i18n";
 
 export function PayClient(p: {
   token: string; currency: string; remaining: number; reported: number; toName: string; hasIban: boolean; failed: boolean;
-  provider: { id: string; isDemo: boolean; methods: { id: string; labelKey: string }[]; fee: number } | null; proposedDate: string | null; proposalStatus: string | null;
+  provider: { id: string; methods: { id: string; labelKey: string }[]; fee: number } | null; proposedDate: string | null; proposalStatus: string | null;
 }) {
   const router = useRouter();
   const { pending, error, run, setError } = useAct();
@@ -35,14 +35,13 @@ export function PayClient(p: {
 
       {left > 0 && p.provider && (
         <section className="card grid gap-3">
-          <div className="row"><h2>{t("pay.withProvider")}</h2>{p.provider.isDemo && <Badge tone="warn">DEMO</Badge>}</div>
-          {p.provider.isDemo && <p className="text-sm text-warm-700">{t("pay.sandboxWarn")}</p>}
+          <div className="row"><h2>{t("pay.withProvider")}</h2></div>
           <ul className="grid gap-1 text-sm">
             <li className="row"><span>{t("pay.amount")}</span><b>{formatMoney(left, p.currency)}</b></li>
             <li className="row"><span>{t("pay.fee")}</span><b>{formatMoney(p.provider.fee, p.currency)}</b></li>
             <li className="row border-t border-paper-line pt-1 text-base"><span className="font-semibold">{t("pay.total")}</span><b>{formatMoney(left + p.provider.fee, p.currency)}</b></li>
           </ul>
-          <p className="muted text-xs">{t("pay.methods")}: {p.provider.methods.map((m) => t(m.labelKey as "pay.methodSandbox")).join(", ")}</p>
+          <p className="muted text-xs">{t("pay.methods")}: {p.provider.methods.map((m) => t(m.labelKey as "pay.methodTest")).join(", ")}</p>
           <button className="btn-primary" disabled={pending} onClick={() => run(() => startPaymentAction(p.token, { amount: left, idempotencyKey: idem }), (d) => { window.location.href = d.redirectUrl; })}>{t("pay.goProvider")}</button>
           <p className="muted text-xs">{t("pay.providerNote")}</p>
         </section>

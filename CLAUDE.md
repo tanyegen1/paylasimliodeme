@@ -3,7 +3,7 @@
 ## Kimlik — unutma
 - **Ürün adı (kullanıcıya görünen): Payda.** Logo ve yazı "Payda / Logo kullanım rehberi v2.0"ya göre.
 - **Alan adı: paydatr.com.** Bağlantılar `APP_URL=https://paydatr.com` ile üretilir (`render.yaml`).
-- **Teknik ad: paydatr.** Paket adı, geliştirme/test/Codespaces veritabanları (`paydatr_dev`, `paydatr_test`, `paydatr_demo`).
+- **Teknik ad: paydatr.** Paket adı, geliştirme/test/Codespaces veritabanları (`paydatr_dev`, `paydatr_test`).
 - Eski adlar **kullanılmaz**: "Payımız", "payimiztr.com". Yeni metin, örnek ya da belgeye yazma.
 - Bilerek eski kalanlar (değiştirme): Render hizmet/veritabanı adları `payimiz`, `payimiz-db` (değiştirmek Render'da
   yeni kaynak açar); çerez adları `pz_s`, `pz_theme` (değiştirmek herkesin oturumunu ve tema seçimini sıfırlar);
@@ -17,14 +17,16 @@
 
 ## İçerik kuralları
 - Arayüz dili Türkçe; tüm metinler `src/locales/tr.ts`.
-- Örnek ve demo verilerde **"Ece" adı kullanılmaz** (kullanıcı isteği). Örnek kişiler: Tan, Zeynep, Can, Defne, Mert.
+- **Demo yok:** demo hesabı, demo verisi, demo şeridi ya da sahte ödeme/fiş ekranı geri eklenmez (kullanıcı kararı).
+  Testlerdeki sahte ödeme sağlayıcısı yalnızca `NODE_ENV=test` iken açılır.
+- Örneklerde ve test verilerinde **"Ece" adı kullanılmaz** (kullanıcı isteği). Örnek kişiler: Tan, Zeynep, Can, Defne, Mert.
 - Gecikmiş borçlarda utandırıcı/yargılayıcı dil yok. Renk tek başına anlam taşımaz (her zaman metin de olur).
 - Ödeme: gerçek sağlayıcı yok; manuel beyan, alıcı onayı ve sağlayıcı doğrulaması ayrı etiketlerle gösterilir.
 
 ## Canlı ortam (Render, ücretli)
 - `render.yaml`: plan satırı bilerek yok (Render panelde seçilen planı korur). Veritabanı **free olmamalı**
   (ücretsiz veritabanı 30 gün sonra silinir, yedeklenmez).
-- Yayından önce: `npm run db:migrate && npm run db:cleanup-demo` (demo hesaplarını canlıdan kaldırır).
+- Yayından önce: `npm run db:migrate`. Render veritabanının adı `payimiz_demo` olarak kaldı (değiştirilemez); içeriği canlı veridir.
 - Zamanlanmış işler uygulama içinde (`src/instrumentation.ts`, `RUN_JOBS=true`); ayrı cron hizmeti yok.
 - Fiş fotoğrafları kalıcı diskte: `STORAGE_DIR=/var/data/uploads`.
 - E-posta servisi yok: parola sıfırlama Render Shell'den `npm run user:reset-password -- <e-posta>`.
@@ -32,5 +34,4 @@
 - Şirket giderleri "İş / Şirket" grup türüyle tutulur (`work`).
 
 ## Komutlar
-- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:demo`, `npm run test:e2e:company`
-- Demo verisi yalnızca adı "demo" içeren veritabanına ve `DEMO_MODE=true` ile yazılır: `npm run db:seed:demo`
+- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`

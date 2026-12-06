@@ -13,7 +13,7 @@ Görünen ad **Payda**, alan adı **paydatr.com**, teknik ad **paydatr**. Yalnı
 
 ## Canlı ortam (Render)
 
-`render.yaml` canlı ortamı tanımlar: demo kapalı, veritabanı güncellemeleri ve demo temizliği her yayından önce
+`render.yaml` canlı ortamı tanımlar: veritabanı güncellemeleri her yayından önce
 çalışır, zamanlanmış işler uygulama içinde saatte bir döner, fiş fotoğrafları kalıcı diskte (`/var/data`) tutulur.
 
 1. Render panelinde **payimiz-db** veritabanının planı **Free olmamalı**. Ücretsiz veritabanı 30 gün sonra sona erer,
@@ -32,19 +32,16 @@ Görünen ad **Payda**, alan adı **paydatr.com**, teknik ad **paydatr**. Yalnı
 3. Render'da **Verify** de. DNS yayılması birkaç dakika ile birkaç saat sürebilir; HTTPS sertifikasını Render kendisi alır.
 4. `render.yaml` içinde `APP_URL=https://paydatr.com` tanımlı: davet ve ödeme bağlantıları bu adresle üretilir.
 
-## GitHub'da çalıştır (Codespaces)
+## GitHub'da geliştirme ortamı (Codespaces)
 
 [![GitHub Codespaces'ta aç](https://github.com/codespaces/badge.svg)](https://codespaces.new/tanyegen1/paylasimliodeme)
 
-1. Yukarıdaki düğmeye bas, açılan sayfada **Create codespace**'e tıkla.
-2. İlk açılış birkaç dakika sürer: veritabanı kurulur, demo verisi yüklenir, uygulama derlenir.
-3. Uygulama yeni sekmede açılır. Açılmazsa alttaki **Ports** sekmesinde 3000 numaralı satırdaki küre simgesine tıkla.
-4. Giriş ekranında **Demo hesabıyla gez** bölümünden bir isim seç.
+Geliştirme ve deneme için: kendi boş veritabanıyla açılır, canlı veriye bağlanmaz.
 
-Bu kurulum yalnızca **demo** içindir: örnek kişiler, sandbox ödeme (gerçek para yok), örnek fiş okuma.
-Codespace bir süre kullanılmayınca kendiliğinden durur; tekrar açınca uygulama yeniden başlar.
-Bağlantıyı başkalarıyla paylaşmak için **Ports** sekmesinde 3000'e sağ tıklayıp görünürlüğü **Public** yap; bağlantı codespace açıkken çalışır.
-Codespaces kişisel hesaplarda aylık ücretsiz kullanım kotasıyla gelir; kota ve fiyatlar için GitHub'ın Codespaces faturalandırma sayfasına bak.
+1. Yukarıdaki düğmeye bas, açılan sayfada **Create codespace**'e tıkla.
+2. İlk açılış birkaç dakika sürer: bağımlılıklar kurulur, veritabanı tabloları oluşur, uygulama derlenir.
+3. Uygulama yeni sekmede açılır. Açılmazsa alttaki **Ports** sekmesinde 3000 numaralı satırdaki küre simgesine tıkla.
+4. **Kayıt** sekmesinden bir hesap aç.
 
 Uygulama durursa terminalde: `bash .devcontainer/start.sh`
 
@@ -74,20 +71,6 @@ npm run db:migrate
 npm run dev                      # http://localhost:3000
 ```
 
-### Demo ortamı (ayrı veritabanı)
-
-Demo verisi gerçek hesaplarla aynı veritabanına yazılamaz; betik, `DEMO_MODE=true` ve adında "demo" geçen bir veritabanı ister.
-
-```bash
-createdb -O paydatr paydatr_demo
-export DEMO_MODE=true DATABASE_URL=postgres://paydatr:paydatr@localhost:5432/paydatr_demo
-export PAYMENT_PROVIDER=sandbox PAYMENT_WEBHOOK_SECRET=yerel-demo-anahtari OCR_PROVIDER=demo APP_URL=http://localhost:3001
-npm run db:seed:demo
-npm run build && npx next start -p 3001
-```
-
-Giriş ekranındaki demo hesap düğmeleriyle (Tan, Zeynep, Can, Defne, Mert) "Kadıköy Ev", "Bodrum Hafta Sonu" ve "Cuma Yemeği" gruplarını gezebilirsiniz. Her sayfada DEMO şeridi görünür.
-
 ### Zamanlanmış işler
 
 Tekrarlayan giderler, hatırlatmalar ve süresi dolan talepler için günde en az bir kez:
@@ -103,7 +86,8 @@ ya da `npm run jobs:run`. İşler tekrar çalıştırılmaya dayanıklıdır. Za
 ```bash
 npm test                 # 62 test: hesap motoru + PostgreSQL üzerinde servis testleri (paydatr_test)
 npm run test:e2e         # mobil tarayıcı: davet → katılım → harcama → ödeş (uygulama :3000'de açıkken)
-npm run test:e2e:demo    # demo ortamı: sandbox ödeme, fiş, OCR, metinden taslak (:3001'de açıkken)
+npm run test:e2e:features  # ortak fiş, galeriden fotoğraf yükleme, metinden taslak (uygulama :3000'de açıkken)
+npm run test:e2e:company   # şirket giderleri: kayıt, davet, gider, çıkış/giriş, CSV
 ```
 
 Sonuçlar ve özellik durumu: [`docs/STATUS.md`](docs/STATUS.md). Entegrasyon kurulumu: [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md). Yayın öncesi işler: [`docs/LAUNCH_CHECKLIST.md`](docs/LAUNCH_CHECKLIST.md).

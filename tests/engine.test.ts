@@ -177,6 +177,14 @@ describe("bakiyeler", () => {
 
 describe("Türkçe metinden taslak (kural tabanlı)", () => {
   const members = ["Tan", "Zeynep", "Can", "Defne"];
+  it("Türkçe harfle başlayan/biten kelimeler tanınır (üçümüz, ödedim, aldım, ısmarladım)", () => {
+    expect(parseExpenseText("Taksiye 300 TL verdim, üçümüze böl", members).participantCount).toBe(3);
+    expect(parseExpenseText("Yemeği ben ödedim 900 TL", members).payerName).toBe("ben");
+    expect(parseExpenseText("Kahveleri ben aldım 240 TL", members).payerName).toBe("ben");
+    expect(parseExpenseText("Tatlıları ısmarladım 180 TL", members).payerName).toBe("ben");
+    expect(parseExpenseText("Müzeye 400 TL verdim", members).category).toBe("fun");
+    expect(parseExpenseText("Ödülümüze 300 TL verdim", members).participantCount).toBeNull(); // "dördümüz" değil
+  });
   it("örnek cümle", () => {
     const d = parseExpenseText("Markete 1.240 lira verdim. Dördümüze böl ama temizlik malzemelerinin 200 lirasını Zeynep'e yazma.", members);
     expect(d.amountMinor).toBe(124000);

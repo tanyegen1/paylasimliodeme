@@ -1,4 +1,4 @@
-// Şirket giderleri senaryosu (canlı ortam ayarlarıyla, DEMO_MODE kapalı):
+// Şirket giderleri senaryosu (canlı ortam ayarlarıyla):
 // Kurucu e-postayla kaydolur → "İş / Şirket" grubu kurar → Yunus ve Kerem davetle e-postayla katılır →
 // herkes gider ekler → herkes tüm giderleri görür → çıkış/giriş sonrası veriler yerinde → CSV dışa aktarım (premium).
 // Çalıştırma: uygulama BASE_URL'de açıkken `node e2e/company-flow.mjs` (PREMIUM_EMAILS=kurucu e-postası).

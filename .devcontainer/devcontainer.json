@@ -1,5 +1,5 @@
 {
-  "name": "Payda (demo)",
+  "name": "Payda (geliştirme)",
   "dockerComposeFile": "docker-compose.yml",
   "service": "app",
   "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",

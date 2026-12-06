@@ -77,7 +77,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
         <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl ${GROUP_TILE[group.type]}`}>{GROUP_EMOJI[group.type]}</span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate !text-[1.35rem]">{group.name}</h1>
-          <div className="mt-0.5 flex items-center gap-2"><AvatarStack names={active.map((m) => m.display_name)} max={5} /><span className="whitespace-nowrap text-xs font-semibold text-ink-mute">{t("groups.members", { n: active.length })}</span>{group.is_demo && <Badge tone="warn">DEMO</Badge>}</div>
+          <div className="mt-0.5 flex items-center gap-2"><AvatarStack names={active.map((m) => m.display_name)} max={5} /><span className="whitespace-nowrap text-xs font-semibold text-ink-mute">{t("groups.members", { n: active.length })}</span></div>
         </div>
         <Link href={`/groups/${id}?tab=settings`} aria-label={t("settings.title")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-card text-ink-soft shadow-card ring-1 ring-paper-line transition active:scale-95"><Settings aria-hidden className="h-5 w-5" /></Link>
       </header>
@@ -287,7 +287,6 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     return (
       <div className="mt-6 grid gap-4">
         {!provider && <Notice>{t("payments.manualOnly")}</Notice>}
-        {provider?.isDemo && <Notice tone="warn">{t("payments.sandboxNote")}</Notice>}
         {openReports.length > 0 && (
           <section>
             <h2 className="section-title !mt-0">{t("payments.awaitingConfirm")}</h2>

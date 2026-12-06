@@ -14,7 +14,6 @@ export type ProviderEvent = { eventId: string; providerRef: string; status: Prov
  */
 export interface PaymentProvider {
   id: string;
-  isDemo: boolean;
   /** Sağlayıcının gerçekten desteklediği yöntemler. Desteklenmeyen iddia yazılmaz. */
   methods: { id: string; labelKey: string }[];
   quoteFee(amountMinor: number, currency: string): number;
@@ -36,11 +35,13 @@ export function verifySignature(rawBody: string, header: string | null, secret: 
   return safeEqual(m[2], hmac(`${m[1]}.${rawBody}`, secret));
 }
 
-/** DEMO simülatörü: uygulama içinde çalışır, gerçek banka/ödeme kuruluşu DEĞİLDİR. */
+/**
+ * Yalnızca OTOMATİK TESTLER için sahte sağlayıcı (NODE_ENV=test). Canlı ortamda hiçbir ayarla açılmaz.
+ * Ödeme güvenliği testleri (çift ödeme engeli, tekrar gelen/sırası bozuk bildirimler) buna dayanır.
+ */
 const sandbox: PaymentProvider = {
   id: "sandbox",
-  isDemo: true,
-  methods: [{ id: "sandbox_bank", labelKey: "pay.methodSandbox" }],
+  methods: [{ id: "test_bank", labelKey: "pay.methodTest" }],
   quoteFee: () => 0,
   async createPayment({ amountMinor, currency, idempotencyKey }) {
     const ref = "sbx_" + randomBytes(12).toString("hex");
@@ -48,7 +49,7 @@ const sandbox: PaymentProvider = {
       `insert into sandbox_payments (ref, amount_minor, currency, idempotency_key) values ($1,$2,$3,$4)
        on conflict (idempotency_key) do update set updated_at = sandbox_payments.updated_at returning ref`, [ref, amountMinor, currency, idempotencyKey]);
     const providerRef = r.rows[0].ref as string;
-    return { providerRef, redirectUrl: `${env.appUrl}/sandbox-pay/${providerRef}` };
+    return { providerRef, redirectUrl: `${env.appUrl}/pay` };
   },
   async fetchStatus(providerRef) {
     const r = await pool.query(`select status, updated_at from sandbox_payments where ref=$1`, [providerRef]);
@@ -73,8 +74,7 @@ const sandbox: PaymentProvider = {
 /** Etkin sağlayıcı. `none` ise null döner: yalnızca IBAN + bildirim + alıcı onayı akışı sunulur. */
 export function getPaymentProvider(): PaymentProvider | null {
   if (env.paymentProvider === "sandbox") {
-    // Demo simülatörü üretimde yalnızca DEMO_MODE açıkken çalışır.
-    if (env.isProd && !env.demoMode) return null;
+    if (process.env.NODE_ENV !== "test") return null;
     if (!env.paymentWebhookSecret) return null;
     return sandbox;
   }

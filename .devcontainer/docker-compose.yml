@@ -1,4 +1,4 @@
-# GitHub Codespaces için: uygulama kapsayıcısı + PostgreSQL. Yalnızca DEMO amaçlıdır.
+# GitHub Codespaces için geliştirme ortamı: uygulama kapsayıcısı + boş PostgreSQL (canlı veriye bağlanmaz).
 services:
   app:
     image: mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm
@@ -6,7 +6,7 @@ services:
       - ../..:/workspaces:cached
     command: sleep infinity
     environment:
-      DATABASE_URL: postgres://paydatr:paydatr@db:5432/paydatr_demo
+      DATABASE_URL: postgres://paydatr:paydatr@db:5432/paydatr_dev
     depends_on:
       - db
   db:
@@ -15,7 +15,7 @@ services:
     environment:
       POSTGRES_USER: paydatr
       POSTGRES_PASSWORD: paydatr
-      POSTGRES_DB: paydatr_demo
+      POSTGRES_DB: paydatr_dev
     volumes:
       - pgdata:/var/lib/postgresql/data
 volumes:

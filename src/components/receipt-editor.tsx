@@ -15,7 +15,7 @@ export type ReceiptInitial = { id: string; title: string; payerMemberId: string;
 const m = (s: string) => parseMoney(s) ?? 0;
 
 export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, ocr, initial }: {
-  groupId: string; members: { id: string; name: string }[]; meId: string; groupCurrency: string; today: string; ocr: "none" | "demo" | "anthropic"; initial?: ReceiptInitial;
+  groupId: string; members: { id: string; name: string }[]; meId: string; groupCurrency: string; today: string; ocr: "none" | "anthropic"; initial?: ReceiptInitial;
 }) {
   const router = useRouter();
   const { pending, error, run, setError } = useAct();
@@ -90,7 +90,6 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
           <button type="button" className="btn-secondary" disabled={uploading || pending} onClick={() => galleryRef.current?.click()}><ImageIcon aria-hidden className="h-5 w-5" />{t("receipt.fromGallery")}</button>
         </div>
         {ocr === "none" && <p className="muted text-xs">{t("receipt.ocrNone")}</p>}
-        {ocr === "demo" && <Notice tone="warn">{t("receipt.ocrDemo")}</Notice>}
         {ocrProvider && <Notice tone="ok">{t("receipt.ocrDone")}{uncertain > 0 ? ` ${t("receipt.ocrUncertain", { n: uncertain })}` : ""}</Notice>}
       </div>
 

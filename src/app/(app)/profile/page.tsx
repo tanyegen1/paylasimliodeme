@@ -17,7 +17,7 @@ export default async function ProfilePage() {
   const [prefs, plan, used] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id)]);
   return (
     <Page>
-      <Header title={t("profile.title")} action={user.is_demo ? <Badge tone="warn">DEMO</Badge> : undefined} />
+      <Header title={t("profile.title")} />
       {user.is_guest && (
         <section id="secure" className="mb-4 rounded-2xl border border-brand-600/25 bg-brand-50 p-4">
           <h2 className="text-brand-800">{t("profile.secureTitle")}</h2>

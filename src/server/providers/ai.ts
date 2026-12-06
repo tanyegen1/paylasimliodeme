@@ -56,26 +56,11 @@ async function callParse<T>(schema: z.ZodType<T>, system: string, content: Anthr
   }
 }
 
-/** Örnek fiş: yalnızca OCR_PROVIDER=demo iken, arayüzde "DEMO" etiketiyle kullanılır. */
-const DEMO_RECEIPT: OcrDraft = {
-  merchant: "Örnek Meyhane (demo)", provider: "demo",
-  items: [
-    { name: "Rakı 70cl", quantity: 1, amountMinor: 145000, uncertain: false },
-    { name: "Meze tabağı", quantity: 2, amountMinor: 68000, uncertain: false },
-    { name: "Levrek ızgara", quantity: 2, amountMinor: 96000, uncertain: false },
-    { name: "Kalamar tava", quantity: 1, amountMinor: 42000, uncertain: true },
-    { name: "Künefe", quantity: 2, amountMinor: 36000, uncertain: false },
-    { name: "Su", quantity: 3, amountMinor: 9000, uncertain: false },
-  ],
-  discountMinor: 20000, serviceMinor: 39600, totalMinor: 415600,
-};
-
 export const ocrStatus = () =>
-  env.ocrProvider === "anthropic" && env.anthropicKey ? ("anthropic" as const) : env.ocrProvider === "demo" ? ("demo" as const) : ("none" as const);
+  env.ocrProvider === "anthropic" && env.anthropicKey ? ("anthropic" as const) : ("none" as const);
 
 export async function extractReceipt(bytes: Buffer, mime: string): Promise<OcrDraft> {
   const mode = ocrStatus();
-  if (mode === "demo") return DEMO_RECEIPT;
   if (mode === "none") throw new AppError("ocr_unavailable");
   if (!["image/jpeg", "image/png", "image/webp"].includes(mime)) throw new AppError("ocr_image_only");
   const out = await callParse(ocrSchema,

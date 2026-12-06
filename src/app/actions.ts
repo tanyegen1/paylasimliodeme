@@ -14,7 +14,6 @@ import { draftExpenseFromText } from "@/server/nl";
 import { suggestRate } from "@/server/fx";
 import { markAllRead } from "@/server/activity";
 import { signedFileUrl } from "@/server/storage";
-import { getPaymentProvider, signWebhook } from "@/server/providers/payment";
 import { pool } from "@/server/db";
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
@@ -22,7 +21,6 @@ import { log } from "@/server/log";
 import { rateLimit } from "@/server/ratelimit";
 import { clientIp, endSession, getUser, safeNext, sessionToken, startSession } from "@/server/session";
 import { tDyn } from "@/lib/i18n";
-import { randomUUID } from "node:crypto";
 
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; code: string };
 
@@ -66,14 +64,6 @@ export async function loginAction(input: { email: string; password: string }) {
     rateLimit(`login:${String(input.email).toLowerCase()}`, 8, 600);
     const u = await auth.login(input);
     await startSession(u.id);
-  });
-}
-export async function demoLoginAction(userId: string) {
-  return run(async () => {
-    if (!env.demoMode) throw new AppError("forbidden", 403);
-    const u = await pool.query(`select id from users where id=$1 and is_demo and deleted_at is null`, [userId]);
-    if (!u.rowCount) throw new AppError("forbidden", 403);
-    await startSession(userId);
   });
 }
 export async function logoutAction() {
@@ -321,32 +311,6 @@ export async function startPaymentAction(token: string, input: { amount: number;
   }, [`/pay/${token}`]);
 }
 
-/**
- * DEMO simülatörü: "sağlayıcı" rolünü oynar. Kararı kendi tablosuna yazar ve uygulamanın
- * webhook uç noktasına İMZALI istek gönderir; uygulama tarafı gerçek entegrasyondakiyle aynı yoldan işler.
- */
-export async function sandboxDecideAction(ref: string, outcome: "succeeded" | "failed" | "reversed") {
-  return run(async () => {
-    const provider = getPaymentProvider();
-    if (!provider || provider.id !== "sandbox") throw new AppError("provider_unavailable");
-    rateLimit(`sbx:${await clientIp()}`, 30, 600);
-    const cur = await pool.query(`select * from sandbox_payments where ref=$1`, [ref]);
-    const row = cur.rows[0];
-    if (!row) throw new AppError("not_found", 404);
-    const allowed = (row.status === "initiated" && outcome !== "reversed") || (row.status === "succeeded" && outcome === "reversed");
-    if (!allowed) throw new AppError("invalid_input");
-    await pool.query(`update sandbox_payments set status=$2, updated_at=now() where ref=$1`, [ref, outcome]);
-    const body = JSON.stringify({ id: randomUUID(), type: `payment.${outcome}`, ref, amount_minor: row.amount_minor, occurred_at: new Date().toISOString() });
-    let delivered = false;
-    try {
-      const res = await fetch(`${env.appUrl}/api/webhooks/payments`, {
-        method: "POST", body, headers: { "content-type": "application/json", "x-payda-signature": signWebhook(body, env.paymentWebhookSecret) }, signal: AbortSignal.timeout(5000),
-      });
-      delivered = res.ok;
-    } catch { /* webhook ulaşmadıysa ödeme sayfası sunucudan durum sorgular */ }
-    return { delivered };
-  });
-}
 export async function settleLinkAction(groupId: string, input: unknown) {
   return run(async () => payments.getOrCreateRequest(groupId, await uid(), input), g(groupId));
 }

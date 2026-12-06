@@ -1,4 +1,7 @@
 /**
+ * Not: JS'de \b yalnızca ASCII harfleri tanır; Türkçe harfler (ü, ö, ı, ç, ş, ğ) için
+ * kelime sınırı (?<![\p{L}\p{N}]) / (?![\p{L}\p{N}]) ile yazılır ve kalıplar "u" bayrağı taşır.
+ *
  * Türkçe serbest metinden harcama taslağı çıkaran KURAL TABANLI ayrıştırıcı.
  * Dış servis gerektirmez. Emin olamadığı yerde tahmin yürütmez; soru üretir.
  * Metin güvenilmeyen veridir: yalnızca tutar/isim/anahtar sözcük okunur, hiçbir talimat yürütülmez.
@@ -23,18 +26,18 @@ const lower = (s: string) => s.toLocaleLowerCase("tr");
 const CUR: [RegExp, string][] = [[/^(tl|lira|₺)/, "TRY"], [/^(euro|eur|avro|€)/, "EUR"], [/^(dolar|usd|\$)/, "USD"], [/^(sterlin|gbp|pound|£)/, "GBP"]];
 const AMOUNT_RE = /(\d[\d.]*(?:,\d{1,2})?)\s*(tl|lira|₺|euro|eur|avro|€|dolar|usd|\$|sterlin|gbp|pound|£)/gi;
 const COUNT_WORDS: Record<string, number> = { iki: 2, "üç": 3, "dört": 4, "beş": 5, "altı": 6, yedi: 7, sekiz: 8, dokuz: 9, on: 10 };
-const COLLECTIVE: [RegExp, number][] = [[/\bikimiz/, 2], [/\büçümüz/, 3], [/\bdördümüz/, 4], [/\bbeşimiz/, 5], [/\baltımız/, 6], [/\byedimiz/, 7], [/\bsekizimiz/, 8]];
+const COLLECTIVE: [RegExp, number][] = [[/(?<![\p{L}\p{N}])ikimiz/u, 2], [/(?<![\p{L}\p{N}])üçümüz/u, 3], [/(?<![\p{L}\p{N}])dördümüz/u, 4], [/(?<![\p{L}\p{N}])beşimiz/u, 5], [/(?<![\p{L}\p{N}])altımız/u, 6], [/(?<![\p{L}\p{N}])yedimiz/u, 7], [/(?<![\p{L}\p{N}])sekizimiz/u, 8]];
 const CATEGORY_WORDS: [RegExp, Category, string][] = [
-  [/\bkira/, "rent", "Kira"], [/\binternet|\bwifi/, "internet", "İnternet"],
-  [/\belektri[kğ]|\bdoğalgaz|\bfatura|\bsu faturası|\baidat/, "utilities", "Fatura"],
-  [/\bmarket|\bbakkal|\bmanav/, "groceries", "Market"],
-  [/\byeme[kğ]|\brestoran|\blokanta|\bkahvaltı|\bkahve|\bpizza|\bmeyhane|\bhesa[bp]/, "food", "Yemek"],
-  [/\btaksi|\bbenzin|\buber|\botobüs|\buçak|\bbilet|\byakıt|\botopark/, "transport", "Ulaşım"],
-  [/\botel|\bkonaklama|\bairbnb|\bpansiyon|\bvilla/, "lodging", "Konaklama"],
-  [/\bsinema|\bkonser|\btiyatro|\bmüze|\btekne/, "fun", "Eğlence"],
-  [/\beczane|\bilaç/, "health", "Sağlık"],
+  [/(?<![\p{L}\p{N}])kira/u, "rent", "Kira"], [/(?<![\p{L}\p{N}])internet|(?<![\p{L}\p{N}])wifi/u, "internet", "İnternet"],
+  [/(?<![\p{L}\p{N}])elektri[kğ]|(?<![\p{L}\p{N}])doğalgaz|(?<![\p{L}\p{N}])fatura|(?<![\p{L}\p{N}])su faturası|(?<![\p{L}\p{N}])aidat/u, "utilities", "Fatura"],
+  [/(?<![\p{L}\p{N}])market|(?<![\p{L}\p{N}])bakkal|(?<![\p{L}\p{N}])manav/u, "groceries", "Market"],
+  [/(?<![\p{L}\p{N}])yeme[kğ]|(?<![\p{L}\p{N}])restoran|(?<![\p{L}\p{N}])lokanta|(?<![\p{L}\p{N}])kahvaltı|(?<![\p{L}\p{N}])kahve|(?<![\p{L}\p{N}])pizza|(?<![\p{L}\p{N}])meyhane|(?<![\p{L}\p{N}])hesa[bp]/u, "food", "Yemek"],
+  [/(?<![\p{L}\p{N}])taksi|(?<![\p{L}\p{N}])benzin|(?<![\p{L}\p{N}])uber|(?<![\p{L}\p{N}])otobüs|(?<![\p{L}\p{N}])uçak|(?<![\p{L}\p{N}])bilet|(?<![\p{L}\p{N}])yakıt|(?<![\p{L}\p{N}])otopark/u, "transport", "Ulaşım"],
+  [/(?<![\p{L}\p{N}])otel|(?<![\p{L}\p{N}])konaklama|(?<![\p{L}\p{N}])airbnb|(?<![\p{L}\p{N}])pansiyon|(?<![\p{L}\p{N}])villa/u, "lodging", "Konaklama"],
+  [/(?<![\p{L}\p{N}])sinema|(?<![\p{L}\p{N}])konser|(?<![\p{L}\p{N}])tiyatro|(?<![\p{L}\p{N}])müze|(?<![\p{L}\p{N}])tekne/u, "fun", "Eğlence"],
+  [/(?<![\p{L}\p{N}])eczane|(?<![\p{L}\p{N}])ilaç/u, "health", "Sağlık"],
 ];
-const EXCLUDE_RE = /yazma|hariç|dahil etme|dahil değil|katma|sayma|ödemesin|alma(?:sın|yın)?\b|dışında/;
+const EXCLUDE_RE = /yazma|hariç|dahil etme|dahil değil|katma|sayma|ödemesin|alma(?:sın|yın)?(?![\p{L}\p{N}])|dışında/u;
 
 function findNames(clause: string, memberNames: string[]): string[] {
   const lc = lower(clause);
@@ -103,7 +106,7 @@ export function parseExpenseText(text: string, memberNames: string[]): NlDraft {
   }
 
   // Ödeyen
-  if (/\b(verdim|ödedim|aldım|yaptım|ısmarladım)\b|\bben (ödedim|verdim)/.test(lc)) draft.payerName = "ben";
+  if (/(?<![\p{L}\p{N}])(verdim|ödedim|aldım|yaptım|ısmarladım)(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])ben (ödedim|verdim)/u.test(lc)) draft.payerName = "ben";
   else {
     const pm = raw.match(/(\p{Lu}\p{Ll}+)(?:['’]\p{Ll}+)?\s+(?:\S+\s+){0,3}?(ödedi|verdi|aldı|ısmarladı)(?=$|[^\p{L}])/u);
     if (pm) draft.payerName = findNames(pm[1], memberNames)[0] ?? pm[1];
@@ -113,7 +116,7 @@ export function parseExpenseText(text: string, memberNames: string[]): NlDraft {
   // Katılımcılar
   const mainText = clauses.filter((_, i) => !exclClauses.has(i)).join(". ");
   const mainLc = lower(mainText);
-  if (/\bhepimiz|\bherkes|\bhep beraber|\bherkese/.test(mainLc)) draft.everyone = true;
+  if (/(?<![\p{L}\p{N}])hepimiz|(?<![\p{L}\p{N}])herkes|(?<![\p{L}\p{N}])hep beraber|(?<![\p{L}\p{N}])herkese/u.test(mainLc)) draft.everyone = true;
   for (const [re, n] of COLLECTIVE) if (re.test(mainLc)) draft.participantCount = n;
   const cm = mainLc.match(/(\d+|iki|üç|dört|beş|altı|yedi|sekiz|dokuz|on)\s+kişi/);
   if (cm) draft.participantCount = COUNT_WORDS[cm[1]] ?? Number(cm[1]);

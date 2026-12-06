@@ -8,7 +8,8 @@ Son doğrulama: 15 Kasım 2026, yerel ortam (Node 22, PostgreSQL 16, Chromium / 
 |---|---|
 | `npm test` (hesap motoru + PostgreSQL servis testleri) | 62 / 62 geçti |
 | `npm run test:e2e` (mobil: davet → katılım → harcama → ödeş) | 12 / 12 adım geçti |
-| `npm run test:e2e:demo` (sandbox ödeme, fiş, OCR, metinden taslak, CSV) | 9 / 9 adım geçti |
+| `npm run test:e2e:features` (ortak fiş, galeriden yükleme, metinden taslak) | bkz. son çalıştırma |
+| `npm run test:e2e:company` (şirket giderleri) | 10 / 10 adım geçti |
 | `npx tsc --noEmit`, `npm run build` | Hatasız |
 
 İstenen senaryoların testlerdeki karşılığı (`tests/engine.test.ts`, `tests/services.test.ts`):
@@ -37,7 +38,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 
 ## Özellik durumu
 
-**Çalışıyor** = dış servis gerekmeden uçtan uca çalışır. **Demo** = yalnızca açıkça etiketli demo modunda. **Dış sağlayıcı bekliyor** = adaptör hazır, sağlayıcı bağlanmadı.
+**Çalışıyor** = dış servis gerekmeden uçtan uca çalışır. **Dış sağlayıcı bekliyor** = adaptör hazır, sağlayıcı bağlanmadı.
 
 | Özellik | Durum | Not |
 |---|---|---|
@@ -58,10 +59,10 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | IBAN ile ödeme, "Ödeme yaptım", alıcı onayı, geri alma | Çalışıyor | Üç ayrı etiket; beyan bakiyeyi değiştirmez |
 | Dekont yükleme | Yapılmadı | Veri modeli alanı var, arayüzü yok |
 | Kısmi ödeme, ödeme tarihi önerisi | Çalışıyor | |
-| Uygulama içi ödeme (sağlayıcı ile) | Demo | Yalnızca sandbox simülatörü. Gerçek sağlayıcı bağlı değil |
-| İmzalı webhook, idempotency, sıra dışı olay, durum sorgusu, ters işlem | Çalışıyor | Sandbox üzerinden sınandı; gerçek sağlayıcıyla sınanmadı |
+| Uygulama içi ödeme (sağlayıcı ile) | Dış sağlayıcı bekliyor | Gerçek sağlayıcı bağlı değil; altyapı testlerde sahte sağlayıcıyla sınanıyor |
+| İmzalı webhook, idempotency, sıra dışı olay, durum sorgusu, ters işlem | Çalışıyor | Testlerde sahte sağlayıcıyla sınandı; gerçek sağlayıcıyla sınanmadı |
 | Fiş: elle kalem girişi, ortak seçim, nihai onay, yeniden açma | Çalışıyor | Seçimler 5 saniyede bir yenilenir |
-| Fiş OCR | Demo / Dış sağlayıcı bekliyor | `demo` sabit örnek döndürür. `anthropic` adaptörü yazıldı, anahtar olmadığı için canlı sınanmadı |
+| Fiş OCR | Dış sağlayıcı bekliyor | `anthropic` adaptörü yazıldı, anahtar olmadığı için canlı sınanmadı |
 | Yazarak harcama taslağı (kural tabanlı) | Çalışıyor | Belirsizlikte soru sorar |
 | Yazarak taslak (dil modeli) | Dış sağlayıcı bekliyor | Adaptör yazıldı, canlı sınanmadı |
 | Konuşarak ekleme | Çalışıyor (tarayıcıya bağlı) | Web Speech API; otomatik testte sınanmadı. Sunucu tarafı konuşma çözümleme yok |
