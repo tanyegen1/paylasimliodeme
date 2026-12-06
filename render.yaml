@@ -1,5 +1,6 @@
 # Render.com "Deploy to Render" planı: tek tıkla web sunucusu + PostgreSQL.
-# Not: hizmet ve veritabanı adları ("payimiz") eski adla kalır; değiştirmek Render'da yeni kaynak açar.
+# Not: Render hizmet ve veritabanı adları ("payimiz") bilerek eski adla kalır; değiştirmek Render'da
+# yeni kaynak açar. Ürünün adı Payda, alan adı paydatr.com, teknik adı paydatr (bkz. CLAUDE.md).
 # Yalnızca DEMO içindir: örnek kişiler, sandbox ödeme (gerçek para yok), örnek fiş okuma.
 services:
   - type: web
@@ -16,7 +17,7 @@ services:
       # Davet/ödeme bağlantıları ve paylaşım önizlemeleri bu adresle üretilir.
       # Alan adı Render'da doğrulanana kadar bağlantılar bu adrese gider; önce alan adını bağlayın.
       - key: APP_URL
-        value: https://payimiztr.com
+        value: https://paydatr.com
       - key: DATABASE_URL
         fromDatabase:
           name: payimiz-db

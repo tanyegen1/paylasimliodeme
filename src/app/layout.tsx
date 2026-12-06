@@ -8,7 +8,7 @@ import { env } from "@/server/env";
 import { t } from "@/lib/i18n";
 
 export const metadata: Metadata = {
-  // Paylaşım önizlemeleri (WhatsApp vb.) için mutlak adres: APP_URL, ör. https://payimiztr.com
+  // Paylaşım önizlemeleri (WhatsApp vb.) için mutlak adres: APP_URL, ör. https://paydatr.com
   metadataBase: new URL(env.appUrl),
   openGraph: {
     type: "website", locale: "tr_TR", siteName: brand.name, title: `${brand.name} · ${brand.tagline}`, description: brand.description,

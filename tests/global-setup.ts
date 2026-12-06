@@ -3,7 +3,7 @@ import { migrate } from "../scripts/migrate";
 
 /** Test veritabanı her çalıştırmada sıfırlanır. Asla geliştirme/demo veritabanını kullanmaz. */
 export default async function setup() {
-  const url = process.env.TEST_DATABASE_URL ?? "postgres://payimiz:payimiz@localhost:5432/payimiz_test";
+  const url = process.env.TEST_DATABASE_URL ?? "postgres://paydatr:paydatr@localhost:5432/paydatr_test";
   if (!/_test(\?|$)/.test(url)) throw new Error("Test veritabanı adı _test ile bitmeli");
   const c = new Client({ connectionString: url });
   await c.connect();

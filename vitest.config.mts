@@ -14,7 +14,7 @@ export default defineConfig({
     fileParallelism: false,
     testTimeout: 20000,
     env: {
-      DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://payimiz:payimiz@localhost:5432/payimiz_test",
+      DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://paydatr:paydatr@localhost:5432/paydatr_test",
       APP_URL: "http://localhost:3000",
       APP_SECRET: "test-secret-0123456789abcdef0123456789abcdef",
       PAYMENT_PROVIDER: "sandbox",

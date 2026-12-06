@@ -1,7 +1,7 @@
 /**
  * DEMO verisi. Yalnızca DEMO_MODE=true ve adı "demo" içeren ayrı bir veritabanında çalışır;
  * gerçek hesaplarla aynı veritabanına asla yazmaz. Kişiler ve tutarlar uydurmadır.
- *   DEMO_MODE=true DATABASE_URL=postgres://…/payimiz_demo npm run db:seed:demo
+ *   DEMO_MODE=true DATABASE_URL=postgres://…/paydatr_demo npm run db:seed:demo
  */
 import { loadEnv } from "./_env";
 loadEnv();
@@ -9,7 +9,7 @@ loadEnv();
 void (async () => {
   const url = process.env.DATABASE_URL ?? "";
   if (process.env.DEMO_MODE !== "true" || !/demo/i.test(new URL(url).pathname)) {
-    console.error("Reddedildi: DEMO_MODE=true olmalı ve veritabanı adı 'demo' içermeli (ör. payimiz_demo).");
+    console.error("Reddedildi: DEMO_MODE=true olmalı ve veritabanı adı 'demo' içermeli (ör. paydatr_demo).");
     process.exit(1);
   }
   process.env.RATE_LIMIT_DISABLED = "true";

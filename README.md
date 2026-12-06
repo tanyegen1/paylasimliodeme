@@ -8,7 +8,7 @@ Türkiye için ortak harcama ve hesaplaşma uygulaması. Bir kişi ev, tatil ya 
 
 Ad ve marka metinleri tek dosyadan değişir: `src/config/brand.ts`. Logo dosyaları `public/brand/` içinde; uygulamadaki logo, "Payda / Logo kullanım rehberi v2.0" PDF'indeki vektörlerden birebir çıkarıldı (`src/components/logo-paths.ts`). Marka tescili ve alan adı doğrulanmamıştır.
 
-Teknik adlar (veritabanı `payimiz_*`, Render hizmeti `payimiz`) eski proje adıyla kalır; kullanıcıya görünmezler.
+Görünen ad **Payda**, alan adı **paydatr.com**, teknik ad **paydatr**. Yalnızca Render'daki hizmet/veritabanı adları (`payimiz`, `payimiz-db`) eski adla kalır: değiştirmek Render'da yeni kaynak açar. Kullanıcıya görünmezler.
 
 
 ## Kendi internet adresiyle yayınla (Render)
@@ -21,14 +21,14 @@ Teknik adlar (veritabanı `payimiz_*`, Render hizmeti `payimiz`) eski proje adı
 
 Bu kurulum **DEMO** içindir (örnek kişiler, sandbox ödeme, gerçek para yok). Ücretsiz planın sınırları Render'ın fiyat sayfasında yazar; ücretsiz sunucu bir süre kullanılmayınca uyur ve ilk açılış yavaş olabilir, ücretsiz veritabanının da süresi sınırlı olabilir. Yüklenen fiş fotoğrafları kalıcı değildir (sunucu yeniden başlayınca silinir).
 
-## Alan adı: payimiztr.com
+## Alan adı: paydatr.com
 
 1. Render panelinde `payimiz` web hizmetini aç → **Settings → Custom Domains → Add Custom Domain**.
-   `payimiztr.com` ve `www.payimiztr.com` adreslerini ekle.
+   `paydatr.com` ve `www.paydatr.com` adreslerini ekle.
 2. Render her biri için girilmesi gereken DNS kaydını (tür ve değer) gösterir. Bu değerleri alan adını aldığın
    firmanın DNS panelinde **aynen** oluştur. Aynı ad için eski A/AAAA/CNAME kayıtları varsa sil.
 3. Render'da **Verify** de. DNS yayılması birkaç dakika ile birkaç saat sürebilir; HTTPS sertifikasını Render kendisi alır.
-4. `render.yaml` içinde `APP_URL=https://payimiztr.com` tanımlı: davet ve ödeme bağlantıları bu adresle üretilir.
+4. `render.yaml` içinde `APP_URL=https://paydatr.com` tanımlı: davet ve ödeme bağlantıları bu adresle üretilir.
 
 ## GitHub'da çalıştır (Codespaces)
 
@@ -63,9 +63,9 @@ Supabase kullanılmadığı için RLS politikası yoktur. Erişim kontrolü sunu
 Gerekenler: Node 22+, PostgreSQL 14+.
 
 ```bash
-createuser -P payimiz            # parola: payimiz
-createdb -O payimiz payimiz_dev
-createdb -O payimiz payimiz_test
+createuser -P paydatr            # parola: paydatr
+createdb -O paydatr paydatr_dev
+createdb -O paydatr paydatr_test
 cp .env.example .env.local       # APP_SECRET ve CRON_SECRET değerlerini değiştirin
 npm install
 npm run db:migrate
@@ -77,8 +77,8 @@ npm run dev                      # http://localhost:3000
 Demo verisi gerçek hesaplarla aynı veritabanına yazılamaz; betik, `DEMO_MODE=true` ve adında "demo" geçen bir veritabanı ister.
 
 ```bash
-createdb -O payimiz payimiz_demo
-export DEMO_MODE=true DATABASE_URL=postgres://payimiz:payimiz@localhost:5432/payimiz_demo
+createdb -O paydatr paydatr_demo
+export DEMO_MODE=true DATABASE_URL=postgres://paydatr:paydatr@localhost:5432/paydatr_demo
 export PAYMENT_PROVIDER=sandbox PAYMENT_WEBHOOK_SECRET=yerel-demo-anahtari OCR_PROVIDER=demo APP_URL=http://localhost:3001
 npm run db:seed:demo
 npm run build && npx next start -p 3001
@@ -99,7 +99,7 @@ ya da `npm run jobs:run`. İşler tekrar çalıştırılmaya dayanıklıdır. Za
 ## Testler
 
 ```bash
-npm test                 # 62 test: hesap motoru + PostgreSQL üzerinde servis testleri (payimiz_test)
+npm test                 # 62 test: hesap motoru + PostgreSQL üzerinde servis testleri (paydatr_test)
 npm run test:e2e         # mobil tarayıcı: davet → katılım → harcama → ödeş (uygulama :3000'de açıkken)
 npm run test:e2e:demo    # demo ortamı: sandbox ödeme, fiş, OCR, metinden taslak (:3001'de açıkken)
 ```
