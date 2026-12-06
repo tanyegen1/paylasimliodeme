@@ -49,7 +49,7 @@ export function TransferActions({ groupId, groupName, transfer: x, fromName, toN
         <button className={primarySm} disabled={pending} onClick={() => run(() => settleLinkAction(groupId, body), (d) => { setShare({ url: d.url, amount: d.amount }); router.refresh(); })}>{t("settle.requestShort")}</button>
         <Sheet open={!!share} onClose={() => setShare(null)} title={t("settle.shareTitle")}>
           <div className="grid gap-3">
-            <p className="whitespace-pre-line rounded-2xl bg-brand-50 px-4 py-3 text-[15px] text-ink">{text}</p>
+            <p className="whitespace-pre-line rounded-2xl bg-brand-50 px-4 py-3 text-[15px] text-ink [overflow-wrap:anywhere]">{text}</p>
             <ShareRow text={text} />
             <p className="muted text-xs">{t("settle.shareNote")}</p>
           </div>
@@ -71,7 +71,7 @@ export function TransferActions({ groupId, groupName, transfer: x, fromName, toN
 
       <Sheet open={!!share} onClose={() => setShare(null)} title={t("settle.shareTitle")}>
         <div className="grid gap-3">
-          <p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line">{text}</p>
+          <p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line [overflow-wrap:anywhere]">{text}</p>
           <ShareRow text={text} />
           <p className="muted text-xs">{t("settle.shareNote")}</p>
         </div>
@@ -106,7 +106,7 @@ export function RequestShare({ groupId, requestId, groupName, toName, amount, mi
         <ErrorText>{error}</ErrorText>
       </span>
       <Sheet open={!!url} onClose={() => setUrl(null)} title={t("settle.shareTitle")}>
-        <div className="grid gap-3"><p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line">{text}</p><ShareRow text={text} /></div>
+        <div className="grid gap-3"><p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line [overflow-wrap:anywhere]">{text}</p><ShareRow text={text} /></div>
       </Sheet>
     </>
   );
@@ -142,7 +142,7 @@ export function InvitePanel({ groupId, groupName, inviterName, target, compact, 
       )}
       <Sheet open={!!link} onClose={() => setLink(null)} title={target ? t("members.personalTitle", { name: target.name }) : t("members.inviteTitle")}>
         <div className="grid gap-3">
-          <p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line">{text}</p>
+          <p className="whitespace-pre-line rounded-xl bg-paper-card px-3 py-3 text-sm ring-1 ring-paper-line [overflow-wrap:anywhere]">{text}</p>
           <ShareRow text={text} groupId={groupId} />
           <p className="muted text-xs">{target ? t("members.personalNote", { name: target.name }) : t("newGroup.linkNote")}</p>
         </div>

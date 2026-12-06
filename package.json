@@ -11,9 +11,12 @@
     "db:seed:demo": "tsx --conditions=react-server scripts/seed-demo.ts",
     "jobs:run": "tsx --conditions=react-server scripts/run-jobs.ts",
     "premium:grant": "tsx --conditions=react-server scripts/grant-premium.ts",
+    "user:reset-password": "tsx --conditions=react-server scripts/reset-password.ts",
+    "db:cleanup-demo": "tsx --conditions=react-server scripts/cleanup-demo.ts",
     "test": "vitest run",
     "test:e2e": "node e2e/mobile-flow.mjs",
-    "test:e2e:demo": "node e2e/demo-features.mjs"
+    "test:e2e:demo": "node e2e/demo-features.mjs",
+    "test:e2e:company": "node e2e/company-flow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

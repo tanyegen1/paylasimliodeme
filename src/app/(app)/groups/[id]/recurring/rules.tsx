@@ -12,13 +12,19 @@ import { t } from "@/lib/i18n";
 
 type M = { id: string; name: string };
 type Rule = { id: string; title: string; category: string; amount_minor: number | null; currency: string; payer_member_id: string; frequency: string; next_run: string; prorate_by_days: boolean; active: boolean };
+const WORK_PRESETS: { title: string; category: Category; variable: boolean }[] = [
+  { title: "Sunucu", category: "hosting", variable: false }, { title: "Alan adı", category: "hosting", variable: false },
+  { title: "Yazılım aboneliği", category: "software", variable: false }, { title: "Muhasebe", category: "legal", variable: false },
+  { title: "Reklam", category: "marketing", variable: true },
+];
 const PRESETS: { title: string; category: Category; variable: boolean }[] = [
   { title: "Kira", category: "rent", variable: false }, { title: "İnternet", category: "internet", variable: false },
   { title: "Elektrik", category: "utilities", variable: true }, { title: "Doğalgaz", category: "utilities", variable: true }, { title: "Su", category: "utilities", variable: true },
 ];
 
-export function RuleForm({ groupId, members, meId, today, currency }: { groupId: string; members: M[]; meId: string; today: string; currency: string }) {
-  const [f, setF] = useState({ title: "", category: "rent" as Category, variable: false, amount: "", payerMemberId: meId, frequency: "monthly", startDate: today, prorateByDays: false });
+export function RuleForm({ groupId, members, meId, today, currency, groupType }: { groupId: string; members: M[]; meId: string; today: string; currency: string; groupType: string }) {
+  const presets = groupType === "work" ? WORK_PRESETS : PRESETS;
+  const [f, setF] = useState({ title: "", category: (groupType === "work" ? "software" : "rent") as Category, variable: false, amount: "", payerMemberId: meId, frequency: "monthly", startDate: today, prorateByDays: false });
   const { pending, error, run, setError } = useAct();
   const router = useRouter();
   return (
@@ -29,7 +35,7 @@ export function RuleForm({ groupId, members, meId, today, currency }: { groupId:
       run(() => createRuleAction(groupId, { ...f, amount }), () => { setF({ ...f, title: "", amount: "" }); router.refresh(); });
     }}>
       <h2>{t("recurring.new")}</h2>
-      <div className="flex flex-wrap gap-2">{PRESETS.map((p) => <button type="button" key={p.title} className={`chip ${f.title === p.title ? "chip-on" : ""}`} onClick={() => setF({ ...f, title: p.title, category: p.category, variable: p.variable })}><span aria-hidden>{CATEGORY_EMOJI[p.category]}</span>{p.title}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{presets.map((p) => <button type="button" key={p.title} className={`chip ${f.title === p.title ? "chip-on" : ""}`} onClick={() => setF({ ...f, title: p.title, category: p.category, variable: p.variable })}><span aria-hidden>{CATEGORY_EMOJI[p.category]}</span>{p.title}</button>)}</div>
       <Field label={t("expense.title")}><input className="input" required maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
       <fieldset className="grid gap-2">
         <legend className="label">{t("recurring.kind")}</legend>

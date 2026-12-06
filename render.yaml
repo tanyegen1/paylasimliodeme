@@ -1,21 +1,30 @@
-# Render.com "Deploy to Render" planı: tek tıkla web sunucusu + PostgreSQL.
-# Not: Render hizmet ve veritabanı adları ("payimiz") bilerek eski adla kalır; değiştirmek Render'da
-# yeni kaynak açar. Ürünün adı Payda, alan adı paydatr.com, teknik adı paydatr (bkz. CLAUDE.md).
-# Yalnızca DEMO içindir: örnek kişiler, sandbox ödeme (gerçek para yok), örnek fiş okuma.
+# Payda — Render "Blueprint" ayarı (canlı ortam).
+# Ürün: Payda · alan adı: paydatr.com · teknik ad: paydatr (bkz. CLAUDE.md).
+# Render hizmet ve veritabanı adları ("payimiz", "payimiz-db") bilerek eski adla kalır: değiştirmek Render'da yeni kaynak açar.
+#
+# Planlar bilerek YAZILMADI: Render, var olan hizmet ve veritabanının panelde seçilen planını korur
+# (yeni kurulumda web 0.5c-512mb, veritabanı 0.1c-256mb kullanır). Veritabanı "free" OLMAMALI:
+# ücretsiz veritabanı 30 gün sonra sona erer ve yedeklenmez.
 services:
   - type: web
     name: payimiz
     runtime: node
-    plan: free
     buildCommand: npm ci && npm run build
-    # Migration'ları uygular, demo verisini (yoksa) yükler, uygulamayı başlatır. PORT'u Render verir.
-    startCommand: npm run db:seed:demo && npx next start
+    # Her yayından önce: veritabanı güncellemeleri + eski demo verisinin temizliği (ücretli hizmetlerde çalışır)
+    preDeployCommand: npm run db:migrate && npm run db:cleanup-demo
+    startCommand: npx next start
     healthCheckPath: /login
+    # Alan adı: Render www.paydatr.com'u da ekler ve paydatr.com'a yönlendirir. DNS kayıtlarını panel gösterir.
+    domains:
+      - paydatr.com
+    # Fiş fotoğrafları için kalıcı disk (her gün otomatik anlık görüntü alınır).
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 1
     envVars:
       - key: NODE_VERSION
         value: "22"
-      # Davet/ödeme bağlantıları ve paylaşım önizlemeleri bu adresle üretilir.
-      # Alan adı Render'da doğrulanana kadar bağlantılar bu adrese gider; önce alan adını bağlayın.
       - key: APP_URL
         value: https://paydatr.com
       - key: DATABASE_URL
@@ -28,21 +37,27 @@ services:
         generateValue: true
       - key: PAYMENT_WEBHOOK_SECRET
         generateValue: true
+      # Canlı ortam: demo kapalı, gerçek para hareketi yok (ödeme IBAN + bildirim + alıcı onayıyla)
       - key: DEMO_MODE
-        value: "true"
+        value: "false"
       - key: PAYMENT_PROVIDER
-        value: sandbox
+        value: none
       - key: OCR_PROVIDER
-        value: demo
+        value: none
       - key: NLP_PROVIDER
         value: rules
       - key: ANALYTICS_PROVIDER
         value: db
       - key: STORAGE_DIR
-        value: ./storage/demo
+        value: /var/data/uploads
+      # Zamanlanmış işler uygulamanın içinde saatte bir çalışır (src/instrumentation.ts)
+      - key: RUN_JOBS
+        value: "true"
+      # Premium (CSV dışa aktarım, gelişmiş rapor): virgülle ayrılmış e-postalar. Değeri Render panelinde girin.
+      - key: PREMIUM_EMAILS
+        sync: false
 
 databases:
   - name: payimiz-db
-    plan: free
-    databaseName: payimiz_demo
+    databaseName: payimiz_demo # yalnızca ilk kurulum adı; değiştirilemez, içeriği canlı veridir
     user: payimiz

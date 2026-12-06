@@ -8,7 +8,7 @@ import { track } from "./analytics";
 import { notify } from "./notify";
 import { CURRENCY_CODES } from "@/lib/money";
 
-export const GROUP_TYPES = ["home", "trip", "meal", "event", "other"] as const;
+export const GROUP_TYPES = ["home", "trip", "meal", "event", "work", "other"] as const;
 export type GroupType = (typeof GROUP_TYPES)[number];
 export type Group = {
   id: string; name: string; type: GroupType; currency: string; simplify_debts: boolean;

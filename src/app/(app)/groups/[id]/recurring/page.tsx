@@ -20,7 +20,7 @@ export default async function RecurringPage({ params }: { params: Promise<{ id: 
     <Page>
       <Header title={t("recurring.title")} back={`/groups/${id}`} subtitle={t("recurring.lead")} />
       {rules.length > 0 && <ul className="mb-5 grid gap-2">{rules.map((r) => <RuleRow key={r.id} groupId={id} rule={r} members={members} canEdit={can} />)}</ul>}
-      {can ? <RuleForm groupId={id} members={members} meId={ctx.me.id} today={todayISO(user.timezone)} currency={ctx.group.currency} /> : <Notice>{t("members.guestNote")}</Notice>}
+      {can ? <RuleForm groupId={id} members={members} meId={ctx.me.id} today={todayISO(user.timezone)} currency={ctx.group.currency} groupType={ctx.group.type} /> : <Notice>{t("members.guestNote")}</Notice>}
       <p className="muted mt-4 text-xs">{t("recurring.note")}</p>
     </Page>
   );

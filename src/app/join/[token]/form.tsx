@@ -13,6 +13,10 @@ export function JoinForm(p: { token: string; groupId: string; loggedInName: stri
   const { pending, error, run } = useAct();
   const [name, setName] = useState(p.targeted ? p.placeholders[0]?.display_name ?? "" : "");
   const [terms, setTerms] = useState(false);
+  // Önerilen: e-posta + parola ile hesap; böylece hesap başka cihazdan da açılır ve kaybolmaz.
+  const [withEmail, setWithEmail] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [claim, setClaim] = useState<string>("");
   const [waiting, setWaiting] = useState(p.pendingClaim);
 
@@ -28,7 +32,7 @@ export function JoinForm(p: { token: string; groupId: string; loggedInName: stri
   }
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    run(() => joinAction(p.token, { name, terms, claimMemberId: p.targeted ? null : claim || null }), (r) => {
+    run(() => joinAction(p.token, { name, terms, claimMemberId: p.targeted ? null : claim || null, ...(withEmail && !p.loggedInName ? { email, password } : {}) }), (r) => {
       if (r.status === "claim_pending") { setWaiting(true); router.refresh(); }
       else { router.push(`/groups/${r.groupId}`); router.refresh(); }
     });
@@ -39,7 +43,19 @@ export function JoinForm(p: { token: string; groupId: string; loggedInName: stri
         <p className="text-sm">{t("join.asUser", { name: p.loggedInName })}</p>
       ) : (
         <>
+          <div role="tablist" className="grid grid-cols-2 gap-1 rounded-2xl bg-paper-sunk p-1">
+            {[true, false].map((v) => (
+              <button key={String(v)} type="button" role="tab" aria-selected={withEmail === v} onClick={() => setWithEmail(v)}
+                className={`min-h-[42px] rounded-xl text-sm font-bold transition ${withEmail === v ? "bg-paper-card text-ink shadow-card" : "text-ink-mute"}`}>{v ? t("join.withEmail") : t("join.nameOnly")}</button>
+            ))}
+          </div>
           <Field label={t("auth.name")}><input className="input" required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("auth.namePh")} autoComplete="given-name" /></Field>
+          {withEmail ? (
+            <>
+              <Field label={t("auth.email")}><input className="input" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+              <Field label={t("auth.password")} hint={t("auth.passwordHint")}><input className="input" type="password" required minLength={8} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+            </>
+          ) : <p className="muted text-xs">{t("join.nameOnlyNote")}</p>}
           <label className="flex items-start gap-3 text-sm"><input type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} />
             <span>{t("auth.terms")} <Link className="underline" href="/legal/terms" target="_blank">{t("legal.terms")}</Link>, <Link className="underline" href="/legal/kvkk" target="_blank">{t("legal.kvkk")}</Link></span></label>
         </>

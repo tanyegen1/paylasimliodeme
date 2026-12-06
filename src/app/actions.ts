@@ -149,14 +149,17 @@ export async function inviteSharedAction(groupId: string, via: string) {
   return run(async () => invites.trackInviteShared(groupId, await uid(), via));
 }
 /** Davetle katılım. Oturum yoksa yalnızca isimle misafir hesap açılır (uygulama indirmek gerekmez). */
-export async function joinAction(token: string, input: { name?: string; terms?: boolean; claimMemberId?: string | null }) {
+export async function joinAction(token: string, input: { name?: string; terms?: boolean; claimMemberId?: string | null; email?: string; password?: string }) {
   return run(async () => {
     rateLimit(`join:${await clientIp()}`, 20, 600);
     let user = await getUser();
     if (!user) {
       const pre = await invites.previewInvite(token);
       if (pre.state !== "ok") throw new AppError(`invite_${pre.state}`, 410);
-      user = await auth.createGuestUser({ name: input.name ?? "", termsAccepted: !!input.terms });
+      // E-posta verildiyse kalıcı hesap açılır; verilmezse yalnızca bu cihaza bağlı misafir hesap.
+      user = input.email
+        ? await auth.registerUser({ name: input.name ?? "", email: input.email, password: input.password ?? "", termsAccepted: !!input.terms })
+        : await auth.createGuestUser({ name: input.name ?? "", termsAccepted: !!input.terms });
       await startSession(user.id);
     }
     return invites.joinViaInvite(user.id, token, { claimMemberId: input.claimMemberId });

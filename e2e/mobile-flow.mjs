@@ -54,6 +54,9 @@ try {
   if (/TR33|IBAN|₺\s?\d/.test(preview)) throw new Error("Önizleme finansal veri sızdırıyor");
   await shot(zeynep, "04-davet-onizleme");
   await zeynep.getByLabel("Adın").fill("Zeynep");
+  // Davet sayfasında önerilen yol: e-posta + parola ile kalıcı hesap
+  await zeynep.getByLabel("E-posta", { exact: true }).fill(`zeynep-${Date.now()}@test.local`);
+  await zeynep.getByLabel(/^Parola/).fill("guclu-parola-1");
   await zeynep.getByRole("checkbox").first().check();
   await zeynep.getByLabel("Evet, ben Zeynep").check();
   await zeynep.getByRole("button", { name: "Onaya gönder" }).click();

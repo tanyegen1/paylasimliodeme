@@ -12,7 +12,8 @@ import { firstName } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
 const SCHEDULES: Record<string, string[]> = {
-  home: ["month_end", "weekly", "date", "manual"], trip: ["trip_end", "date", "manual"], meal: ["manual", "date"], event: ["manual", "date"], other: ["manual", "weekly", "month_end", "date"],
+  home: ["month_end", "weekly", "date", "manual"], trip: ["trip_end", "date", "manual"], meal: ["manual", "date"], event: ["manual", "date"],
+  work: ["manual", "month_end", "weekly", "date"], other: ["manual", "weekly", "month_end", "date"],
 };
 
 export function NewGroupForm({ inviterName }: { inviterName: string }) {
@@ -44,7 +45,7 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
           <p className="mt-1 text-[15px] text-white/80">{t("newGroup.doneBody")}</p>
         </div>
         <div className="card grid gap-3">
-          <p className="rounded-2xl bg-brand-50 px-4 py-3 text-[15px] leading-relaxed text-ink">{text}</p>
+          <p className="rounded-2xl bg-brand-50 px-4 py-3 text-[15px] leading-relaxed text-ink [overflow-wrap:anywhere]">{text}</p>
           <ShareRow text={text} groupId={created.id} />
           <p className="muted text-xs">{t("newGroup.linkNote")}</p>
         </div>
@@ -62,7 +63,7 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
     }}>
       <fieldset>
         <legend className="label">{t("newGroup.type")}</legend>
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-3 gap-2">
           {GROUP_TYPE_LIST.map((v) => (
             <button type="button" key={v} aria-pressed={type === v} onClick={() => pickType(v)}
               className={`flex min-h-[86px] flex-col items-center justify-center gap-1.5 rounded-2xl text-xs font-bold transition active:scale-95 ${type === v ? "bg-paper-card text-ink shadow-card ring-2 ring-brand-500" : "bg-paper-card/60 text-ink-mute ring-1 ring-paper-line"}`}>

@@ -11,15 +11,17 @@ Ad ve marka metinleri tek dosyadan değişir: `src/config/brand.ts`. Logo dosyal
 Görünen ad **Payda**, alan adı **paydatr.com**, teknik ad **paydatr**. Yalnızca Render'daki hizmet/veritabanı adları (`payimiz`, `payimiz-db`) eski adla kalır: değiştirmek Render'da yeni kaynak açar. Kullanıcıya görünmezler.
 
 
-## Kendi internet adresiyle yayınla (Render)
+## Canlı ortam (Render)
 
-[![Render'a yükle](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/tanyegen1/paylasimliodeme)
+`render.yaml` canlı ortamı tanımlar: demo kapalı, veritabanı güncellemeleri ve demo temizliği her yayından önce
+çalışır, zamanlanmış işler uygulama içinde saatte bir döner, fiş fotoğrafları kalıcı diskte (`/var/data`) tutulur.
 
-1. Düğmeye bas, Render'a **GitHub hesabınla** giriş yap.
-2. Açılan sayfada **Apply** (Uygula) de. Render, `render.yaml` dosyasına göre web sunucusunu ve PostgreSQL veritabanını kendisi kurar.
-3. İlk kurulum birkaç dakika sürer. Bitince Render panelinde `payimiz` hizmetine tıkla; üstte `https://payimiz-….onrender.com` biçiminde adres görünür. Bu adres herhangi bir telefondan açılır.
-
-Bu kurulum **DEMO** içindir (örnek kişiler, sandbox ödeme, gerçek para yok). Ücretsiz planın sınırları Render'ın fiyat sayfasında yazar; ücretsiz sunucu bir süre kullanılmayınca uyur ve ilk açılış yavaş olabilir, ücretsiz veritabanının da süresi sınırlı olabilir. Yüklenen fiş fotoğrafları kalıcı değildir (sunucu yeniden başlayınca silinir).
+1. Render panelinde **payimiz-db** veritabanının planı **Free olmamalı**. Ücretsiz veritabanı 30 gün sonra sona erer,
+   14 gün sonra tüm verisiyle silinir ve yedeklenmez. Ücretli planda Render sürekli yedek alır.
+2. Blueprint sayfasında **Manual sync**. `PREMIUM_EMAILS` değeri sorulursa kendi e-postanı yaz
+   (CSV dışa aktarım ve gelişmiş rapor açılır).
+3. Parola unutulursa (e-posta servisi henüz yok): hizmet → **Shell** →
+   `npm run user:reset-password -- kisi@ornek.com`; çıkan geçici parolayı kişiye ilet.
 
 ## Alan adı: paydatr.com
 

@@ -21,7 +21,7 @@ export default async function SummaryPage({ params, searchParams }: { params: Pr
   const sp = await searchParams;
   const user = await requireUser();
   const ctx = await getGroupContext(id, user.id).catch(() => notFound());
-  const monthly = ctx.group.type === "home";
+  const monthly = ctx.group.type === "home" || ctx.group.type === "work";
   const today = todayISO(user.timezone);
   const month = monthly ? (/^\d{4}-\d{2}$/.test(sp.m ?? "") ? sp.m! : today.slice(0, 7)) : null;
   const from = month ? `${month}-01` : null;

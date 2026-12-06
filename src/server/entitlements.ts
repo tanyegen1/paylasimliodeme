@@ -3,9 +3,16 @@ import { q1, pool } from "./db";
 import { AppError } from "./errors";
 import { PLANS, type PlanId } from "@/config/plans";
 
+/** PREMIUM_EMAILS: virgülle ayrılmış e-postalar (ör. kurucular). Abonelik sistemi gelene kadar elle verilen premium. */
+const premiumEmails = () => (process.env.PREMIUM_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
+
 export async function userPlan(userId: string): Promise<PlanId> {
   const r = await q1(`select 1 from entitlements where user_id=$1 and plan='premium' and (valid_until is null or valid_until > now()) limit 1`, [userId]);
-  return r ? "premium" : "free";
+  if (r) return "premium";
+  const list = premiumEmails();
+  if (!list.length) return "free";
+  const u = await q1(`select lower(email) as email from users where id=$1 and email is not null and deleted_at is null`, [userId]);
+  return u && list.includes(u.email) ? "premium" : "free";
 }
 /** Grup içinde geçerli plan: kullanıcının kendi planı ya da grubu kuranın planı (hangisi yüksekse). */
 export async function planInGroup(userId: string, groupId: string): Promise<PlanId> {

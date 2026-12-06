@@ -46,14 +46,14 @@ export const tr = {
   balance: {
     settled: "Ödeşik", settledLong: "Herkes ödeşik 🎉", youAreOwed: "Alacağın", youOwe: "Borcun", isOwed: "Alacağı", owes: "Borcu",
   },
-  groupType: { home: "Ev arkadaşları", trip: "Tatil", meal: "Yemek", event: "Etkinlik", other: "Diğer" },
-  groupTypeShort: { home: "Ev", trip: "Tatil", meal: "Yemek", event: "Etkinlik", other: "Diğer" },
+  groupType: { home: "Ev arkadaşları", trip: "Tatil", meal: "Yemek", event: "Etkinlik", work: "İş / Şirket", other: "Diğer" },
+  groupTypeShort: { home: "Ev", trip: "Tatil", meal: "Yemek", event: "Etkinlik", work: "Şirket", other: "Diğer" },
   currency: { TRY: "Türk lirası", EUR: "Euro", USD: "ABD doları", GBP: "İngiliz sterlini" },
   schedule: { manual: "Hatırlatma yok (elle)", weekly: "Her hafta", month_end: "Her ay sonunda", date: "Belirli bir tarihte", trip_end: "Tatil bitince" },
   groups: { title: "Gruplar", new: "Yeni", members: "{n} kişi", archived: "Arşivde" },
   newGroup: {
     title: "Yeni grup", type: "Ne için?", name: "Grup adı",
-    namePh_home: "Örn. Kadıköy Ev", namePh_trip: "Örn. Bodrum Hafta Sonu", namePh_meal: "Örn. Cuma Yemeği", namePh_event: "Örn. Zeynep'in Doğum Günü", namePh_other: "Grubun adı",
+    namePh_home: "Örn. Kadıköy Ev", namePh_trip: "Örn. Bodrum Hafta Sonu", namePh_meal: "Örn. Cuma Yemeği", namePh_event: "Örn. Zeynep'in Doğum Günü", namePh_work: "Örn. Şirket giderleri", namePh_other: "Grubun adı",
     people: "Kimler var? (isteğe bağlı)", personPh: "İsim yaz", removePerson: "{name} adını çıkar",
     peopleHint: "İsimleri şimdi ekleyip harcamaları hemen bölüştürebilirsin. Arkadaşların bağlantıyla katılınca kendi isimlerini sahiplenir.",
     start: "Başlangıç", end: "Bitiş", more: "Para birimi ve hatırlatmalar", currency: "Para birimi",
@@ -81,6 +81,8 @@ export const tr = {
     waitTitle: "Yönetici onayı bekleniyor", waitBody: "Talebin grup yöneticisine iletildi. Onaylandığında grup burada açılacak.",
     cancelClaim: "Talebi geri al, yeni üye olarak katıl", checkAgain: "Tekrar kontrol et",
     noApp: "Uygulama indirmen gerekmez.", haveAccount: "Hesabım var, giriş yap",
+    withEmail: "E-posta ile (önerilen)", nameOnly: "Sadece adımla",
+    nameOnlyNote: "Hesabın yalnızca bu cihazdaki tarayıcıya bağlı olur. Tarayıcı verisi silinirse hesaba tekrar giremezsin; sonradan Profil'den e-posta ekleyebilirsin.",
   },
   add: { title: "Harcama ekle", pick: "Hangi gruba?", emptyTitle: "Önce bir grup gerekli", emptyBody: "Harcamalar bir grubun içinde tutulur." },
   group: {
@@ -100,7 +102,8 @@ export const tr = {
     paidBy: "{name} ödedi", yourShare: "Payın {amount}", notIncluded: "Dahil değilsin", draft: "Taslak", enterAmount: "Tutar gir", correction: "Düzeltme talebi",
     deleted: "Silinenler", restore: "Geri al", showDeleted: "Silinen harcamaları göster", waiting: "Tutar bekleyenler",
   },
-  category: { rent: "Kira", utilities: "Fatura", internet: "İnternet", groceries: "Market", food: "Yeme içme", transport: "Ulaşım", lodging: "Konaklama", fun: "Eğlence", shopping: "Alışveriş", health: "Sağlık", other: "Diğer" },
+  category: { rent: "Kira", utilities: "Fatura", internet: "İnternet", groceries: "Market", food: "Yeme içme", transport: "Ulaşım", lodging: "Konaklama", fun: "Eğlence", shopping: "Alışveriş", health: "Sağlık",
+    software: "Yazılım & abonelik", hosting: "Sunucu & alan adı", marketing: "Pazarlama", legal: "Hukuk & muhasebe", office: "Ofis & ekipman", other: "Diğer" },
   split: { equal: "Eşit", exact: "Tutarla", percent: "Yüzdeyle", shares: "Payla", itemized: "Kalemlerle" },
   splitHint: {
     equal: "İşaretli kişiler arasında eşit bölünür. Dahil olmayanın işaretini kaldır.",
