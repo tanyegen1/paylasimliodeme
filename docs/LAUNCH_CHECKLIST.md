@@ -36,8 +36,8 @@ Bu liste bitmeden uygulama gerçek kullanıcıya açılmamalıdır. Ücretli ser
 
 ## Ürün
 - [ ] OCR ve dil modeli adaptörleri gerçek anahtarla, gerçek Türkçe fişlerle sınansın; doğruluk ölçülsün.
-- [ ] Dekont yükleme ve harcama formundan belge ekleme arayüzü tamamlansın.
+- [x] Dekont yükleme (ödeme bağlantısından). - [ ] Harcama formundan belge ekleme arayüzü.
 - [ ] Erişilebilirlik denetimi (ekran okuyucu ve klavye ile tam tur, kontrast ölçümü). ₺ simgesi yazı tipinde yedek karakterle çiziliyor; tipografi gözden geçirilsin.
 - [ ] Gerçek cihazlarda (iOS Safari, Android Chrome) deneme; sesle ekleme bu cihazlarda sınansın.
-- [ ] Bildirim kanalları (push / e-posta) ve gerekirse WhatsApp Business şablonları.
+- [x] Telefon bildirimi (Web Push). - [ ] Gerçek iPhone ve Android cihazda deneme. - [ ] E-posta ve gerekirse WhatsApp Business şablonları.
 - [ ] İngilizce yerelleştirme.

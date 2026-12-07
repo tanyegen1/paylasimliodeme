@@ -4,6 +4,8 @@ import { ThemeButton } from "@/components/theme-picker";
 import { LanguageButton } from "@/components/language-picker";
 import { ArrowRight, Bell, ChevronRight, Link2, Plus, ReceiptText, Scale } from "lucide-react";
 import { getUser } from "@/server/session";
+import { vapidKeys } from "@/server/push";
+import { PushPrompt } from "@/components/push";
 import { getHomeSummary } from "@/server/ledger";
 import { listNotifications, unreadCount, userActivity } from "@/server/activity";
 import { q } from "@/server/db";
@@ -71,6 +73,8 @@ export default async function HomePage() {
             {currencies.length > 1 && <p className="mt-3 text-xs text-white/70">{t("home.multiCurrency")}</p>}
           </section>
         )}
+
+        {active.length > 0 && <PushPrompt publicKey={vapidKeys().publicKey} />}
 
         {pending.length > 0 && (
           <>

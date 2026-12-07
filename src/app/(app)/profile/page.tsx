@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/server/session";
 import { getPrefs } from "@/server/auth";
+import { vapidKeys } from "@/server/push";
+import { PushSettings } from "@/components/push";
 import { userPlan, usage } from "@/server/entitlements";
 import { PLANS } from "@/config/plans";
 import { Badge, Header, Page } from "@/components/ui";
@@ -32,7 +34,7 @@ export default async function ProfilePage() {
       </section>
       <section className="card mt-4"><h2 className="mb-1">{t("theme.title")}</h2><p className="muted mb-4">{t("theme.lead")}</p><ThemePicker /></section>
       <section className="card mt-4"><h2 className="mb-1">{t("language.title")}</h2><p className="muted mb-4">{t("language.lead")}</p><LanguagePicker /><p className="muted mt-3 text-xs">{t("language.note")}</p></section>
-      <section className="card mt-4"><h2 className="mb-1">{t("profile.notifications")}</h2><p className="muted mb-3">{t("profile.notificationsBody")}</p><PrefsForm initial={prefs} /></section>
+      <section className="card mt-4"><h2 className="mb-1">{t("profile.notifications")}</h2><p className="muted mb-3">{t("profile.notificationsBody")}</p><PrefsForm initial={prefs} /><PushSettings publicKey={vapidKeys().publicKey} /></section>
       <section className="card mt-4">
         <div className="row"><h2>{t("premium.title")}</h2><Badge tone={plan === "premium" ? "ok" : "neutral"}>{plan === "premium" ? t("premium.active") : t("premium.free")}</Badge></div>
         <p className="muted mt-1">{t("profile.usage", { ocr: used.ocr ?? 0, ocrMax: PLANS[plan].ocrScansPerMonth, nl: used.nl ?? 0, nlMax: PLANS[plan].nlDraftsPerMonth })}</p>

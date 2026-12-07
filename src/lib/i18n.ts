@@ -40,7 +40,7 @@ export function getLocale(): Locale {
   const resolve = (globalThis as { __paydaLocale?: () => Locale }).__paydaLocale;
   return resolve ? resolve() : DEFAULT_LOCALE;
 }
-export const intlLocale = () => INTL_LOCALE[getLocale()];
+export const intlLocale = (l: Locale = getLocale()) => INTL_LOCALE[l];
 
 function lookup(dict: unknown, key: string): string | undefined {
   let cur = dict;
@@ -54,7 +54,7 @@ export function t(key: TKey, params?: Record<string, string | number>, locale: L
   return s;
 }
 /** Dinamik anahtar (ör. hata kodu). Bulunamazsa yedek metni döndürür. */
-export function tDyn(key: string, fallback: string, params?: Record<string, string | number>): string {
-  const s = t(key as TKey, params);
+export function tDyn(key: string, fallback: string, params?: Record<string, string | number>, locale: Locale = getLocale()): string {
+  const s = t(key as TKey, params, locale);
   return s === key ? fallback : s;
 }

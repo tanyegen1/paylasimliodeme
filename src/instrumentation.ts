@@ -9,6 +9,15 @@ export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   // İstek dilini çözen işlev her sunucu kodundan önce kaydedilir (bkz. server/locale.ts).
   await import("./server/locale");
+  // Telefon bildirimi kuyruğu: bildirim yazılınca hemen gönderilir; bu tarama kaçanları ve sabahı bekleyen hatırlatmaları yakalar.
+  const g0 = globalThis as unknown as { __paydaPush?: boolean };
+  if (!g0.__paydaPush) {
+    g0.__paydaPush = true;
+    setInterval(async () => {
+      try { const { flushPush } = await import("./server/push"); await flushPush(); }
+      catch (e) { console.error(JSON.stringify({ level: "error", msg: "push_flush_failed", error: e instanceof Error ? e.message : String(e) })); }
+    }, 30_000).unref?.();
+  }
   if (process.env.RUN_JOBS !== "true") return;
   const g = globalThis as unknown as { __paydaJobs?: boolean };
   if (g.__paydaJobs) return;

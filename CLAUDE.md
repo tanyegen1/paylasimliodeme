@@ -39,6 +39,10 @@
 - E-posta servisi yok: parola sıfırlama Render Shell'den `npm run user:reset-password -- <e-posta>`.
 - Premium elle: `PREMIUM_EMAILS` (virgülle ayrılmış e-postalar).
 - Şirket giderleri "İş / Şirket" grup türüyle tutulur (`work`).
+- Telefon bildirimi (Web Push, `src/server/push.ts`): ayar gerekmez, VAPID anahtarı APP_SECRET'tan türetilir. APP_SECRET
+  değişirse herkesin bildirimi kapanır. `PUSH_TEST_ORIGIN` yalnızca e2e içindir, canlıda tanımlanmaz.
+- Dekont: ödeme bağlantısından yüklenir; yalnızca ödeyen, alıcı ve yönetici görür. Dekont beyandır, ödemeyi kanıtlamaz.
 
 ## Komutlar
-- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`
+- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`,
+  `npm run test:e2e:push` (sunucu `PUSH_TEST_ORIGIN=http://127.0.0.1:9787` ile açık olmalı). Kayıt sınırı saatte 10: e2e paketleri arasında sunucuyu yeniden başlat.

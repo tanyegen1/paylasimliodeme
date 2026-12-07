@@ -8,7 +8,9 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const u = new URL(req.url);
   try {
     const f = await readSignedFile(id, Number(u.searchParams.get("exp")), u.searchParams.get("sig") ?? "");
-    return new Response(new Uint8Array(f.bytes), { headers: { "content-type": f.mime, "cache-control": "private, no-store", "content-disposition": "inline", "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox" } });
+    // PDF indirilir: tarayıcıların PDF görüntüleyicisi "sandbox" güvenlik kuralıyla açılmıyor; görseller sayfada açılır.
+    const disposition = f.mime === "application/pdf" ? `attachment; filename="${id.slice(0, 8)}.pdf"` : "inline";
+    return new Response(new Uint8Array(f.bytes), { headers: { "content-type": f.mime, "cache-control": "private, no-store", "content-disposition": disposition, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'; sandbox" } });
   } catch {
     return new Response(t("export.linkInvalid"), { status: 404 });
   }

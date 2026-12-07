@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Pencil, UserPlus } from "lucide-react";
+import { Paperclip, Pencil, UserPlus } from "lucide-react";
 import {
-  addPlaceholderAction, createInviteAction, includeMemberAction, proposeCoupleAction, remindAction, removeMemberAction, reportPaymentAction,
+  addPlaceholderAction, createInviteAction, includeMemberAction, proofUrlAction, proposeCoupleAction, remindAction, removeMemberAction, reportPaymentAction,
   requestLinkAction, revokeInviteAction, setArchivedAction, settleLinkAction, updateGroupSettingsAction, updateMemberAction,
 } from "@/app/actions";
 import { ActButton, ErrorText, Field, ShareRow, Sheet, useAct } from "@/components/client";
@@ -90,6 +90,31 @@ export function TransferActions({ groupId, groupName, transfer: x, fromName, toN
         </form>
       </Sheet>
     </div>
+  );
+}
+
+/** Dekont: yalnızca ödeyen, alıcı ve yöneticiye. Bağlantı açılırken üretilir (5 dakika geçerli). */
+export function ProofButton({ groupId, reportId }: { groupId: string; reportId: string }) {
+  const { pending, error, run } = useAct();
+  const [file, setFile] = useState<{ url: string; pdf: boolean } | null>(null);
+  return (
+    <>
+      <span className="inline-flex flex-col gap-1">
+        <button className="btn-secondary btn-sm" disabled={pending} onClick={() => run(() => proofUrlAction(groupId, reportId), (d) => setFile(d))}>
+          <Paperclip aria-hidden className="h-4 w-4" />{t("payments.viewProof")}
+        </button>
+        <ErrorText>{error}</ErrorText>
+      </span>
+      <Sheet open={!!file} onClose={() => setFile(null)} title={t("payments.proofTitle")}>
+        <div className="grid gap-3">
+          {file && (file.pdf
+            ? <a className="btn-primary" href={file.url} download>{t("payments.proofDownload")}</a>
+            // eslint-disable-next-line @next/next/no-img-element -- imzalı, süreli özel dosya; görsel iyileştirme hizmetinden geçmemeli
+            : <img src={file.url} alt={t("payments.proofTitle")} className="max-h-[70vh] w-full rounded-xl object-contain ring-1 ring-paper-line" />)}
+          <p className="muted text-xs">{t("payments.proofNote")}</p>
+        </div>
+      </Sheet>
+    </>
   );
 }
 

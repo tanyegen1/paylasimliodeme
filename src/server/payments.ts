@@ -12,6 +12,7 @@ import { notify } from "./notify";
 import { hashToken, hmac } from "./tokens";
 import { env } from "./env";
 import { getPaymentProvider, type ProviderEvent } from "./providers/payment";
+import { signedFileUrl } from "./storage";
 import { CURRENCY_CODES, MAX_MINOR } from "@/lib/money";
 
 const REQUEST_DAYS = 14;
@@ -195,7 +196,16 @@ const reportSchema = z.object({
   attachmentId: z.string().uuid().optional().nullable(),
 });
 
+/** Dekont: aynı gruba yüklenmiş, başka bir bildirime eklenmemiş, son 24 saatte yüklenmiş bir "proof" dosyası olmalı. */
+async function checkProof(db: Db, groupId: string, attachmentId: string) {
+  const a = await q1(
+    `select 1 from attachments a where a.id=$1 and a.group_id=$2 and a.kind='proof' and a.deleted_at is null and a.created_at > now() - interval '1 day'
+       and not exists (select 1 from manual_payment_reports r where r.attachment_id=a.id)`, [attachmentId, groupId], db);
+  if (!a) throw new AppError("proof_invalid");
+}
+
 async function insertReport(db: Db, groupId: string, input: z.infer<typeof reportSchema>, by: { userId: string | null; via: "app" | "pay_link" }) {
+  if (input.attachmentId) await checkProof(db, groupId, input.attachmentId);
   if (input.requestId) {
     const r = await q1<PaymentRequest>(`select * from payment_requests where id=$1 and group_id=$2 for update`, [input.requestId, groupId], db);
     if (!r || r.from_member !== input.fromMember || r.to_member !== input.toMember || r.currency !== input.currency) throw notFound();
@@ -208,7 +218,7 @@ async function insertReport(db: Db, groupId: string, input: z.infer<typeof repor
     `insert into manual_payment_reports (group_id, request_id, from_member, to_member, amount_minor, currency, note, attachment_id, reported_by_user, reported_via)
      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning id`,
     [groupId, input.requestId ?? null, input.fromMember, input.toMember, input.amount, input.currency, input.note || null, input.attachmentId ?? null, by.userId, by.via], db);
-  await audit(db, { groupId, userId: by.userId, type: "manual_payment.reported", entityType: "manual_report", entityId: row!.id, data: { amount_minor: input.amount, currency: input.currency, via: by.via } });
+  await audit(db, { groupId, userId: by.userId, type: "manual_payment.reported", entityType: "manual_report", entityId: row!.id, data: { amount_minor: input.amount, currency: input.currency, via: by.via, proof: !!input.attachmentId } });
   return row!.id as string;
 }
 
@@ -244,11 +254,10 @@ export async function reportManualPayment(groupId: string, userId: string, raw: 
     const actsForFrom = from.user_id === userId || (!from.user_id && me.role === "admin");
     const actsForTo = to.user_id === userId || (!to.user_id && me.role === "admin");
     if (!actsForFrom && !actsForTo) throw forbidden();
-    if (input.attachmentId && !(await q1(`select 1 from attachments where id=$1 and group_id=$2`, [input.attachmentId, groupId], db))) throw notFound();
     const id = await insertReport(db, groupId, input, { userId, via: "app" });
     let confirmed = false;
     if (actsForTo) confirmed = await confirmReportTx(db, groupId, id, me.id, userId);
-    else await notify(db, { userId: to.user_id, groupId, type: "payment_reported", category: "payment_updates", data: { reportId: id, amount_minor: input.amount, currency: input.currency, by: from.display_name } });
+    else await notify(db, { userId: to.user_id, groupId, type: input.attachmentId ? "payment_reported_proof" : "payment_reported", category: "payment_updates", data: { reportId: id, amount_minor: input.amount, currency: input.currency, by: from.display_name } });
     const settled = confirmed ? await checkSettled(db, groupId) : false;
     return { id, confirmed, settled };
   });
@@ -364,19 +373,39 @@ export async function revealIbanByToken(token: string) {
 }
 
 export async function reportViaPayLink(token: string, raw: unknown, userId: string | null) {
-  const input = parse(z.object({ amount: z.number().int().positive().max(MAX_MINOR), note: z.string().trim().max(200).optional().nullable() }), raw);
+  const input = parse(z.object({ amount: z.number().int().positive().max(MAX_MINOR), note: z.string().trim().max(200).optional().nullable(), attachmentId: z.string().uuid().optional().nullable() }), raw);
   const out = await tx(async (db) => {
     const r = await requestByToken(db, token, true);
     if (!r) throw notFound();
     if (new Date(r.expires_at) <= new Date()) throw new AppError("request_not_payable");
-    const id = await insertReport(db, r.group_id, { fromMember: r.from_member, toMember: r.to_member, amount: input.amount, currency: r.currency, requestId: r.id, note: input.note }, { userId, via: "pay_link" });
+    const id = await insertReport(db, r.group_id, { fromMember: r.from_member, toMember: r.to_member, amount: input.amount, currency: r.currency, requestId: r.id, note: input.note, attachmentId: input.attachmentId }, { userId, via: "pay_link" });
     const to = await q1(`select user_id from members where id=$1`, [r.to_member], db);
     const from = await q1(`select display_name from members where id=$1`, [r.from_member], db);
-    await notify(db, { userId: to?.user_id, groupId: r.group_id, type: "payment_reported", category: "payment_updates", data: { reportId: id, amount_minor: input.amount, currency: r.currency, by: from?.display_name } });
+    await notify(db, { userId: to?.user_id, groupId: r.group_id, type: input.attachmentId ? "payment_reported_proof" : "payment_reported", category: "payment_updates", data: { reportId: id, amount_minor: input.amount, currency: r.currency, by: from?.display_name } });
     return { id, groupId: r.group_id, currency: r.currency };
   });
   await track("manual_payment_reported", { userId, groupId: out.groupId }, { amount_minor: input.amount, currency: out.currency, via: "pay_link" });
   return out;
+}
+
+/** Ödeme bağlantısından dekont yükleme: yalnızca ödenebilir durumdaki talebin grubuna. */
+export async function groupForProofUpload(token: string): Promise<string> {
+  const r = await requestByToken(pool, token);
+  if (!r || !["pending", "failed"].includes(r.status) || new Date(r.expires_at) <= new Date()) throw new AppError("request_not_payable");
+  return r.group_id;
+}
+
+/** Dekontu yalnızca ödeyen, alıcı ve grup yöneticisi görebilir (dekontta IBAN ve ad bulunur). 5 dakikalık imzalı bağlantı döner. */
+export async function proofFileUrl(groupId: string, userId: string, reportId: string): Promise<{ url: string; pdf: boolean }> {
+  const me = await requireMember(groupId, userId);
+  const rep = await q1(
+    `select r.attachment_id, a.mime, mf.user_id as from_user, mt.user_id as to_user from manual_payment_reports r
+       join attachments a on a.id=r.attachment_id and a.deleted_at is null
+       join members mf on mf.id=r.from_member join members mt on mt.id=r.to_member where r.id=$1 and r.group_id=$2`, [reportId, groupId]);
+  if (!rep?.attachment_id) throw notFound();
+  if (me.role !== "admin" && rep.from_user !== userId && rep.to_user !== userId) throw forbidden();
+  await audit(pool, { groupId, userId, memberId: me.id, type: "proof.viewed", entityType: "manual_report", entityId: reportId });
+  return { url: await signedFileUrl(groupId, userId, rep.attachment_id), pdf: rep.mime === "application/pdf" };
 }
 
 export async function proposeDateViaPayLink(token: string, date: string) {

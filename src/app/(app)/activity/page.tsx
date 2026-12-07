@@ -5,34 +5,24 @@ import { ActivityList } from "@/components/activity";
 import { ActButton } from "@/components/client";
 import { Empty, Header, Page } from "@/components/ui";
 import { markReadAction } from "@/app/actions";
-import { formatMoney } from "@/lib/money";
-import { formatDate, formatDateTime } from "@/lib/format";
-import { t, tDyn } from "@/lib/i18n";
+import { vapidKeys } from "@/server/push";
+import { PushPrompt } from "@/components/push";
+import { formatDateTime } from "@/lib/format";
+import { notifHref, notifText } from "@/lib/notif";
+import { t } from "@/lib/i18n";
 
 export const generateMetadata = () => ({ title: t("meta.activity") });
 
 export default async function ActivityPage() {
   const user = await requireUser("/activity");
   const [notes, rows] = await Promise.all([listNotifications(user.id), userActivity(user.id)]);
-  const text = (n: (typeof notes)[number]) => {
-    const d = n.data as Record<string, string | number | undefined>;
-    return tDyn(`notif.${n.type}`, n.type, {
-      amount: typeof d.amount_minor === "number" ? formatMoney(d.amount_minor, String(d.currency ?? "TRY")) : "", by: String(d.by ?? ""), to: String(d.to ?? ""), group: String(d.group ?? ""),
-      title: String(d.title ?? ""), name: String(d.name ?? ""), placeholder: String(d.placeholder ?? ""), date: d.date ? formatDate(String(d.date)) : "",
-    });
-  };
-  const href = (n: (typeof notes)[number]) => {
-    if (!n.group_id) return "/";
-    const d = n.data as { expenseId?: string };
-    if (d.expenseId) return `/groups/${n.group_id}/expenses/${d.expenseId}`;
-    if (n.type.startsWith("claim")) return `/groups/${n.group_id}?tab=members`;
-    if (n.type === "reminder") return `/groups/${n.group_id}?tab=balances`;
-    return n.type.startsWith("payment") || n.type.startsWith("date") ? `/groups/${n.group_id}?tab=payments` : `/groups/${n.group_id}`;
-  };
+  const text = (n: (typeof notes)[number]) => notifText(n);
+  const href = (n: (typeof notes)[number]) => notifHref(n);
   const unread = notes.some((n) => !n.read_at);
   return (
     <Page>
       <Header title={t("activityPage.title")} />
+      <div className="-mt-4 mb-4"><PushPrompt publicKey={vapidKeys().publicKey} /></div>
       {notes.length > 0 && (
         <>
           <div className="row mb-2"><h2 className="text-xs font-bold uppercase tracking-wider text-ink-mute">{t("activityPage.forYou")}</h2>{unread && <ActButton action={markReadAction} label={t("activityPage.markRead")} className="btn-ghost btn-sm" />}</div>

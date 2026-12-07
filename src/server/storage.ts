@@ -3,7 +3,7 @@ import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 import { env } from "./env";
-import { q1, pool } from "./db";
+import { q, q1, pool } from "./db";
 import { AppError, notFound } from "./errors";
 import { requireMember } from "./groups";
 import { signFile, safeEqual } from "./tokens";
@@ -31,6 +31,11 @@ const pathFor = (key: string) => {
 /** Özel depolama: dosyalar herkese açık bir klasörde tutulmaz, yalnızca imzalı ve süreli bağlantıyla sunulur. */
 export async function saveAttachment(groupId: string, userId: string, kind: "receipt" | "document" | "proof", bytes: Buffer) {
   await requireMember(groupId, userId);
+  return writeAttachment(groupId, userId, kind, bytes);
+}
+
+/** Yetki denetimi çağıran tarafta yapılmış olmalı (grup üyeliği ya da geçerli ödeme bağlantısı). */
+export async function writeAttachment(groupId: string, userId: string | null, kind: "receipt" | "document" | "proof", bytes: Buffer) {
   if (bytes.length === 0 || bytes.length > MAX_BYTES) throw new AppError("file_too_large");
   const mime = sniffMime(bytes);
   if (!mime) throw new AppError("file_type_invalid");
@@ -42,6 +47,15 @@ export async function saveAttachment(groupId: string, userId: string, kind: "rec
     [groupId, userId, kind, mime, bytes.length, key]);
   await audit(pool, { groupId, userId, type: "attachment.uploaded", entityType: "attachment", entityId: row!.id, data: { kind, mime } });
   return { id: row!.id as string, mime };
+}
+
+/** Yüklenip bir ödeme bildirimine eklenmeyen dekontlar bir gün sonra silinir (dekontta IBAN ve ad bulunur). */
+export async function cleanupOrphanProofs(): Promise<number> {
+  const rows = await q<{ id: string; storage_key: string }>(
+    `delete from attachments a where a.kind='proof' and a.created_at < now() - interval '1 day'
+       and not exists (select 1 from manual_payment_reports r where r.attachment_id=a.id) returning a.id, a.storage_key`);
+  for (const r of rows) await deleteAttachmentFile(r.storage_key);
+  return rows.length;
 }
 
 export async function readAttachmentForMember(groupId: string, userId: string, attachmentId: string) {

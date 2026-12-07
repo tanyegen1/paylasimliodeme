@@ -177,10 +177,11 @@ export async function exportUserData(userId: string) {
      where a.member_id = any($1) and e.deleted_at is null`, [ids]);
   const payments = await q(
     `select group_id, from_member, to_member, amount_minor, currency, source, created_at, reversed_at from payments where from_member = any($1) or to_member = any($1)`, [ids]);
-  const reports = await q(`select group_id, amount_minor, currency, status, created_at from manual_payment_reports where reported_by_user=$1`, [userId]);
+  const reports = await q(`select group_id, amount_minor, currency, status, (attachment_id is not null) as has_proof, created_at from manual_payment_reports where reported_by_user=$1`, [userId]);
+  const pushDevices = await q(`select locale, created_at, last_used_at from push_subscriptions where user_id=$1`, [userId]);
   const prefs = await getPrefs(userId);
   await q(`insert into data_requests (user_id, kind) values ($1,'export')`, [userId]);
-  return { exported_at: new Date().toISOString(), user, notification_prefs: prefs, memberships, paid, shares, payments, manual_payment_reports: reports };
+  return { exported_at: new Date().toISOString(), user, notification_prefs: prefs, push_devices: pushDevices, memberships, paid, shares, payments, manual_payment_reports: reports };
 }
 
 /**
@@ -207,6 +208,7 @@ export async function deleteAccount(userId: string) {
            select id from members where group_id=$1 and status='active' and user_id is not null order by joined_at limit 1)
          and not exists (select 1 from members where group_id=$1 and status='active' and role='admin' and user_id is not null)`, [m.group_id]);
     }
+    await db.query(`delete from push_subscriptions where user_id=$1`, [userId]);
     await db.query(`delete from sessions where user_id=$1`, [userId]);
     await db.query(`delete from notifications where user_id=$1`, [userId]);
     await db.query(`delete from notification_prefs where user_id=$1`, [userId]);

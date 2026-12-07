@@ -20,7 +20,7 @@ import { GROUP_EMOJI, GROUP_TILE } from "@/lib/group-types";
 import { formatMoney } from "@/lib/money";
 import { formatDate, formatDateTime, formatShortDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
-import { AddPlaceholder, CouplePropose, IncludeMember, InvitePanel, MemberEdit, RequestShare, SettingsForm, TransferActions } from "./client";
+import { AddPlaceholder, CouplePropose, IncludeMember, InvitePanel, MemberEdit, ProofButton, RequestShare, SettingsForm, TransferActions } from "./client";
 
 const TABS = ["expenses", "settle", "people"] as const;
 type Tab = (typeof TABS)[number] | "settings";
@@ -296,6 +296,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
                   <p className="text-sm"><b>{name(r.from_member)}</b> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b>{name(r.to_member)}</b><span className="float-end font-bold">{formatMoney(r.amount_minor, r.currency)}</span></p>
                   <p><Badge tone="warn">{t("payLabel.reported")}</Badge> <span className="muted text-xs">{formatDateTime(r.created_at)}{r.reported_via === "pay_link" ? ` · ${t("payments.viaLink")}` : ""}</span></p>
                   {r.note && <p className="muted">“{r.note}”</p>}
+                  {r.attachment_id && (me.role === "admin" || userOf(r.from_member) === user.id || userOf(r.to_member) === user.id) && <div><ProofButton groupId={id} reportId={r.id} /></div>}
                   {canActFor(r.to_member) ? (
                     <div className="flex gap-2">
                       <ActButton action={decideReportAction.bind(null, id, r.id, true)} label={t("payments.confirm")} className="btn-primary btn-sm" />

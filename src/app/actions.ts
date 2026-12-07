@@ -269,6 +269,9 @@ export async function requestLinkAction(groupId: string, requestId: string) {
 export async function reportPaymentAction(groupId: string, input: unknown) {
   return run(async () => payments.reportManualPayment(groupId, await uid(), input), g(groupId));
 }
+export async function proofUrlAction(groupId: string, reportId: string) {
+  return run(async () => payments.proofFileUrl(groupId, await uid(), reportId));
+}
 export async function decideReportAction(groupId: string, reportId: string, approve: boolean) {
   return run(async () => { await payments.decideManualReport(groupId, await uid(), reportId, approve); }, g(groupId));
 }
@@ -292,7 +295,7 @@ export async function revealIbanAction(token: string) {
     return payments.revealIbanByToken(token);
   });
 }
-export async function reportViaLinkAction(token: string, input: { amount: number; note?: string }) {
+export async function reportViaLinkAction(token: string, input: { amount: number; note?: string; attachmentId?: string | null }) {
   return run(async () => {
     rateLimit(`payrep:${await clientIp()}`, 10, 600);
     const u = await getUser();

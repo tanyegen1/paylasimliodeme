@@ -58,7 +58,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Kur önerisi (TCMB) | Dış sağlayıcı bekliyor | `FX_PROVIDER=tcmb` kodu var; bu ortamda ağdan sınanmadı |
 | Ödeme talebi, kişiye özel ödeme bağlantısı | Çalışıyor | |
 | IBAN ile ödeme, "Ödeme yaptım", alıcı onayı, geri alma | Çalışıyor | Üç ayrı etiket; beyan bakiyeyi değiştirmez |
-| Dekont yükleme | Yapılmadı | Veri modeli alanı var, arayüzü yok |
+| Dekont yükleme (ödeme bağlantısından, görsel ya da PDF) | Çalışıyor | Yalnızca ödeyen, alıcı ve yönetici görür; bildirime eklenmeyen dekont bir gün sonra silinir. Dekont beyan olarak etiketlenir, ödemeyi kanıtlamaz |
 | Kısmi ödeme, ödeme tarihi önerisi | Çalışıyor | |
 | Uygulama içi ödeme (sağlayıcı ile) | Dış sağlayıcı bekliyor | Gerçek sağlayıcı bağlı değil; altyapı testlerde sahte sağlayıcıyla sınanıyor |
 | İmzalı webhook, idempotency, sıra dışı olay, durum sorgusu, ters işlem | Çalışıyor | Testlerde sahte sağlayıcıyla sınandı; gerçek sağlayıcıyla sınanmadı |
@@ -72,7 +72,8 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Aylık özet / gezi özeti, paylaşılabilir metin | Çalışıyor | |
 | Sonradan katılanı harcamalara dahil etme, çiftlerin birlikte hesaplaşması | Çalışıyor | |
 | Hatırlatmalar (uygulama içi), sıklık sınırı, durdurma kuralları | Çalışıyor | Zamanlayıcı kurulmalı |
-| E-posta / push / WhatsApp Business bildirimi | Dış sağlayıcı bekliyor | Kanal yok; arayüzde böyle yazıyor |
+| Telefon bildirimi (Web Push) | Çalışıyor | Profil'den cihaz başına açılır; hatırlatmalar gece gitmez. Sahte bildirim servisiyle ve gerçek service worker ile sınandı; gerçek iPhone/Android cihazda henüz sınanmadı. iPhone'da yalnızca ana ekrana eklenmiş uygulamada |
+| E-posta / WhatsApp Business bildirimi | Dış sağlayıcı bekliyor | Kanal yok; arayüzde böyle yazıyor |
 | Bildirim tercihleri, pazarlama izni ayrımı | Çalışıyor | |
 | Hesap dışa aktarımı (JSON), hesap silme | Çalışıyor | |
 | KVKK / gizlilik / koşullar | Taslak | Hukuki inceleme yapılmadı |

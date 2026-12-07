@@ -9,6 +9,22 @@ import { formatIban } from "@/lib/iban";
 import { formatMoney, minorToInput, parseMoney } from "@/lib/money";
 import { formatDate, firstName } from "@/lib/format";
 import { t } from "@/lib/i18n";
+import { prepareImage } from "@/lib/prepare-image";
+import { Paperclip, X } from "lucide-react";
+
+const MAX_PROOF = 8 * 1024 * 1024;
+/** Dekontu yükler: görsel küçültülür ve üst verisi (konum vb.) atılır; PDF olduğu gibi gider. */
+async function uploadProof(token: string, file: File): Promise<string> {
+  const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+  const body = isPdf ? file : await prepareImage(file).catch(() => { throw new Error(t("errors.file_type_invalid")); });
+  if (body.size > MAX_PROOF) throw new Error(t("errors.file_too_large"));
+  const fd = new FormData();
+  fd.set("file", body); fd.set("kind", "proof"); fd.set("payToken", token);
+  const res = await fetch("/api/upload", { method: "POST", body: fd }).catch(() => { throw new Error(t("errors.network")); });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.error ?? t("errors.generic"));
+  return j.id as string;
+}
 
 export function PayClient(p: {
   token: string; currency: string; remaining: number; reported: number; toName: string; hasIban: boolean; failed: boolean;
@@ -22,6 +38,8 @@ export function PayClient(p: {
   const [note, setNote] = useState("");
   const [date, setDate] = useState("");
   const [sent, setSent] = useState(false);
+  const [proof, setProof] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
   // Aynı ödeme denemesi için tek anahtar: çift tıklama ya da yeniden gönderim ikinci ödeme oluşturmaz.
   const idem = useMemo(() => `pay-${crypto.randomUUID()}`, []);
   const minor = parseMoney(amount);
@@ -63,15 +81,38 @@ export function PayClient(p: {
             ) : <button className="btn-secondary" disabled={pending} onClick={() => run(() => revealIbanAction(p.token), (d) => setIban(d))}>{t("pay.showIban", { to })}</button>
           ) : <Notice>{t("pay.noIban", { to })}</Notice>}
 
-          <form className="grid gap-3 border-t border-paper-line pt-3" onSubmit={(e) => {
+          <form className="grid gap-3 border-t border-paper-line pt-3" onSubmit={async (e) => {
             e.preventDefault();
             if (!minor) return setError(t("errors.amount_required"));
-            run(() => reportViaLinkAction(p.token, { amount: minor, note }), () => { setSent(true); router.refresh(); });
+            setError(null);
+            let attachmentId: string | null = null;
+            if (proof) {
+              setUploading(true);
+              try { attachmentId = await uploadProof(p.token, proof); }
+              catch (err) { return setError(err instanceof Error ? err.message : t("errors.generic")); }
+              finally { setUploading(false); }
+            }
+            run(() => reportViaLinkAction(p.token, { amount: minor, note, attachmentId }), () => { setSent(true); setProof(null); router.refresh(); });
           }}>
             <p className="text-sm font-semibold">{t("pay.afterTransfer")}</p>
             <Field label={t("pay.paidAmount", { currency: p.currency })} hint={t("settle.partialHint")}><input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} /></Field>
             <Field label={t("pay.noteOptional")}><input className="input" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
-            <button className="btn-primary" disabled={pending}>{t("pay.iPaid")}</button>
+            <div className="grid gap-1.5">
+              <span className="label">{t("pay.proofLabel")}</span>
+              {proof ? (
+                <div className="flex items-center justify-between gap-2 rounded-xl bg-paper px-3 py-2 text-sm">
+                  <span className="flex min-w-0 items-center gap-2"><Paperclip aria-hidden className="h-4 w-4 shrink-0" /><span className="truncate">{proof.name}</span></span>
+                  <button type="button" className="btn-ghost btn-sm" onClick={() => setProof(null)}><X aria-hidden className="h-4 w-4" />{t("pay.proofRemove")}</button>
+                </div>
+              ) : (
+                <label className="btn-secondary btn-sm w-fit cursor-pointer">
+                  <Paperclip aria-hidden className="h-4 w-4" />{t("pay.proofAdd")}
+                  <input type="file" className="sr-only" accept="image/*,application/pdf" onChange={(e) => { setProof(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+                </label>
+              )}
+              <span className="muted text-xs">{t("pay.proofHint", { to })}</span>
+            </div>
+            <button className="btn-primary" disabled={pending || uploading}>{uploading ? t("pay.proofUploading") : t("pay.iPaid")}</button>
             <p className="muted text-xs">{t("pay.reportNote", { to })}</p>
           </form>
         </section>
