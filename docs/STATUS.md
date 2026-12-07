@@ -28,6 +28,7 @@ Son doğrulama: 15 Kasım 2026, yerel ortam (Node 22, PostgreSQL 16, Chromium / 
 | Başka grubun verisine erişim engeli | "başka grubun verisine erişilemez" |
 | Süresi dolan davet | "süresi dolan, iptal edilen ve geçersiz davet" |
 | Tekrarlayan giderin çift oluşmaması | "zamanlanmış görev aynı dönemi iki kez üretmez…" |
+| Sıklıklar, ay sonu/29 Şubat, dövizli yıllık abonelik, seçilen kişiler | "sıklıklar…", "dövizli yıllık abonelik…", "günlük gider…" ; `npm run test:e2e:recurring` |
 | Eşzamanlı fiş seçimleri | "eşzamanlı seçimler tutarlı…", "onay ile eşzamanlı gelen seçim…" |
 | Paylar toplamı = tutar | 500 rastgele dağıtım + her harcama yazımında sunucu doğrulaması |
 | Her para biriminde netler toplamı sıfır | 200 rastgele grup |
@@ -66,7 +67,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Yazarak harcama taslağı (kural tabanlı) | Çalışıyor | Belirsizlikte soru sorar |
 | Yazarak taslak (dil modeli) | Dış sağlayıcı bekliyor | Adaptör yazıldı, canlı sınanmadı |
 | Konuşarak ekleme | Çalışıyor (tarayıcıya bağlı) | Web Speech API; otomatik testte sınanmadı. Sunucu tarafı konuşma çözümleme yok |
-| Tekrarlayan gider, değişken fatura taslağı, gün bazlı paylaşım | Çalışıyor | |
+| Tekrarlayan gider (günlük/haftalık/aylık/yıllık), dövizli tutar, seçilen kişiler arasında bölme, değişken fatura taslağı, gün bazlı paylaşım | Çalışıyor | Dövizli kayıt kendi para biriminde tutulur; otomatik kur çevrimi yok |
 | Aylık özet / gezi özeti, paylaşılabilir metin | Çalışıyor | |
 | Sonradan katılanı harcamalara dahil etme, çiftlerin birlikte hesaplaşması | Çalışıyor | |
 | Hatırlatmalar (uygulama içi), sıklık sınırı, durdurma kuralları | Çalışıyor | Zamanlayıcı kurulmalı |

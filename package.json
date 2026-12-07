@@ -14,7 +14,8 @@
     "test": "vitest run",
     "test:e2e": "node e2e/mobile-flow.mjs",
     "test:e2e:features": "node e2e/features.mjs",
-    "test:e2e:company": "node e2e/company-flow.mjs"
+    "test:e2e:company": "node e2e/company-flow.mjs",
+    "test:e2e:recurring": "node e2e/recurring-flow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

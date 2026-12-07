@@ -162,7 +162,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     const deleted = all.filter((e) => e.deleted_at);
     const extras = (
       <div className="flex flex-wrap gap-2">
-        {(group.type === "home" || group.type === "work") && <Link href={`/groups/${id}/recurring`} className="chip"><Repeat aria-hidden className="h-4 w-4" />{t("group.recurring")}</Link>}
+        <Link href={`/groups/${id}/recurring`} className="chip"><Repeat aria-hidden className="h-4 w-4" />{t("group.recurring")}</Link>
         <Link href={`/groups/${id}/summary`} className="chip"><FileText aria-hidden className="h-4 w-4" />{group.type === "home" || group.type === "work" ? t("group.monthly") : t("group.report")}</Link>
       </div>
     );

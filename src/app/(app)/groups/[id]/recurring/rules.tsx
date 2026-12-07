@@ -6,49 +6,124 @@ import { createRuleAction, deleteRuleAction, updateRuleAction } from "@/app/acti
 import { ActButton, ErrorText, Field, Sheet, useAct } from "@/components/client";
 import { Badge } from "@/components/ui";
 import { CATEGORY_EMOJI, type Category } from "@/lib/categories";
-import { formatMoney, minorToInput, parseMoney } from "@/lib/money";
+import { CURRENCY_CODES, formatMoney, minorToInput, parseMoney } from "@/lib/money";
 import { formatDate } from "@/lib/format";
+import { BACKDATE_DAYS, FREQUENCIES, PER_YEAR, type Frequency } from "@/lib/recurrence";
 import { t } from "@/lib/i18n";
 
 type M = { id: string; name: string };
-type Rule = { id: string; title: string; category: string; amount_minor: number | null; currency: string; payer_member_id: string; frequency: string; next_run: string; prorate_by_days: boolean; active: boolean };
-const WORK_PRESETS: { title: string; category: Category; variable: boolean }[] = [
-  { title: "Sunucu", category: "hosting", variable: false }, { title: "Alan adı", category: "hosting", variable: false },
+type Rule = {
+  id: string; title: string; category: string; amount_minor: number | null; currency: string; payer_member_id: string; frequency: string;
+  next_run: string; prorate_by_days: boolean; active: boolean; participant_member_ids: string[] | null;
+};
+type Preset = { title: string; category: Category; variable: boolean; frequency?: Frequency };
+
+const WORK_PRESETS: Preset[] = [
+  { title: "Sunucu", category: "hosting", variable: false }, { title: "Alan adı", category: "hosting", variable: false, frequency: "yearly" },
   { title: "Yazılım aboneliği", category: "software", variable: false }, { title: "Muhasebe", category: "legal", variable: false },
   { title: "Reklam", category: "marketing", variable: true },
 ];
-const PRESETS: { title: string; category: Category; variable: boolean }[] = [
+const HOME_PRESETS: Preset[] = [
   { title: "Kira", category: "rent", variable: false }, { title: "İnternet", category: "internet", variable: false },
   { title: "Elektrik", category: "utilities", variable: true }, { title: "Doğalgaz", category: "utilities", variable: true }, { title: "Su", category: "utilities", variable: true },
+  { title: "Dizi/müzik aboneliği", category: "software", variable: false },
 ];
+const OTHER_PRESETS: Preset[] = [
+  { title: "Dizi/müzik aboneliği", category: "software", variable: false }, { title: "Spor salonu", category: "health", variable: false },
+  { title: "Ortak hesap", category: "other", variable: false },
+];
+const presetsFor = (type: string) => (type === "work" ? WORK_PRESETS : type === "home" ? HOME_PRESETS : OTHER_PRESETS);
+
+const freqLabel = (f: string) => t(`recurring.${f}` as "recurring.monthly");
+const dateOf = (d: string) => new Date(d + "T00:00:00Z");
+function startHint(freq: Frequency, d: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return t("recurring.startHint");
+  if (freq === "daily") return t("recurring.startHintDaily");
+  if (freq === "weekly") return t("recurring.startHintWeekly", { weekday: new Intl.DateTimeFormat("tr-TR", { weekday: "long", timeZone: "UTC" }).format(dateOf(d)) });
+  if (freq === "yearly") return t("recurring.startHintYearly", { date: new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "UTC" }).format(dateOf(d)) });
+  return t("recurring.startHintMonthly", { day: String(+d.slice(8, 10)) });
+}
+const minusDays = (d: string, n: number) => new Date(Date.parse(d + "T00:00:00Z") - n * 86_400_000).toISOString().slice(0, 10);
+
+/** "Kimler arasında bölünsün?" — null: tüm üyeler (sonradan katılanlar dahil). */
+function Participants({ members, value, onChange }: { members: M[]; value: string[] | null; onChange: (v: string[] | null) => void }) {
+  const some = value !== null;
+  return (
+    <fieldset className="grid gap-2">
+      <legend className="label">{t("recurring.who")}</legend>
+      <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="who" checked={!some} onChange={() => onChange(null)} /><span><b>{t("recurring.whoAll")}</b><span className="muted block">{t("recurring.whoAllBody")}</span></span></label>
+      <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="who" checked={some} onChange={() => onChange(members.map((m) => m.id))} /><span><b>{t("recurring.whoSome")}</b></span></label>
+      {some && (
+        <div className="flex flex-wrap gap-2 pl-7">
+          {members.map((m) => {
+            const on = value.includes(m.id);
+            return <button type="button" key={m.id} aria-pressed={on} className={`chip ${on ? "chip-on" : ""}`} onClick={() => onChange(on ? value.filter((x) => x !== m.id) : [...value, m.id])}>{on ? "✓ " : ""}{m.name}</button>;
+          })}
+        </div>
+      )}
+      {some && value.length === 0 && <p className="pl-7 text-sm font-semibold text-danger-600">{t("recurring.whoPick")}</p>}
+    </fieldset>
+  );
+}
+
+function Summary({ amount, currency, frequency, heads }: { amount: number | null; currency: string; frequency: Frequency; heads: number }) {
+  if (!amount) return null;
+  const perYear = amount * PER_YEAR[frequency];
+  const lines = [heads > 1 ? t("recurring.perHead", { amount: formatMoney(Math.round(amount / heads), currency) }) : null,
+    frequency === "yearly" ? t("recurring.perMonth", { amount: formatMoney(Math.round(amount / 12), currency) }) : t("recurring.perYear", { amount: formatMoney(perYear, currency) })].filter(Boolean);
+  return <p className="rounded-2xl bg-brand-50 p-3 text-sm font-semibold text-brand-800">{lines.join(" · ")}</p>;
+}
 
 export function RuleForm({ groupId, members, meId, today, currency, groupType }: { groupId: string; members: M[]; meId: string; today: string; currency: string; groupType: string }) {
-  const presets = groupType === "work" ? WORK_PRESETS : PRESETS;
-  const [f, setF] = useState({ title: "", category: (groupType === "work" ? "software" : "rent") as Category, variable: false, amount: "", payerMemberId: meId, frequency: "monthly", startDate: today, prorateByDays: false });
+  const presets = presetsFor(groupType);
+  const [f, setF] = useState({
+    title: "", category: (groupType === "work" ? "software" : groupType === "home" ? "rent" : "other") as Category, variable: false, amount: "",
+    currency, payerMemberId: meId, frequency: "monthly" as Frequency, startDate: today, prorateByDays: false, participantIds: null as string[] | null,
+  });
   const { pending, error, run, setError } = useAct();
   const router = useRouter();
+  const amount = f.variable ? null : parseMoney(f.amount);
   return (
     <form className="card grid gap-4" onSubmit={(e) => {
       e.preventDefault();
-      const amount = f.variable ? null : parseMoney(f.amount);
       if (!f.variable && !amount) return setError(t("errors.amount_required"));
-      run(() => createRuleAction(groupId, { ...f, amount }), () => { setF({ ...f, title: "", amount: "" }); router.refresh(); });
+      if (f.participantIds?.length === 0) return setError(t("recurring.whoPick"));
+      run(() => createRuleAction(groupId, { ...f, amount, variable: undefined, participantIds: f.participantIds ?? [] }), () => { setF({ ...f, title: "", amount: "" }); router.refresh(); });
     }}>
       <h2>{t("recurring.new")}</h2>
-      <div className="flex flex-wrap gap-2">{presets.map((p) => <button type="button" key={p.title} className={`chip ${f.title === p.title ? "chip-on" : ""}`} onClick={() => setF({ ...f, title: p.title, category: p.category, variable: p.variable })}><span aria-hidden>{CATEGORY_EMOJI[p.category]}</span>{p.title}</button>)}</div>
+      <div className="flex flex-wrap gap-2">{presets.map((p) => <button type="button" key={p.title} className={`chip ${f.title === p.title ? "chip-on" : ""}`} onClick={() => setF({ ...f, title: p.title, category: p.category, variable: p.variable, frequency: p.frequency ?? f.frequency })}><span aria-hidden>{CATEGORY_EMOJI[p.category]}</span>{p.title}</button>)}</div>
       <Field label={t("expense.title")}><input className="input" required maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
+
+      <fieldset className="grid gap-2">
+        <legend className="label">{t("recurring.frequency")}</legend>
+        <div className="grid grid-cols-4 gap-1 rounded-2xl bg-paper-sunk p-1">
+          {FREQUENCIES.map((fr) => (
+            <button type="button" key={fr} aria-pressed={f.frequency === fr} onClick={() => setF({ ...f, frequency: fr })}
+              className={`min-h-[42px] rounded-xl px-1 text-sm font-bold transition ${f.frequency === fr ? "bg-paper-card text-ink shadow-sm" : "text-ink-soft"}`}>{freqLabel(fr)}</button>
+          ))}
+        </div>
+      </fieldset>
+
       <fieldset className="grid gap-2">
         <legend className="label">{t("recurring.kind")}</legend>
         <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="kind" checked={!f.variable} onChange={() => setF({ ...f, variable: false })} /><span><b>{t("recurring.fixed")}</b><span className="muted block">{t("recurring.fixedBody")}</span></span></label>
         <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="kind" checked={f.variable} onChange={() => setF({ ...f, variable: true })} /><span><b>{t("recurring.variable")}</b><span className="muted block">{t("recurring.variableBody")}</span></span></label>
       </fieldset>
-      {!f.variable && <Field label={`${t("expense.amount")} (${currency})`}><input className="input" inputMode="decimal" placeholder="0,00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>}
-      <div className="grid grid-cols-2 gap-2">
-        <Field label={t("expense.paidBy")}><select className="input" value={f.payerMemberId} onChange={(e) => setF({ ...f, payerMemberId: e.target.value })}>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
-        <Field label={t("recurring.frequency")}><select className="input" value={f.frequency} onChange={(e) => setF({ ...f, frequency: e.target.value })}><option value="monthly">{t("recurring.monthly")}</option><option value="weekly">{t("recurring.weekly")}</option></select></Field>
+      <div className="grid grid-cols-[1fr_auto] items-end gap-2">
+        {!f.variable
+          ? <Field label={t("expense.amount")}><input className="input" inputMode="decimal" placeholder="0,00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+          : <span />}
+        <Field label={t("expense.currency")}><select className="input" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}>{CURRENCY_CODES.map((c) => <option key={c}>{c}</option>)}</select></Field>
       </div>
-      <Field label={t("recurring.start")} hint={t("recurring.startHint")}><input className="input" type="date" required value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} /></Field>
+      {f.currency !== currency && <p className="muted -mt-2 text-xs">{t("recurring.currencyHint")}</p>}
+
+      <Field label={t("expense.paidBy")}><select className="input" value={f.payerMemberId} onChange={(e) => setF({ ...f, payerMemberId: e.target.value })}>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
+      <Participants members={members} value={f.participantIds} onChange={(participantIds) => setF({ ...f, participantIds })} />
+      <Field label={t("recurring.start")} hint={`${startHint(f.frequency, f.startDate)} ${f.startDate <= today ? t("recurring.firstNow") : ""}`}>
+        <input className="input" type="date" required min={minusDays(today, BACKDATE_DAYS[f.frequency])} value={f.startDate} onChange={(e) => setF({ ...f, startDate: e.target.value })} />
+      </Field>
       <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={f.prorateByDays} onChange={(e) => setF({ ...f, prorateByDays: e.target.checked })} /><span><b>{t("recurring.prorate")}</b><span className="muted block">{t("recurring.prorateBody")}</span></span></label>
+      <Summary amount={amount} currency={f.currency} frequency={f.frequency} heads={f.participantIds?.length || members.length} />
       <ErrorText>{error}</ErrorText>
       <button className="btn-primary" disabled={pending}>{t("recurring.submit")}</button>
     </form>
@@ -57,23 +132,35 @@ export function RuleForm({ groupId, members, meId, today, currency, groupType }:
 
 export function RuleRow({ groupId, rule, members, canEdit }: { groupId: string; rule: Rule; members: M[]; canEdit: boolean }) {
   const [open, setOpen] = useState(false);
-  const [f, setF] = useState({ title: rule.title, amount: rule.amount_minor ? minorToInput(rule.amount_minor) : "", payerMemberId: rule.payer_member_id, prorateByDays: rule.prorate_by_days });
-  const { pending, error, run } = useAct();
+  const [f, setF] = useState({
+    title: rule.title, amount: rule.amount_minor ? minorToInput(rule.amount_minor) : "", payerMemberId: rule.payer_member_id,
+    prorateByDays: rule.prorate_by_days,
+    participantIds: rule.participant_member_ids?.length ? rule.participant_member_ids.filter((id) => members.some((m) => m.id === id)) : null,
+  });
+  const { pending, error, run, setError } = useAct();
   const router = useRouter();
-  const save = (active: boolean) => run(() => updateRuleAction(groupId, rule.id, { title: f.title, amount: f.amount.trim() ? parseMoney(f.amount) : null, payerMemberId: f.payerMemberId, prorateByDays: f.prorateByDays, active }), () => { setOpen(false); router.refresh(); });
+  const save = (active: boolean) => f.participantIds?.length === 0 ? setError(t("recurring.whoPick")) : run(() => updateRuleAction(groupId, rule.id, {
+    title: f.title, amount: f.amount.trim() ? parseMoney(f.amount) : null, payerMemberId: f.payerMemberId, prorateByDays: f.prorateByDays, active, participantIds: f.participantIds ?? [],
+  }), () => { setOpen(false); router.refresh(); });
+  const who = rule.participant_member_ids?.length
+    ? members.filter((m) => rule.participant_member_ids!.includes(m.id)).map((m) => m.name).join(", ") || t("recurring.everyone")
+    : t("recurring.everyone");
   return (
     <li className={`card grid gap-2 ${rule.active ? "" : "opacity-70"}`}>
       <div className="row">
         <p className="font-semibold"><span aria-hidden>{CATEGORY_EMOJI[rule.category as Category] ?? "🧾"}</span> {rule.title}</p>
         <p className="font-bold">{rule.amount_minor ? formatMoney(rule.amount_minor, rule.currency) : <Badge tone="warn">{t("recurring.variableShort")}</Badge>}</p>
       </div>
-      <p className="muted text-xs">{rule.frequency === "monthly" ? t("recurring.monthly") : t("recurring.weekly")} · {members.find((m) => m.id === rule.payer_member_id)?.name ?? "?"} · {rule.active ? t("recurring.next", { date: formatDate(rule.next_run) }) : t("recurring.stopped")}{rule.prorate_by_days ? ` · ${t("recurring.prorateShort")}` : ""}</p>
+      <p className="muted text-xs">
+        {freqLabel(rule.frequency)} · {members.find((m) => m.id === rule.payer_member_id)?.name ?? "?"} → {who} · {rule.active ? t("recurring.next", { date: formatDate(rule.next_run) }) : t("recurring.stopped")}{rule.prorate_by_days ? ` · ${t("recurring.prorateShort")}` : ""}
+      </p>
       {canEdit && <button className="btn-secondary btn-sm justify-self-start" onClick={() => setOpen(true)}>{t("common.edit")}</button>}
       <Sheet open={open} onClose={() => setOpen(false)} title={rule.title}>
         <div className="grid gap-4">
           <Field label={t("expense.title")}><input className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></Field>
-          <Field label={t("expense.amount")} hint={t("recurring.amountHint")}><input className="input" inputMode="decimal" placeholder="0,00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+          <Field label={`${t("expense.amount")} (${rule.currency})`} hint={t("recurring.amountHint")}><input className="input" inputMode="decimal" placeholder="0,00" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
           <Field label={t("expense.paidBy")}><select className="input" value={f.payerMemberId} onChange={(e) => setF({ ...f, payerMemberId: e.target.value })}>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></Field>
+          <Participants members={members} value={f.participantIds} onChange={(participantIds) => setF({ ...f, participantIds })} />
           <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={f.prorateByDays} onChange={(e) => setF({ ...f, prorateByDays: e.target.checked })} /><span>{t("recurring.prorate")}</span></label>
           <ErrorText>{error}</ErrorText>
           <button className="btn-primary" disabled={pending} onClick={() => save(true)}>{rule.active ? t("common.save") : t("recurring.resume")}</button>

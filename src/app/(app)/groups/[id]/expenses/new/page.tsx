@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MessageSquareText, ReceiptText } from "lucide-react";
+import { ChevronRight, MessageSquareText, ReceiptText, Repeat } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { getGroupContext } from "@/server/groups";
 import { env } from "@/server/env";
@@ -22,6 +22,11 @@ export default async function NewExpensePage({ params }: { params: Promise<{ id:
         <Link href={`/groups/${id}/quick`} className="btn-secondary btn-sm"><MessageSquareText aria-hidden className="h-4 w-4" />{t("group.quickAdd")}</Link>
         <Link href={`/groups/${id}/receipts/new`} className="btn-secondary btn-sm"><ReceiptText aria-hidden className="h-4 w-4" />{t("group.shareReceipt")}</Link>
       </div>
+      <Link href={`/groups/${id}/recurring`} className="card mb-5 flex items-center gap-3 p-3 text-sm">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Repeat aria-hidden className="h-5 w-5" /></span>
+        <span className="min-w-0 flex-1"><b className="block">{t("recurring.cta")}</b><span className="muted">{t("recurring.ctaBody")}</span></span>
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint" />
+      </Link>
       <ExpenseForm groupId={id} groupType={ctx.group.type} groupCurrency={ctx.group.currency} meId={ctx.me.id} today={todayISO(user.timezone)} fxEnabled={env.fxProvider !== "manual"}
         members={ctx.members.filter((m) => m.status === "active").map((m) => ({ id: m.id, name: m.display_name }))} />
     </Page>

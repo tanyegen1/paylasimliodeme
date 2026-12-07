@@ -11,7 +11,7 @@ import {
 } from "@/server/payments";
 import { signWebhook } from "@/server/providers/payment";
 import { saveReceipt, openReceipt, setClaim, finalizeReceipt, getReceipt, reopenReceipt } from "@/server/receipts";
-import { createRule, runRecurring, updateRule } from "@/server/recurring";
+import { createRule, runRecurring, updateRule, nextRun, addDays, todayTR } from "@/server/recurring";
 import { sendManualReminder, runReminders } from "@/server/reminders";
 import { draftExpenseFromText } from "@/server/nl";
 import { secureAccount, deleteAccount, exportUserData, updateProfile, login, createSession, getUserBySessionToken } from "@/server/auth";
@@ -515,6 +515,57 @@ describe("tekrarlayan giderler ve hatırlatmalar", () => {
     await updateRule(group.id, users[0].id, rule, { title: "Kira", amount: 2400000, payerMemberId: m.Tan, prorateByDays: false, active: false });
     await runRecurring("2026-12-01", group.id);
     expect(await listExpenses(group.id, users[0].id)).toHaveLength(3);
+  });
+
+  it("sıklıklar: günlük, haftalık, aylık, yıllık; ay sonu ve 29 Şubat taşmaz", () => {
+    expect(nextRun("2026-12-31", "daily")).toBe("2027-01-01");
+    expect(nextRun("2026-12-28", "weekly")).toBe("2027-01-04");
+    expect(nextRun("2026-01-31", "monthly", 31)).toBe("2026-02-28");
+    expect(nextRun("2026-02-28", "monthly", 31)).toBe("2026-03-31");
+    expect(nextRun("2024-02-29", "yearly", 29)).toBe("2025-02-28");
+    expect(nextRun("2027-02-28", "yearly", 29)).toBe("2028-02-29");
+  });
+
+  it("dövizli yıllık abonelik yalnızca seçilen üyeler arasında, kendi para biriminde bölünür", async () => {
+    const { group, users, m } = await groupWith(["Tan", "Zeynep", "Can"], { type: "work" });
+    await createRule(group.id, users[0].id, {
+      title: "Sunucu", category: "hosting", amount: 700, currency: "USD", payerMemberId: m.Tan,
+      frequency: "yearly", startDate: "2024-02-29", participantIds: [m.Tan, m.Can],
+    });
+    await runRecurring("2027-03-01", group.id);
+    const list = await listExpenses(group.id, users[0].id);
+    expect(list.map((e) => e.expense_date).sort()).toEqual(["2024-02-29", "2025-02-28", "2026-02-28", "2027-02-28"]);
+    expect(list.every((e) => e.currency === "USD")).toBe(true);
+    const usd = await nets(group.id, "USD");
+    expect(usd[m.Can]).toBe(-350 * 4);
+    expect(usd[m.Zeynep] ?? 0).toBe(0);
+    expect(await nets(group.id, "TRY")).toEqual({});
+  });
+
+  it("günlük gider; geriye dönük sınır ve gruptan olmayan kişi reddedilir", async () => {
+    const { group, users, m, ids } = await groupWith(["Tan", "Zeynep"]);
+    const start = addDays(todayTR(), -2);
+    await createRule(group.id, users[0].id, { title: "Kahve", category: "food", amount: 6000, payerMemberId: m.Tan, frequency: "daily", startDate: start });
+    await runRecurring(todayTR(), group.id);
+    expect(await listExpenses(group.id, users[0].id)).toHaveLength(3);
+    expect((await nets(group.id))[m.Zeynep]).toBe(-9000);
+    await expect(createRule(group.id, users[0].id, { title: "Eski", amount: 100, payerMemberId: m.Tan, frequency: "daily", startDate: addDays(todayTR(), -40) }))
+      .rejects.toThrow("recurring_start_too_old");
+    const other = await groupWith(["Mert"]);
+    await expect(createRule(group.id, users[0].id, { title: "X", amount: 100, payerMemberId: m.Tan, frequency: "weekly", startDate: todayTR(), participantIds: [ids[0], other.ids[0]] }))
+      .rejects.toThrow("member_not_in_group");
+  });
+
+  it("bölünecek kişiler sonradan değiştirilebilir; eski kayıtlar değişmez", async () => {
+    const { group, users, m } = await groupWith(["Tan", "Zeynep", "Can"]);
+    const rule = await createRule(group.id, users[0].id, { title: "Müzik aboneliği", category: "software", amount: 9000, payerMemberId: m.Tan, frequency: "monthly", startDate: "2026-06-01", participantIds: [m.Tan, m.Zeynep] });
+    await runRecurring("2026-06-01", group.id);
+    expect((await nets(group.id))[m.Zeynep]).toBe(-4500);
+    await updateRule(group.id, users[0].id, rule, { title: "Müzik aboneliği", amount: 9000, payerMemberId: m.Tan, prorateByDays: false, active: true, participantIds: [m.Tan, m.Zeynep, m.Can] });
+    await runRecurring("2026-07-01", group.id);
+    const n = await nets(group.id);
+    expect(n[m.Can]).toBe(-3000);
+    expect(n[m.Zeynep]).toBe(-7500);
   });
 
   it("değişken fatura tutar bekleyen taslak üretir; taslak bakiyeye girmez", async () => {
