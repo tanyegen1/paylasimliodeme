@@ -56,14 +56,14 @@ export default async function SummaryPage({ params, searchParams }: { params: Pr
           <ul className="card grid gap-2 text-sm">{s.byCategory.map((c, i) => <li key={i} className="row"><span><span aria-hidden>{CATEGORY_EMOJI[c.category as Category] ?? "🧾"}</span> {tDyn(`category.${c.category}`, c.category)} <span className="muted">· {c.n}</span></span><b>{formatMoney(c.total, c.currency)}</b></li>)}</ul>
           <h2 className="section-title">{t("summary.byMember")}</h2>
           <div className="card overflow-x-auto p-0"><table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-ink-mute"><th className="px-4 py-2 font-semibold">{t("summary.person")}</th><th className="px-2 py-2 text-right font-semibold">{t("summary.paid")}</th><th className="px-4 py-2 text-right font-semibold">{t("summary.share")}</th></tr></thead>
-            <tbody>{s.byMember.map((r, i) => <tr key={i} className="border-t border-paper-line"><td className="px-4 py-2">{name(r.member_id)}</td><td className="px-2 py-2 text-right">{formatMoney(r.paid, r.currency)}</td><td className="px-4 py-2 text-right font-semibold">{formatMoney(r.share, r.currency)}</td></tr>)}</tbody>
+            <thead><tr className="text-start text-xs text-ink-mute"><th className="px-4 py-2 font-semibold">{t("summary.person")}</th><th className="px-2 py-2 text-end font-semibold">{t("summary.paid")}</th><th className="px-4 py-2 text-end font-semibold">{t("summary.share")}</th></tr></thead>
+            <tbody>{s.byMember.map((r, i) => <tr key={i} className="border-t border-paper-line"><td className="px-4 py-2">{name(r.member_id)}</td><td className="px-2 py-2 text-end">{formatMoney(r.paid, r.currency)}</td><td className="px-4 py-2 text-end font-semibold">{formatMoney(r.share, r.currency)}</td></tr>)}</tbody>
           </table></div>
         </>
       )}
       <h2 className="section-title">{t("summary.settle")}</h2>
       {b.transfers.length === 0 ? <Notice tone="ok">{t("balance.settledLong")}</Notice> : (
-        <ul className="card grid gap-2 text-sm">{b.transfers.map((x, i) => <li key={i} className="row"><span><b>{name(x.from)}</b> → <b>{name(x.to)}</b></span><b>{formatMoney(x.amount, x.currency)}</b></li>)}</ul>
+        <ul className="card grid gap-2 text-sm">{b.transfers.map((x, i) => <li key={i} className="row"><span><b>{name(x.from)}</b> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b>{name(x.to)}</b></span><b>{formatMoney(x.amount, x.currency)}</b></li>)}</ul>
       )}
       <p className="muted mt-2 text-xs">{t("summary.settleNote")}</p>
 

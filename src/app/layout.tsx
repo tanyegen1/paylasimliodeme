@@ -5,10 +5,10 @@ import "./globals.css";
 import { brand } from "@/config/brand";
 import { DEFAULT_THEME, THEME_COOKIE, isThemeId, themeChrome, themeCss } from "@/config/themes";
 import { env } from "@/server/env";
-import { getLocale, t } from "@/lib/i18n";
+import { getLocale, isRtl, t } from "@/lib/i18n";
 import "@/server/locale";
 
-const OG_LOCALE = { tr: "tr_TR", en: "en_GB", de: "de_DE", ru: "ru_RU" } as const;
+const OG_LOCALE = { tr: "tr_TR", en: "en_GB", de: "de_DE", es: "es_ES", ru: "ru_RU", ar: "ar_AE" } as const;
 
 export function generateMetadata(): Metadata {
   const locale = getLocale();
@@ -43,7 +43,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // Tema sunucuda çerezden okunur: sayfa ilk açılışta doğru renkte gelir, renk "yanıp sönmez".
   const theme = await currentTheme();
   return (
-    <html lang={getLocale()} data-theme={theme}>
+    <html lang={getLocale()} dir={isRtl(getLocale()) ? "rtl" : "ltr"} data-theme={theme}>
       <head>
         <style id="pz-themes" dangerouslySetInnerHTML={{ __html: CSS }} />
       </head>

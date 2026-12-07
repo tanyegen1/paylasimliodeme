@@ -30,7 +30,7 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Ctor) return setError(t("quick.voiceUnsupported"));
     const r = new Ctor();
-    r.lang = provider === "rules" ? "tr-TR" : intlLocale(); r.interimResults = true; r.continuous = false;
+    r.lang = provider === "rules" ? "tr-TR" : intlLocale().split("-u-")[0]; r.interimResults = true; r.continuous = false;
     const base = text.trim();
     r.onresult = (e) => setText([base, Array.from(e.results).map((x) => x[0].transcript).join(" ")].filter(Boolean).join(" "));
     r.onend = () => setListening(false);
@@ -66,7 +66,7 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
 
       {draft && draft.questions.length > 0 && (
         <Notice tone="warn" title={t("quick.needInfo")}>
-          <ul className="mt-1 list-disc pl-5">{draft.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
+          <ul className="mt-1 list-disc ps-5">{draft.questions.map((q, i) => <li key={i}>{q}</li>)}</ul>
           <p className="mt-2 text-xs">{t("quick.needInfoHint")}</p>
         </Notice>
       )}

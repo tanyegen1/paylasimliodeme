@@ -68,7 +68,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Yazarak taslak (dil modeli) | Dış sağlayıcı bekliyor | Adaptör yazıldı, canlı sınanmadı |
 | Konuşarak ekleme | Çalışıyor (tarayıcıya bağlı) | Web Speech API; otomatik testte sınanmadı. Sunucu tarafı konuşma çözümleme yok |
 | Tekrarlayan gider (günlük/haftalık/aylık/yıllık), dövizli tutar, seçilen kişiler arasında bölme, değişken fatura taslağı, gün bazlı paylaşım | Çalışıyor | Dövizli kayıt kendi para biriminde tutulur; otomatik kur çevrimi yok |
-| Arayüz dili: Türkçe, İngilizce, Almanca, Rusça (Profil → Dil; giriş, davet ve ödeme sayfalarında dil düğmesi). Para ve tarih biçimi dile uyar | Çalışıyor | Çeviriler insan çevirmen tarafından gözden geçirilmedi. Hukuki metinler yalnızca Türkçe. "Yazarak ekle" kural ayrıştırıcısı yalnızca Türkçe cümle anlar |
+| Arayüz dili: Türkçe, İngilizce, Almanca, İspanyolca, Rusça, Arapça (sağdan sola) (Profil → Dil; giriş, davet ve ödeme sayfalarında dil düğmesi). Dil seçilmemişse ziyaretçinin ülkesine göre açılır (IP; çevrimdışı veritabanı). Para ve tarih biçimi dile uyar | Çalışıyor | Çeviriler insan çevirmen tarafından gözden geçirilmedi. Hukuki metinler yalnızca Türkçe. "Yazarak ekle" kural ayrıştırıcısı yalnızca Türkçe cümle anlar |
 | Aylık özet / gezi özeti, paylaşılabilir metin | Çalışıyor | |
 | Sonradan katılanı harcamalara dahil etme, çiftlerin birlikte hesaplaşması | Çalışıyor | |
 | Hatırlatmalar (uygulama içi), sıklık sınırı, durdurma kuralları | Çalışıyor | Zamanlayıcı kurulmalı |
@@ -82,7 +82,6 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Analitik olay katmanı | Çalışıyor | Varsayılan: yerel tablo |
 | Amplitude'a gönderim | Dış sağlayıcı bekliyor | Kod var, anahtarla sınanmadı |
 | PWA (manifest, ana ekrana ekleme, çevrimdışı uyarı) | Çalışıyor | Finansal veri önbelleğe alınmaz |
-| İngilizce arayüz | Yapılmadı | Metinler tek sözlükte; `en.ts` eklenebilir |
 
 ## Analitik
 

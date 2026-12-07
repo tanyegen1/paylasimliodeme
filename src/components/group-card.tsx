@@ -16,7 +16,7 @@ export function GroupCard({ g, nets }: { g: { id: string; name: string; type: st
           {entries.length === 0 ? <BalancePill net={0} currency="TRY" /> : entries.map(([c, v]) => <BalancePill key={c} net={v} currency={c} />)}
         </span>
       </span>
-      <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint" />
+      <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint rtl:-scale-x-100" />
     </Link>
   );
 }

@@ -16,9 +16,13 @@
   koyu/renkli zeminde tamamı beyaz. Temalar `src/config/themes.ts`; her tema WCAG AA kontrastını geçmeli.
 
 ## İçerik kuralları
-- Diller: Türkçe (asıl), İngilizce, Almanca, Rusça. Tüm metinler `src/locales/*.ts`; elle yazılmış arayüz metni yok.
-  Yeni anahtar **dört dosyaya birden** eklenir (eksik anahtar derleme hatası; `tests/i18n.test.ts` yer tutucuları da denetler).
-  Dil çerezi `pz_lang` (yoksa tarayıcı dili). Para/tarih biçimi dile göre (`formatMoney`, `intlLocale()`).
+- Diller: Türkçe (asıl), İngilizce, Almanca, İspanyolca, Rusça, Arapça. Tüm metinler `src/locales/*.ts`; elle yazılmış arayüz metni yok.
+  Yeni anahtar **altı dosyaya birden** eklenir (eksik anahtar derleme hatası; `tests/i18n.test.ts` yer tutucuları da denetler).
+  Dil sırası: çerez `pz_lang` (kullanıcının seçimi her zaman kazanır) → IP ülkesi (`src/server/geo.ts`: Cloudflare başlığı,
+  yoksa çevrimdışı CC0 veritabanı; IP dışarı gönderilmez, saklanmaz) → tarayıcı dili → Türkçe. Ülke→dil eşlemesi `geo.ts`'te
+  (Arnavutluk → Rusça kullanıcı isteği). Para/tarih biçimi dile göre (`formatMoney`, `intlLocale()`).
+  Arapça sağdan sola: yön sınıfları mantıksal olmalı (`ms/me/ps/pe/start/end/text-start/text-end`), `left/right`, `ml/mr`,
+  `pl/pr` kullanma; `space-x` yanına `rtl:space-x-reverse`; ok simgelerine `rtl:-scale-x-100`.
   Hukuki metinler (`src/content/legal`) yalnızca Türkçe. "Yazarak ekle" kural ayrıştırıcısı yalnızca Türkçe anlar.
 - **Demo yok:** demo hesabı, demo verisi, demo şeridi ya da sahte ödeme/fiş ekranı geri eklenmez (kullanıcı kararı).
   Testlerdeki sahte ödeme sağlayıcısı yalnızca `NODE_ENV=test` iken açılır.

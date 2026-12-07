@@ -155,7 +155,7 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
             <div className="grid grid-cols-[1fr_3.5rem_6.5rem_auto] gap-1.5">
               <input className="input !min-h-[44px]" aria-label={t("expense.itemName")} placeholder={t("expense.itemName")} maxLength={120} value={it.name} onChange={(e) => upd(idx, { name: e.target.value })} />
               <input className="input !min-h-[44px] px-2 text-center" aria-label={t("receipt.qty")} inputMode="decimal" value={it.quantity} onChange={(e) => upd(idx, { quantity: e.target.value })} />
-              <input className="input !min-h-[44px] text-right" aria-label={t("expense.itemAmount")} inputMode="decimal" placeholder={minorToInput(0)} value={it.amount} onChange={(e) => upd(idx, { amount: e.target.value })} />
+              <input className="input !min-h-[44px] text-end" aria-label={t("expense.itemAmount")} inputMode="decimal" placeholder={minorToInput(0)} value={it.amount} onChange={(e) => upd(idx, { amount: e.target.value })} />
               <button type="button" className="grid w-9 place-items-center text-ink-mute" aria-label={t("expense.itemRemove")} disabled={items.length === 1} onClick={() => setItems(items.filter((_, j) => j !== idx))}><Trash2 aria-hidden className="h-4 w-4" /></button>
             </div>
             {it.uncertain && (

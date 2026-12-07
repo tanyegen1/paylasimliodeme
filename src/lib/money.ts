@@ -16,12 +16,15 @@ export const isCurrency = (c: string): c is Currency => c in CURRENCIES;
 /** En fazla ~90 trilyon kuruş; JS güvenli tam sayı aralığının çok altında tutulur. */
 export const MAX_MINOR = 1_000_000_000_00;
 
-/** Dile göre yazım: tr "₺1.240,50" · en "₺1,240.50" · de "1.240,50 ₺" · ru "1 240,50 ₺". Sayı biçimi elle kurulur (sunucu ve tarayıcı aynı sonucu verir). */
-const MONEY_STYLE: Record<Locale, { group: string; decimal: string; symbolAfter: boolean }> = {
+/** Dile göre yazım: tr "₺1.240,50" · en "₺1,240.50" · de/es "1.240,50 ₺" · ru "1 240,50 ₺" · ar "1,240.50 ₺" (soldan sağa yalıtılmış). Sayı biçimi elle kurulur (sunucu ve tarayıcı aynı sonucu verir). */
+const MONEY_STYLE: Record<Locale, { group: string; decimal: string; symbolAfter: boolean; isolate?: boolean }> = {
   tr: { group: ".", decimal: ",", symbolAfter: false },
   en: { group: ",", decimal: ".", symbolAfter: false },
   de: { group: ".", decimal: ",", symbolAfter: true },
+  es: { group: ".", decimal: ",", symbolAfter: true },
   ru: { group: "\u00a0", decimal: ",", symbolAfter: true },
+  // Sağdan sola metinde tutar bozulmasın: LRI…PDI ile soldan sağa yalıtılır (görünmez karakterler).
+  ar: { group: ",", decimal: ".", symbolAfter: true, isolate: true },
 };
 
 export function formatMoney(minor: number, currency: string = "TRY", opts: { sign?: boolean; locale?: Locale } = {}): string {
@@ -34,8 +37,8 @@ export function formatMoney(minor: number, currency: string = "TRY", opts: { sig
   const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, st.group);
   const num = `${grouped}${st.decimal}${frac}`;
   const s = st.symbolAfter ? `${num}\u00a0${cur.symbol.trim()}` : `${cur.symbol}${num}`;
-  if (neg) return `−${s}`;
-  return opts.sign && minor > 0 ? `+${s}` : s;
+  const out = neg ? `−${s}` : opts.sign && minor > 0 ? `+${s}` : s;
+  return st.isolate ? `\u2066${out}\u2069` : out;
 }
 
 /**
@@ -44,7 +47,7 @@ export function formatMoney(minor: number, currency: string = "TRY", opts: { sig
  * Yalnız virgüllü 3 haneli kesir ("1,234") belirsiz olduğu için reddedilir. Geçersizse null.
  */
 export function parseMoney(input: string): number | null {
-  const s = input.trim().replace(/[₺€$£\s\u00a0\u202f]|TL|tl/g, "");
+  const s = input.trim().replace(/[₺€$£\s\u00a0\u202f\u2066-\u2069]|TL|tl/g, "");
   if (!s || !/^\d[\d.,]*$/.test(s)) return null;
   let whole: string;
   let frac = "";

@@ -31,7 +31,7 @@ export function BottomNav({ unread, addHref }: { unread: number; addHref: string
                   <it.icon aria-hidden className="h-[21px] w-[21px]" strokeWidth={it.on ? 2.5 : 2} />
                 </span>
                 {it.label}
-                {it.dot && <span className="absolute right-[24%] top-2.5 h-2.5 w-2.5 rounded-full bg-warm-600 ring-2 ring-paper-card"><span className="sr-only">{t("nav.unread")}</span></span>}
+                {it.dot && <span className="absolute end-[24%] top-2.5 h-2.5 w-2.5 rounded-full bg-warm-600 ring-2 ring-paper-card"><span className="sr-only">{t("nav.unread")}</span></span>}
               </Link>
             </li>
           ) : (

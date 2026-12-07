@@ -11,8 +11,8 @@ export function Header({ title, back, action, subtitle, eyebrow }: { title: stri
   return (
     <header className="mb-5 flex items-start gap-2">
       {back && (
-        <Link href={back} aria-label={t("common.back")} className="-ml-1 mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-card text-ink-soft shadow-card ring-1 ring-paper-line transition active:scale-95">
-          <ChevronLeft aria-hidden className="h-5 w-5" />
+        <Link href={back} aria-label={t("common.back")} className="-ms-1 mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-card text-ink-soft shadow-card ring-1 ring-paper-line transition active:scale-95">
+          <ChevronLeft aria-hidden className="h-5 w-5 rtl:-scale-x-100" />
         </Link>
       )}
       <div className="min-w-0 flex-1 pt-0.5">
@@ -46,7 +46,7 @@ export function Avatar({ name, size = "md", ring = false }: { name: string; size
 export function AvatarStack({ names, max = 4 }: { names: string[]; max?: number }) {
   const shown = names.slice(0, max);
   return (
-    <span className="flex -space-x-2" aria-label={names.join(", ")}>
+    <span className="flex -space-x-2 rtl:space-x-reverse" aria-label={names.join(", ")}>
       {shown.map((n, i) => <Avatar key={i} name={n} size="xs" ring />)}
       {names.length > max && <span className="grid h-7 w-7 place-items-center rounded-full bg-paper-sunk text-[11px] font-bold text-ink-soft ring-[3px] ring-paper-card">+{names.length - max}</span>}
     </span>

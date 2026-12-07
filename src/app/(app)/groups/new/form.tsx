@@ -84,7 +84,7 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
         {people.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-2">
             {people.map((p) => (
-              <li key={p} className="chip !pl-1.5"><Avatar name={p} size="xs" />{p}
+              <li key={p} className="chip !ps-1.5"><Avatar name={p} size="xs" />{p}
                 <button type="button" aria-label={t("newGroup.removePerson", { name: p })} onClick={() => setPeople(people.filter((x) => x !== p))}><X aria-hidden className="h-4 w-4" /></button>
               </li>
             ))}

@@ -19,7 +19,7 @@ export default async function PremiumPage() {
       <Header title={t("premium.title")} back="/profile" action={<Badge tone={plan === "premium" ? "ok" : "neutral"}>{plan === "premium" ? t("premium.active") : t("premium.free")}</Badge>} />
       <Notice tone="ok" title={t("premium.freeTitle")}>{t("premium.freeBody")}</Notice>
       <div className="card mt-4 overflow-x-auto p-0"><table className="w-full text-sm">
-        <thead><tr className="text-left text-xs text-ink-mute"><th className="px-4 py-2 font-semibold">{t("premium.feature")}</th><th className="px-2 py-2 font-semibold">{t("premium.free")}</th><th className="px-4 py-2 font-semibold">Premium</th></tr></thead>
+        <thead><tr className="text-start text-xs text-ink-mute"><th className="px-4 py-2 font-semibold">{t("premium.feature")}</th><th className="px-2 py-2 font-semibold">{t("premium.free")}</th><th className="px-4 py-2 font-semibold">Premium</th></tr></thead>
         <tbody>{rows.map((r) => <tr key={r[0]} className="border-t border-paper-line"><td className="px-4 py-2.5">{r[0]}</td><td className="px-2 py-2.5">{r[1]}</td><td className="px-4 py-2.5 font-semibold">{r[2]}</td></tr>)}</tbody>
       </table></div>
       <section className="card mt-4"><h2>{t("premium.groupTitle")}</h2><p className="muted mt-1">{t("premium.groupBody")}</p></section>

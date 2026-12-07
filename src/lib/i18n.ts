@@ -2,23 +2,27 @@ import { tr } from "@/locales/tr";
 import { en } from "@/locales/en";
 import { de } from "@/locales/de";
 import { ru } from "@/locales/ru";
+import { es } from "@/locales/es";
+import { ar } from "@/locales/ar";
 
 /**
  * Arayüz dilleri. Türkçe asıl dildir; diğer diller aynı anahtarları taşımak zorundadır (eksik anahtar derleme hatası verir).
  * Dil seçimi çerezde tutulur (LANG_COOKIE). Sunucu her istekte çerezi okur; tarayıcı <html lang> değerini kullanır.
  */
-export const LOCALES = ["tr", "en", "de", "ru"] as const;
+export const LOCALES = ["tr", "en", "de", "es", "ru", "ar"] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = "tr";
 export const LANG_COOKIE = "pz_lang";
-export const LOCALE_NAMES: Record<Locale, string> = { tr: "Türkçe", en: "English", de: "Deutsch", ru: "Русский" };
-/** Tarih ve sayı biçimi için tam yerel ayar. İngilizcede gün-ay-yıl sırası (en-GB) kullanılır. */
-export const INTL_LOCALE: Record<Locale, string> = { tr: "tr-TR", en: "en-GB", de: "de-DE", ru: "ru-RU" };
+export const LOCALE_NAMES: Record<Locale, string> = { tr: "Türkçe", en: "English", de: "Deutsch", es: "Español", ru: "Русский", ar: "العربية" };
+/** Tarih ve sayı biçimi için tam yerel ayar. İngilizcede gün-ay-yıl sırası (en-GB); Arapçada tutarlarla uyumlu olsun diye Latin rakamları. */
+export const INTL_LOCALE: Record<Locale, string> = { tr: "tr-TR", en: "en-GB", de: "de-DE", es: "es-ES", ru: "ru-RU", ar: "ar-u-nu-latn" };
+/** Sağdan sola yazılan diller. */
+export const isRtl = (l: Locale) => l === "ar";
 export const isLocale = (v: unknown): v is Locale => typeof v === "string" && (LOCALES as readonly string[]).includes(v);
 
 type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
 export type Dict = Shape<typeof tr>;
-const DICTS: Record<Locale, Dict> = { tr, en, de, ru };
+const DICTS: Record<Locale, Dict> = { tr, en, de, es, ru, ar };
 
 type Leaves<T, P extends string = ""> = { [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`> }[keyof T & string];
 export type TKey = Leaves<Dict>;

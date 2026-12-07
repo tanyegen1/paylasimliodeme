@@ -24,7 +24,7 @@ export default async function LegalPage({ params }: { params: Promise<{ doc: str
         {blocks.map((b, i) =>
           b.startsWith("# ") ? <h1 key={i}>{b.slice(2)}</h1>
           : b.startsWith("## ") ? <h2 key={i} className="mt-3">{b.slice(3)}</h2>
-          : b.startsWith("- ") ? <ul key={i} className="list-disc pl-5">{b.split("\n").map((l, j) => <li key={j}>{l.replace(/^- /, "")}</li>)}</ul>
+          : b.startsWith("- ") ? <ul key={i} className="list-disc ps-5">{b.split("\n").map((l, j) => <li key={j}>{l.replace(/^- /, "")}</li>)}</ul>
           : <p key={i}>{b}</p>)}
       </article>
     </main>

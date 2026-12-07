@@ -21,7 +21,7 @@ export function LanguagePicker() {
         return (
           <button key={l} type="button" role="radio" aria-checked={on} disabled={busy !== null}
             onClick={() => { if (on) return; setBusy(l); applyLocale(l); }}
-            className={`flex min-h-[52px] items-center justify-between gap-3 rounded-2xl bg-paper-card px-4 text-left transition active:scale-[0.98] ${on ? "ring-2 ring-brand-500" : "ring-1 ring-paper-line hover:ring-brand-200"}`}>
+            className={`flex min-h-[52px] items-center justify-between gap-3 rounded-2xl bg-paper-card px-4 text-start transition active:scale-[0.98] ${on ? "ring-2 ring-brand-500" : "ring-1 ring-paper-line hover:ring-brand-200"}`}>
             <span lang={l} className="font-bold">{LOCALE_NAMES[l]}</span>
             <span className="flex items-center gap-2">
               <span className="text-xs font-bold uppercase text-ink-mute">{l}</span>

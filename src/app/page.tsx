@@ -39,7 +39,7 @@ export default async function HomePage() {
           </div>
           <Link href="/activity" aria-label={t("home.notifications")} className="relative grid h-12 w-12 self-start place-items-center rounded-full bg-paper-card shadow-card ring-1 ring-paper-line transition active:scale-95">
             <Bell aria-hidden className="h-5 w-5" />
-            {unread > 0 && <span className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-warm-600 ring-2 ring-paper-card" />}
+            {unread > 0 && <span className="absolute end-3 top-3 h-2.5 w-2.5 rounded-full bg-warm-600 ring-2 ring-paper-card" />}
           </Link>
         </header>
 
@@ -48,7 +48,7 @@ export default async function HomePage() {
             <p aria-hidden className="text-5xl">🧾✨</p>
             <h2 className="mt-4 text-2xl font-extrabold text-white">{t("home.emptyTitle")}</h2>
             <p className="mt-2 text-[15px] leading-relaxed text-white/80">{t("home.emptyBody")}</p>
-            <Link href="/groups/new" className="btn mt-5 w-full bg-paper-card text-brand-800 hover:bg-brand-50">{t("home.createFirst")} <ArrowRight aria-hidden className="h-5 w-5" /></Link>
+            <Link href="/groups/new" className="btn mt-5 w-full bg-paper-card text-brand-800 hover:bg-brand-50">{t("home.createFirst")} <ArrowRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" /></Link>
           </section>
         ) : (
           <section aria-label={t("home.totals")} className="hero">
@@ -110,7 +110,7 @@ export default async function HomePage() {
           <Link href="/profile#secure" className="mt-5 flex items-center gap-3 rounded-2xl bg-paper-card px-4 py-3.5 text-sm shadow-card ring-1 ring-paper-line">
             <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-brand-50 text-lg">🔐</span>
             <span className="flex-1"><b>{t("home.secureTitle")}</b> <span className="text-ink-mute">{t("home.secureBody")}</span></span>
-            <ChevronRight aria-hidden className="h-5 w-5 text-ink-faint" />
+            <ChevronRight aria-hidden className="h-5 w-5 text-ink-faint rtl:-scale-x-100" />
           </Link>
         )}
 
@@ -179,11 +179,11 @@ function Landing() {
             ))}
           </ul>
         </div>
-        <div className="absolute -right-2 -top-4 animate-pop rounded-2xl bg-paper-card px-3 py-2 text-sm font-extrabold shadow-card ring-1 ring-paper-line [animation-delay:300ms]">💸 {t("landing.previewSettled")}</div>
+        <div className="absolute -end-2 -top-4 animate-pop rounded-2xl bg-paper-card px-3 py-2 text-sm font-extrabold shadow-card ring-1 ring-paper-line [animation-delay:300ms]">💸 {t("landing.previewSettled")}</div>
       </div>
 
       <div className="mt-8 grid gap-2.5">
-        <Link href="/login?mode=start&next=/groups/new" className="btn-primary min-h-[58px] text-base">{t("landing.cta")} <ArrowRight aria-hidden className="h-5 w-5" /></Link>
+        <Link href="/login?mode=start&next=/groups/new" className="btn-primary min-h-[58px] text-base">{t("landing.cta")} <ArrowRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" /></Link>
         <Link href="/login" className="btn-secondary">{t("landing.login")}</Link>
         <p className="text-center text-sm text-ink-mute">{t("landing.noApp")}</p>
       </div>

@@ -73,7 +73,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
   return (
     <Page>
       <header className="mb-5 flex items-center gap-3">
-        <Link href="/groups" aria-label={t("common.back")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-card text-ink-soft shadow-card ring-1 ring-paper-line transition active:scale-95"><ChevronRight aria-hidden className="h-5 w-5 rotate-180" /></Link>
+        <Link href="/groups" aria-label={t("common.back")} className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-paper-card text-ink-soft shadow-card ring-1 ring-paper-line transition active:scale-95"><ChevronRight aria-hidden className="h-5 w-5 rotate-180 rtl:-scale-x-100" /></Link>
         <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-2xl ${GROUP_TILE[group.type]}`}>{GROUP_EMOJI[group.type]}</span>
         <div className="min-w-0 flex-1">
           <h1 className="truncate !text-[1.35rem]">{group.name}</h1>
@@ -109,7 +109,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             ))}
           </ul>
         )}
-        {myTransfers.length > 0 && <Link href={`/groups/${id}?tab=settle`} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-white/85 hover:text-white">{t("group.settleDetails")} <ChevronRight aria-hidden className="h-4 w-4" /></Link>}
+        {myTransfers.length > 0 && <Link href={`/groups/${id}?tab=settle`} className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-white/85 hover:text-white">{t("group.settleDetails")} <ChevronRight aria-hidden className="h-4 w-4 rtl:-scale-x-100" /></Link>}
         {expenseCount === 0 && <p className="mt-2 text-[15px] text-white/80">{active.length === 1 ? t("group.aloneBody") : t("group.firstExpenseHint")}</p>}
       </section>
 
@@ -124,17 +124,17 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
         <div className="mt-5 grid gap-2">
           {toConfirm.map((r) => (
             <Link key={r.id} href={`/groups/${id}?tab=settle`} className="flex items-center gap-3 rounded-2xl bg-warm-50 px-4 py-3 text-sm text-warm-700 ring-1 ring-warm-200">
-              <Avatar name={name(r.from_member)} size="sm" /><span className="flex-1"><b>{t("group.confirmBanner", { name: name(r.from_member), amount: formatMoney(r.amount_minor, r.currency) })}</b></span><ChevronRight aria-hidden className="h-5 w-5" />
+              <Avatar name={name(r.from_member)} size="sm" /><span className="flex-1"><b>{t("group.confirmBanner", { name: name(r.from_member), amount: formatMoney(r.amount_minor, r.currency) })}</b></span><ChevronRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" />
             </Link>
           ))}
           {claims.map((c) => (
             <Link key={c.id} href={`/groups/${id}?tab=people`} className="flex items-center gap-3 rounded-2xl bg-warm-50 px-4 py-3 text-sm text-warm-700 ring-1 ring-warm-200">
-              <Avatar name={c.requester_name} size="sm" /><span className="flex-1"><b>{t("home.pendingClaim", { name: c.requester_name })}</b></span><ChevronRight aria-hidden className="h-5 w-5" />
+              <Avatar name={c.requester_name} size="sm" /><span className="flex-1"><b>{t("home.pendingClaim", { name: c.requester_name })}</b></span><ChevronRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" />
             </Link>
           ))}
           {receipts.map((r) => (
             <Link key={r.id} href={`/groups/${id}/receipts/${r.id}`} className="flex items-center gap-3 rounded-2xl bg-sky-50 px-4 py-3 text-sm text-sky-900 ring-1 ring-sky-100">
-              <ReceiptText aria-hidden className="h-5 w-5 shrink-0" /><span className="flex-1"><b>{r.title}</b> · {r.status === "draft" ? t("receipt.statusDraft") : t("receipt.unclaimedCount", { n: r.unclaimed })}</span><ChevronRight aria-hidden className="h-5 w-5" />
+              <ReceiptText aria-hidden className="h-5 w-5 shrink-0" /><span className="flex-1"><b>{r.title}</b> · {r.status === "draft" ? t("receipt.statusDraft") : t("receipt.unclaimedCount", { n: r.unclaimed })}</span><ChevronRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" />
             </Link>
           ))}
         </div>
@@ -188,7 +188,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
                       <span className="flex items-center gap-2"><span className="truncate text-[15px] font-bold">{e.title}</span>{e.open_requests > 0 && <Badge tone="warn">{t("expenses.correction")}</Badge>}</span>
                       <span className="block truncate text-[13px] text-ink-mute">{e.status === "draft" ? t("expenses.draft") : t("expenses.paidBy", { name: e.payer_names.join(", ") })}</span>
                     </span>
-                    <span className="text-right">
+                    <span className="text-end">
                       {e.status === "draft" ? <Badge tone="warn">{t("expenses.enterAmount")}</Badge> : (
                         <>
                           <span className="block text-[15px] font-extrabold">{formatMoney(e.amount_minor, e.currency)}</span>
@@ -242,8 +242,8 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
                 return (
                   <li key={i} className="card grid gap-3 !p-4">
                     <div className="flex items-center gap-3">
-                      <span className="flex items-center"><Avatar name={unitName(x.from)} size="sm" /><span aria-hidden className="mx-1.5 text-ink-faint">→</span><Avatar name={unitName(x.to)} size="sm" /></span>
-                      <p className="min-w-0 flex-1 text-sm leading-snug"><b>{unitName(x.from)}</b> <span className="text-ink-mute">→</span> <b>{unitName(x.to)}</b></p>
+                      <span className="flex items-center"><Avatar name={unitName(x.from)} size="sm" /><span aria-hidden className="mx-1.5 inline-block text-ink-faint rtl:-scale-x-100">→</span><Avatar name={unitName(x.to)} size="sm" /></span>
+                      <p className="min-w-0 flex-1 text-sm leading-snug"><b>{unitName(x.from)}</b> <span className="inline-block text-ink-mute rtl:-scale-x-100">→</span> <b>{unitName(x.to)}</b></p>
                       <p className="text-[17px] font-extrabold">{formatMoney(x.amount, x.currency)}</p>
                     </div>
                     {mineAs && <TransferActions groupId={id} groupName={group.name} transfer={x} fromName={unitName(x.from)} toName={unitName(x.to)} role={mineAs} debtorHasAccount={!!members.find((m) => m.id === x.from)?.user_id} />}
@@ -264,7 +264,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
                     <Avatar name={m.display_name} size="sm" />
                     <span className="flex-1 truncate text-[15px] font-semibold">{m.display_name}{m.id === me.id && <span className="text-ink-mute font-normal"> ({t("common.you")})</span>}{m.status === "left" && <span className="text-ink-mute font-normal"> · {t("members.left")}</span>}</span>
                     <BalanceText net={balances.nets[c][m.id] ?? 0} currency={c} mine={m.id === me.id} className="text-sm" />
-                    <ChevronRight aria-hidden className="h-4 w-4 text-ink-faint" />
+                    <ChevronRight aria-hidden className="h-4 w-4 text-ink-faint rtl:-scale-x-100" />
                   </Link>
                 </li>
               ))}
@@ -293,7 +293,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             <ul className="grid gap-2">
               {openReports.map((r) => (
                 <li key={r.id} className="card grid gap-2">
-                  <p className="text-sm"><b>{name(r.from_member)}</b> → <b>{name(r.to_member)}</b><span className="float-right font-bold">{formatMoney(r.amount_minor, r.currency)}</span></p>
+                  <p className="text-sm"><b>{name(r.from_member)}</b> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b>{name(r.to_member)}</b><span className="float-end font-bold">{formatMoney(r.amount_minor, r.currency)}</span></p>
                   <p><Badge tone="warn">{t("payLabel.reported")}</Badge> <span className="muted text-xs">{formatDateTime(r.created_at)}{r.reported_via === "pay_link" ? ` · ${t("payments.viaLink")}` : ""}</span></p>
                   {r.note && <p className="muted">“{r.note}”</p>}
                   {canActFor(r.to_member) ? (
@@ -314,7 +314,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             <ul className="grid gap-2">
               {openReqs.map((r) => (
                 <li key={r.id} className="card grid gap-2">
-                  <p className="text-sm"><b>{name(r.from_member)}</b> → <b>{name(r.to_member)}</b><span className="float-right font-bold">{formatMoney(r.amount_minor, r.currency)}</span></p>
+                  <p className="text-sm"><b>{name(r.from_member)}</b> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b>{name(r.to_member)}</b><span className="float-end font-bold">{formatMoney(r.amount_minor, r.currency)}</span></p>
                   <p className="flex flex-wrap items-center gap-2"><Badge tone={reqTone[r.status]}>{t(`requestStatus.${r.status}`)}</Badge>
                     {r.paid_minor > 0 && <span className="muted text-xs">{t("payments.paidPart", { paid: formatMoney(r.paid_minor, r.currency) })}</span>}
                     <span className="muted text-xs">{t("payments.expires", { date: formatDate(r.expires_at) })}</span></p>
@@ -345,12 +345,12 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             <ul className="card divide-y divide-paper-line p-0">
               {payments.map((p) => (
                 <li key={p.id} className="grid gap-1 px-4 py-3">
-                  <p className={`text-sm ${p.reversed_at ? "line-through opacity-60" : ""}`}><b>{name(p.from_member)}</b> → <b>{name(p.to_member)}</b><span className="float-right font-bold">{formatMoney(p.amount_minor, p.currency)}</span></p>
+                  <p className={`text-sm ${p.reversed_at ? "line-through opacity-60" : ""}`}><b>{name(p.from_member)}</b> <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> <b>{name(p.to_member)}</b><span className="float-end font-bold">{formatMoney(p.amount_minor, p.currency)}</span></p>
                   <p className="flex flex-wrap items-center gap-2">
                     {p.reversed_at ? <Badge tone="bad">{t("payLabel.reversed")}</Badge> : p.source === "provider" ? <Badge tone="ok">{t("payLabel.providerVerified")}</Badge> : <Badge tone="info">{t("payLabel.recipientConfirmed")}</Badge>}
                     <span className="muted text-xs">{formatDateTime(p.created_at)}</span>
                   </p>
-                  {!p.reversed_at && p.source === "manual" && (canActFor(p.to_member) || me.role === "admin") && <ActButton action={reversePaymentAction.bind(null, id, p.id)} label={t("payments.undo")} className="btn-ghost btn-sm -ml-3" confirm={t("payments.undoConfirm")} />}
+                  {!p.reversed_at && p.source === "manual" && (canActFor(p.to_member) || me.role === "admin") && <ActButton action={reversePaymentAction.bind(null, id, p.id)} label={t("payments.undo")} className="btn-ghost btn-sm -ms-3" confirm={t("payments.undoConfirm")} />}
                 </li>
               ))}
             </ul>

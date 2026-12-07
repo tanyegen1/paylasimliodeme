@@ -96,7 +96,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
           return (
             <li key={h.id}>
               <span>{tDyn(`history.${h.type.replace(/\./g, "_")}`, h.type, { actor: name(h.actor_member_id) })}</span>
-              {b.before && b.after && b.before.amount_minor !== b.after.amount_minor && <span className="muted"> · {formatMoney(b.before.amount_minor ?? 0, b.before.currency)} → {formatMoney(b.after.amount_minor ?? 0, b.after.currency)}</span>}
+              {b.before && b.after && b.before.amount_minor !== b.after.amount_minor && <span className="muted"> · {formatMoney(b.before.amount_minor ?? 0, b.before.currency)} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> {formatMoney(b.after.amount_minor ?? 0, b.after.currency)}</span>}
               <span className="muted block text-xs">{formatDateTime(h.created_at)}</span>
             </li>
           );

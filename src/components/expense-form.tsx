@@ -190,7 +190,7 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
         ) : (
           <ul className="card grid gap-2 !p-3">{members.map((m) => (
             <li key={m.id} className="grid grid-cols-[auto_1fr_8rem] items-center gap-3"><Avatar name={m.name} size="sm" /><span className="text-sm font-semibold">{m.name}</span>
-              <input className="input !min-h-[44px] text-right" inputMode="decimal" aria-label={t("expense.paidAmountOf", { name: m.name })} placeholder={minorToInput(0)} value={payerAmounts[m.id] ?? ""} onChange={(e) => setPayerAmounts({ ...payerAmounts, [m.id]: e.target.value })} /></li>
+              <input className="input !min-h-[44px] text-end" inputMode="decimal" aria-label={t("expense.paidAmountOf", { name: m.name })} placeholder={minorToInput(0)} value={payerAmounts[m.id] ?? ""} onChange={(e) => setPayerAmounts({ ...payerAmounts, [m.id]: e.target.value })} /></li>
           ))}</ul>
         )}
         <button type="button" className="mt-1 text-sm font-bold text-brand-700" onClick={() => setMultiPayer(!multiPayer)}>{multiPayer ? t("expense.singlePayer") : t("expense.multiPayer")}</button>
@@ -211,7 +211,7 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
                 <li key={m.id}>
                   <button type="button" aria-pressed={on} onClick={() => toggle(m.id)}
                     className={`relative flex w-full flex-col items-center gap-1 rounded-2xl px-1 py-3 transition active:scale-95 ${on ? "bg-paper-card shadow-card ring-2 ring-brand-500" : "bg-paper-sunk opacity-60 ring-1 ring-transparent"}`}>
-                    {on && <span aria-hidden className="absolute right-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-[11px] font-black text-white">✓</span>}
+                    {on && <span aria-hidden className="absolute end-2 top-2 grid h-5 w-5 place-items-center rounded-full bg-brand-600 text-[11px] font-black text-white">✓</span>}
                     <Avatar name={m.name} size="md" />
                     <span className="w-full truncate px-1 text-center text-xs font-bold">{m.id === meId ? t("expense.me") : m.name}</span>
                     <span className={`text-[13px] font-extrabold ${on ? "text-brand-700" : "text-ink-faint"}`}>{on ? (share ? formatMoney(share.amount, ledgerCurrency) : "—") : t("expense.out")}</span>
@@ -238,9 +238,9 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
                   return (
                     <li key={m.id} className="flex items-center gap-3">
                       <Avatar name={m.name} size="sm" /><span className="flex-1 truncate text-sm font-semibold">{m.name}</span>
-                      {type === "exact" && <input className="input !min-h-[44px] w-28 text-right" inputMode="decimal" aria-label={t("expense.shareOf", { name: m.name })} placeholder={minorToInput(0)} value={exact[m.id] ?? ""} onChange={(e) => setExact({ ...exact, [m.id]: e.target.value })} />}
-                      {type === "percent" && <span className="flex items-center gap-1"><input className="input !min-h-[44px] w-20 text-right" inputMode="decimal" aria-label={t("expense.percentOf", { name: m.name })} placeholder="0" value={percent[m.id] ?? ""} onChange={(e) => setPercent({ ...percent, [m.id]: e.target.value })} /><span className="text-sm font-bold">%</span></span>}
-                      {type === "shares" && <span className="flex items-center gap-1"><input className="input !min-h-[44px] w-16 text-right" inputMode="numeric" aria-label={t("expense.weightOf", { name: m.name })} value={weights[m.id] ?? "1"} onChange={(e) => setWeights({ ...weights, [m.id]: e.target.value })} /><span className="muted text-xs">{prorated ? t("expense.days") : t("expense.weight")}</span></span>}
+                      {type === "exact" && <input className="input !min-h-[44px] w-28 text-end" inputMode="decimal" aria-label={t("expense.shareOf", { name: m.name })} placeholder={minorToInput(0)} value={exact[m.id] ?? ""} onChange={(e) => setExact({ ...exact, [m.id]: e.target.value })} />}
+                      {type === "percent" && <span className="flex items-center gap-1"><input className="input !min-h-[44px] w-20 text-end" inputMode="decimal" aria-label={t("expense.percentOf", { name: m.name })} placeholder="0" value={percent[m.id] ?? ""} onChange={(e) => setPercent({ ...percent, [m.id]: e.target.value })} /><span className="text-sm font-bold">%</span></span>}
+                      {type === "shares" && <span className="flex items-center gap-1"><input className="input !min-h-[44px] w-16 text-end" inputMode="numeric" aria-label={t("expense.weightOf", { name: m.name })} value={weights[m.id] ?? "1"} onChange={(e) => setWeights({ ...weights, [m.id]: e.target.value })} /><span className="muted text-xs">{prorated ? t("expense.days") : t("expense.weight")}</span></span>}
                     </li>
                   );
                 })}
@@ -251,7 +251,7 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
                   <div key={idx} className="grid gap-2 rounded-2xl bg-paper p-3">
                     <div className="grid grid-cols-[1fr_7rem_auto] gap-2">
                       <input className="input !min-h-[44px]" aria-label={t("expense.itemName")} placeholder={t("expense.itemName")} maxLength={120} value={it.name} onChange={(e) => setItems(items.map((x, j) => (j === idx ? { ...x, name: e.target.value } : x)))} />
-                      <input className="input !min-h-[44px] text-right" aria-label={t("expense.itemAmount")} inputMode="decimal" placeholder={minorToInput(0)} value={it.amount} onChange={(e) => setItems(items.map((x, j) => (j === idx ? { ...x, amount: e.target.value } : x)))} />
+                      <input className="input !min-h-[44px] text-end" aria-label={t("expense.itemAmount")} inputMode="decimal" placeholder={minorToInput(0)} value={it.amount} onChange={(e) => setItems(items.map((x, j) => (j === idx ? { ...x, amount: e.target.value } : x)))} />
                       <button type="button" className="grid h-11 w-9 place-items-center text-ink-mute" aria-label={t("expense.itemRemove")} onClick={() => setItems(items.filter((_, j) => j !== idx))} disabled={items.length === 1}><Trash2 aria-hidden className="h-4 w-4" /></button>
                     </div>
                     <div className="flex flex-wrap gap-1.5">

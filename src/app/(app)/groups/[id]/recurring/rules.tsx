@@ -60,14 +60,14 @@ function Participants({ members, value, onChange }: { members: M[]; value: strin
       <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="who" checked={!some} onChange={() => onChange(null)} /><span><b>{t("recurring.whoAll")}</b><span className="muted block">{t("recurring.whoAllBody")}</span></span></label>
       <label className="flex min-h-[44px] items-start gap-3 text-sm"><input type="radio" name="who" checked={some} onChange={() => onChange(members.map((m) => m.id))} /><span><b>{t("recurring.whoSome")}</b></span></label>
       {some && (
-        <div className="flex flex-wrap gap-2 pl-7">
+        <div className="flex flex-wrap gap-2 ps-7">
           {members.map((m) => {
             const on = value.includes(m.id);
             return <button type="button" key={m.id} aria-pressed={on} className={`chip ${on ? "chip-on" : ""}`} onClick={() => onChange(on ? value.filter((x) => x !== m.id) : [...value, m.id])}>{on ? "✓ " : ""}{m.name}</button>;
           })}
         </div>
       )}
-      {some && value.length === 0 && <p className="pl-7 text-sm font-semibold text-danger-600">{t("recurring.whoPick")}</p>}
+      {some && value.length === 0 && <p className="ps-7 text-sm font-semibold text-danger-600">{t("recurring.whoPick")}</p>}
     </fieldset>
   );
 }
@@ -159,7 +159,7 @@ export function RuleRow({ groupId, rule, members, canEdit }: { groupId: string; 
         <p className="font-bold">{rule.amount_minor ? formatMoney(rule.amount_minor, rule.currency) : <Badge tone="warn">{t("recurring.variableShort")}</Badge>}</p>
       </div>
       <p className="muted text-xs">
-        {freqLabel(rule.frequency)} · {members.find((m) => m.id === rule.payer_member_id)?.name ?? "?"} → {who} · {rule.active ? t("recurring.next", { date: formatDate(rule.next_run) }) : t("recurring.stopped")}{rule.prorate_by_days ? ` · ${t("recurring.prorateShort")}` : ""}
+        {freqLabel(rule.frequency)} · {members.find((m) => m.id === rule.payer_member_id)?.name ?? "?"} <span aria-hidden className="inline-block rtl:-scale-x-100">→</span> {who} · {rule.active ? t("recurring.next", { date: formatDate(rule.next_run) }) : t("recurring.stopped")}{rule.prorate_by_days ? ` · ${t("recurring.prorateShort")}` : ""}
       </p>
       {canEdit && <button className="btn-secondary btn-sm justify-self-start" onClick={() => setOpen(true)}>{t("common.edit")}</button>}
       <Sheet open={open} onClose={() => setOpen(false)} title={rule.title}>

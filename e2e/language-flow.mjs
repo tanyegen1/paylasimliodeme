@@ -1,4 +1,4 @@
-// Dil akışı: tarayıcı dili İngilizceyken arayüz İngilizce açılır; Profil'den Almancaya ve Rusçaya geçilir, Türkçeye dönülür.
+// Dil akışı: IP ülkesi bilinmezken tarayıcı dili İngilizceyse arayüz İngilizce açılır; Profil'den Almanca, Rusça, İspanyolca, Arapçaya (sağdan sola) geçilir, Türkçeye dönülür; IP ülkesine göre varsayılan dil denetlenir.
 // Para ve tarih biçimi dile uyar, girilen tutar her dilde aynı kaydedilir. Hidrasyon hatası olmamalı.
 // Çalıştırma: uygulama BASE_URL'de açıkken `npm run test:e2e:language`.
 import { createRequire } from "node:module";
@@ -72,6 +72,31 @@ try {
   ok("Rusça para biçimi 1 240,50 ₺");
 
   await p.goto(BASE + "/profile");
+  await p.getByRole("radio", { name: /Español/ }).click();
+  await p.waitForLoadState("load");
+  await p.getByRole("heading", { name: "Idioma" }).waitFor();
+  await p.goto(expenseUrl);
+  await see("1.240,50 ₺");
+  ok("İspanyolca para biçimi 1.240,50 ₺");
+
+  await p.goto(BASE + "/profile");
+  await p.getByRole("radio", { name: /العربية/ }).click();
+  await p.waitForLoadState("load");
+  await p.getByRole("heading", { name: "اللغة" }).waitFor();
+  if ((await p.locator("html").getAttribute("dir")) !== "rtl") throw new Error("Arapçada dir=rtl değil");
+  await p.goto(expenseUrl);
+  await see("1,240.50");
+  await p.screenshot({ path: OUT + "lang-ar-expense.png" });
+  await p.goto(expenseUrl.replace(/\/expenses\/.*/, ""));
+  await see("المصاريف");
+  await p.waitForTimeout(600); // açılış animasyonu bitsin
+  await p.screenshot({ path: OUT + "lang-ar-group.png" });
+  // Sayfa yatayda taşmamalı (sağdan sola düzende)
+  const overflow = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  if (overflow > 1) throw new Error(`Arapça sayfa yatayda ${overflow}px taşıyor`);
+  ok("Arapça: sağdan sola düzen, para 1,240.50 ₺, taşma yok");
+
+  await p.goto(BASE + "/profile");
   await p.getByRole("radio", { name: /Türkçe/ }).click();
   await p.waitForLoadState("load");
   await p.getByRole("heading", { name: "Dil" }).waitFor();
@@ -90,6 +115,18 @@ try {
   await guest.getByText("Split the bill.").first().waitFor();
   await guest.screenshot({ path: OUT + "lang-en-landing.png" });
   ok("Açılış sayfasındaki dil düğmesi çalışıyor");
+
+  // Dil seçmemiş ziyaretçi: ülkesine göre (BAE IP'si → Arapça, İspanya IP'si → İspanyolca)
+  for (const [ip, lang, text] of [["94.200.1.1", "ar", "قسّم الحساب."], ["80.58.61.250", "es", "Divide la cuenta."]]) {
+    const v = await (await browser.newContext({ ...devices["iPhone 13"], locale: "tr-TR", extraHTTPHeaders: { "x-forwarded-for": ip } })).newPage();
+    v.setDefaultTimeout(15000);
+    v.on("pageerror", (e) => errors.push(e.message));
+    await v.goto(BASE + "/");
+    await v.getByText(text).first().waitFor();
+    if ((await v.locator("html").getAttribute("lang")) !== lang) throw new Error(`${ip} için dil ${lang} değil`);
+    if (lang === "ar") await v.screenshot({ path: OUT + "lang-ar-landing.png" });
+  }
+  ok("IP'ye göre varsayılan dil (BAE → Arapça, İspanya → İspanyolca)");
 
   const real = errors.filter((e) => !/favicon|Failed to load resource/.test(e));
   if (real.length) throw new Error("Tarayıcı hataları: " + real.join(" | "));

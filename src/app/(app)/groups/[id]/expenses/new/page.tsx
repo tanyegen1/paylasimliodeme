@@ -25,7 +25,7 @@ export default async function NewExpensePage({ params }: { params: Promise<{ id:
       <Link href={`/groups/${id}/recurring`} className="card mb-5 flex items-center gap-3 p-3 text-sm">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700"><Repeat aria-hidden className="h-5 w-5" /></span>
         <span className="min-w-0 flex-1"><b className="block">{t("recurring.cta")}</b><span className="muted">{t("recurring.ctaBody")}</span></span>
-        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint" />
+        <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint rtl:-scale-x-100" />
       </Link>
       <ExpenseForm groupId={id} groupType={ctx.group.type} groupCurrency={ctx.group.currency} meId={ctx.me.id} today={todayISO(user.timezone)} fxEnabled={env.fxProvider !== "manual"}
         members={ctx.members.filter((m) => m.status === "active").map((m) => ({ id: m.id, name: m.display_name }))} />

@@ -30,7 +30,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
       ) : (
         <>
           <div className="hero mt-6 text-center">
-            <div className="flex justify-center"><span className="rounded-full bg-white/15 py-1 pl-1 pr-3 text-sm font-bold"><span className="inline-flex items-center gap-2"><Avatar name={pre.inviterName} size="xs" />{t("join.invitedBy", { name: pre.inviterName })}</span></span></div>
+            <div className="flex justify-center"><span className="rounded-full bg-white/15 py-1 ps-1 pe-3 text-sm font-bold"><span className="inline-flex items-center gap-2"><Avatar name={pre.inviterName} size="xs" />{t("join.invitedBy", { name: pre.inviterName })}</span></span></div>
             <span aria-hidden className={`mx-auto mt-5 grid h-20 w-20 animate-pop place-items-center rounded-3xl text-4xl ${GROUP_TILE[pre.groupType]}`}>{GROUP_EMOJI[pre.groupType]}</span>
             <h1 className="mt-4 text-[1.8rem] text-white">{pre.groupName}</h1>
             <p className="mt-1 text-white/75">{t(`groupType.${pre.groupType}` as "groupType.home")} · {t("groups.members", { n: pre.memberCount })}</p>
