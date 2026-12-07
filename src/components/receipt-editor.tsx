@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, Camera, ImageIcon, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Camera, CheckCircle2, ImageIcon, Loader2, Plus, RotateCw, Trash2 } from "lucide-react";
 import { openReceiptAction, saveReceiptAction, scanReceiptAction, deleteReceiptAction } from "@/app/actions";
 import { ActButton, ErrorText, Field, useAct } from "@/components/client";
 import { Notice, Badge } from "@/components/ui";
@@ -25,6 +25,10 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
   const [items, setItems] = useState<Row[]>(initial?.items ?? [{ name: "", quantity: "1", amount: "", uncertain: false }]);
   const [attachmentId, setAttachmentId] = useState<string | null>(null);
   const [ocrProvider, setOcrProvider] = useState<string | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
+  const [scanError, setScanError] = useState<string | null>(null);
+  const [check, setCheck] = useState<boolean | null>(null);
   const [uploading, setUploading] = useState(false);
   const [ack, setAck] = useState(false);
 
@@ -35,9 +39,33 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
   const uncertain = items.filter((i) => i.uncertain).length;
   const upd = (idx: number, patch: Partial<Row>) => setItems(items.map((x, j) => (j === idx ? { ...x, ...patch } : x)));
 
+  const hasTypedItems = items.some((i) => i.name.trim() || m(i.amount) > 0);
+  const scan = async (id: string) => {
+    if (ocr === "none") return;
+    if (hasTypedItems && ocrProvider === null && !window.confirm(t("receipt.ocrReplace"))) return;
+    setScanError(null); setScanning(true);
+    try {
+      const r = await scanReceiptAction(groupId, id);
+      if (!r.ok) return setScanError(r.error);
+      const d = r.data;
+      setOcrProvider(d.provider);
+      setCheck(d.totalsMatch);
+      setAck(false);
+      setItems(d.items.map((i) => ({ name: i.name, quantity: String(i.quantity).replace(".", ","), amount: minorToInput(i.amountMinor), uncertain: i.uncertain })));
+      setF((p) => ({
+        ...p, title: p.title || d.merchant || "",
+        currency: d.currency && (CURRENCY_CODES as readonly string[]).includes(d.currency) ? d.currency : p.currency,
+        expenseDate: d.date && d.date <= today && d.date >= `${+today.slice(0, 4) - 1}${today.slice(4)}` ? d.date : p.expenseDate,
+        discount: d.discountMinor ? minorToInput(d.discountMinor) : "", service: d.serviceMinor ? minorToInput(d.serviceMinor) : "",
+        declaredTotal: d.totalMinor != null ? minorToInput(d.totalMinor) : "",
+      }));
+    } catch { setScanError(t("errors.network")); } finally { setScanning(false); }
+  };
+
   const onFile = async (file: File | undefined) => {
     if (!file) return;
-    setError(null); setUploading(true);
+    setError(null); setScanError(null); setUploading(true);
+    let uploadedId: string | null = null;
     try {
       let upload: File;
       try {
@@ -48,22 +76,18 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
       const fd = new FormData();
       fd.set("file", upload); fd.set("groupId", groupId); fd.set("kind", "receipt");
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const j = await res.json();
+      const j = await res.json().catch(() => ({}));
       if (!res.ok) return setError(j.error ?? t("errors.generic"));
       setAttachmentId(j.id);
-      if (ocr !== "none") {
-        run(() => scanReceiptAction(groupId, j.id), (d) => {
-          setOcrProvider(d.provider);
-          setItems(d.items.map((i) => ({ name: i.name, quantity: String(i.quantity).replace(".", ","), amount: minorToInput(i.amountMinor), uncertain: i.uncertain })));
-          setF((p) => ({ ...p, title: p.title || d.merchant || "", discount: d.discountMinor ? minorToInput(d.discountMinor) : "", service: d.serviceMinor ? minorToInput(d.serviceMinor) : "", declaredTotal: d.totalMinor != null ? minorToInput(d.totalMinor) : "" }));
-        });
-      }
+      setPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(upload); });
+      uploadedId = j.id;
     } catch { setError(t("errors.network")); } finally {
       setUploading(false);
       // Aynı fotoğraf yeniden seçilirse de değişiklik olayı tetiklensin
       if (cameraRef.current) cameraRef.current.value = "";
       if (galleryRef.current) galleryRef.current.value = "";
     }
+    if (uploadedId) await scan(uploadedId);
   };
 
   const payload = () => ({
@@ -84,13 +108,38 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
         {/* iPhone'da capture'lı giriş doğrudan kamerayı açar, capture'sız giriş Fotoğraf Arşivi'ni de sunar. */}
         <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => onFile(e.target.files?.[0])} />
         <input ref={galleryRef} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => onFile(e.target.files?.[0])} />
-        <p className="text-sm font-bold text-ink-soft">{uploading ? t("receipt.uploading") : pending && attachmentId ? t("receipt.reading") : attachmentId ? t("receipt.photoChange") : t("receipt.photo")}</p>
-        <div className="grid grid-cols-2 gap-2">
-          <button type="button" className="btn-secondary" disabled={uploading || pending} onClick={() => cameraRef.current?.click()}><Camera aria-hidden className="h-5 w-5" />{t("receipt.takePhoto")}</button>
-          <button type="button" className="btn-secondary" disabled={uploading || pending} onClick={() => galleryRef.current?.click()}><ImageIcon aria-hidden className="h-5 w-5" />{t("receipt.fromGallery")}</button>
+        <div aria-live="polite" className="grid gap-3">
+          {preview && (
+            <div className="flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={preview} alt={t("receipt.photoAlt")} className="h-20 w-16 shrink-0 rounded-lg object-cover ring-1 ring-paper-line" />
+              <div className="min-w-0 text-sm">
+                {uploading ? <p className="flex items-center gap-2 font-semibold"><Loader2 aria-hidden className="h-4 w-4 animate-spin" />{t("receipt.uploading")}</p>
+                  : scanning ? <p className="flex items-center gap-2 font-semibold"><Loader2 aria-hidden className="h-4 w-4 animate-spin" />{t("receipt.reading")}</p>
+                  : <p className="flex items-center gap-1.5 font-semibold"><CheckCircle2 aria-hidden className="h-4 w-4 text-brand-700" />{t("receipt.photoAdded")}</p>}
+                {!uploading && !scanning && ocr === "none" && <p className="muted mt-0.5">{t("receipt.ocrNone")}</p>}
+              </div>
+            </div>
+          )}
+          {!preview && <p className="text-sm font-bold text-ink-soft">{uploading ? t("receipt.uploading") : t("receipt.photo")}</p>}
+          {!preview && <p className="muted -mt-2 text-xs">{t("receipt.photoLead")}</p>}
+          {ocrProvider && !scanning && (
+            <Notice tone={check === false || uncertain > 0 ? "warn" : "ok"}>
+              {t("receipt.ocrDone", { n: items.length })} {check === true ? t("receipt.ocrChecked") : check === null ? t("receipt.ocrNoTotal") : ""}{uncertain > 0 ? ` ${t("receipt.ocrUncertain", { n: uncertain })}` : ""}
+            </Notice>
+          )}
+          {scanError && !scanning && (
+            <div className="grid gap-2">
+              <ErrorText>{scanError}</ErrorText>
+              {attachmentId && ocr !== "none" && <button type="button" className="btn-secondary btn-sm justify-self-start" onClick={() => scan(attachmentId)}><RotateCw aria-hidden className="h-4 w-4" />{t("receipt.ocrRetry")}</button>}
+            </div>
+          )}
         </div>
-        {ocr === "none" && <p className="muted text-xs">{t("receipt.ocrNone")}</p>}
-        {ocrProvider && <Notice tone="ok">{t("receipt.ocrDone")}{uncertain > 0 ? ` ${t("receipt.ocrUncertain", { n: uncertain })}` : ""}</Notice>}
+        {!preview && ocr === "none" && <p className="muted text-xs">{t("receipt.ocrOff")}</p>}
+        <div className="grid grid-cols-2 gap-2">
+          <button type="button" className="btn-secondary" disabled={uploading || scanning} onClick={() => cameraRef.current?.click()}><Camera aria-hidden className="h-5 w-5" />{t("receipt.takePhoto")}</button>
+          <button type="button" className="btn-secondary" disabled={uploading || scanning} onClick={() => galleryRef.current?.click()}><ImageIcon aria-hidden className="h-5 w-5" />{t("receipt.fromGallery")}</button>
+        </div>
       </div>
 
       <Field label={t("receipt.title")}><input className="input" required maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder={t("receipt.titlePh")} /></Field>
@@ -141,8 +190,8 @@ export function ReceiptEditor({ groupId, members, meId, groupCurrency, today, oc
       </section>
 
       <ErrorText>{error}</ErrorText>
-      <button type="button" className="btn-primary" disabled={pending || uploading || (mismatch !== 0 && !ack)} onClick={() => save(true)}>{t("receipt.openForClaims")}</button>
-      <button type="button" className="btn-secondary" disabled={pending || uploading} onClick={() => save(false)}>{t("receipt.saveDraft")}</button>
+      <button type="button" className="btn-primary" disabled={pending || uploading || scanning || (mismatch !== 0 && !ack)} onClick={() => save(true)}>{t("receipt.openForClaims")}</button>
+      <button type="button" className="btn-secondary" disabled={pending || uploading || scanning} onClick={() => save(false)}>{t("receipt.saveDraft")}</button>
       {initial && <ActButton className="btn-danger" label={t("receipt.delete")} confirm={t("receipt.deleteConfirm")} action={deleteReceiptAction.bind(null, groupId, initial.id)} href={`/groups/${groupId}`} />}
       <p className="muted text-xs">{t("receipt.flowNote")}</p>
     </div>

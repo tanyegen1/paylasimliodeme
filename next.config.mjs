@@ -5,7 +5,7 @@ const extraOrigins = (process.env.SERVER_ACTIONS_ALLOWED_ORIGINS ?? "").split(",
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ["pg"],
+  serverExternalPackages: ["pg", "sharp"],
   experimental: { serverActions: { bodySizeLimit: "1mb", allowedOrigins: extraOrigins } },
   async headers() {
     return [

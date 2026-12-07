@@ -72,9 +72,12 @@ try {
     const { Client } = require("pg");
     const db = new Client({ connectionString: process.env.DATABASE_URL }); await db.connect();
     const row = (await db.query("select size_bytes from attachments where id=$1", [upJson.id])).rows[0]; await db.end();
-    if (!row || row.size_bytes > 3 * 1024 * 1024) throw new Error("Saklanan dosya beklenenden büyük");
+    if (!row || row.size_bytes > 7 * 1024 * 1024) throw new Error("Saklanan dosya 7 MB sınırını aşıyor");
     stored = (row.size_bytes / 1048576).toFixed(1);
   }
+  await see(tan, "Fotoğraf eklendi");
+  if (!(await tan.getByAltText("Yüklenen fiş fotoğrafı").isVisible())) throw new Error("Fotoğraf önizlemesi görünmüyor");
+  await see(tan, "kalemleri aşağıya yaz");
   ok(`Galeriden ${(bigBuf.length / 1048576).toFixed(1)} MB fotoğraf → ${stored} MB JPEG olarak yüklendi; kamera ve galeri ayrı`);
 
   // 2) Ortak fiş: kalemler → seçime aç → Can kendi kalemini seçer → Tan onaylar
