@@ -10,7 +10,7 @@ import type { Category } from "@/lib/categories";
 import { todayISO } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Harcamayı düzenle" };
+export const generateMetadata = () => ({ title: t("meta.editExpense") });
 
 export default async function EditExpensePage({ params }: { params: Promise<{ id: string; eid: string }> }) {
   const { id, eid } = await params;

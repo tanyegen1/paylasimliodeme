@@ -4,7 +4,8 @@ import { saveAttachment } from "@/server/storage";
 import { rateLimit } from "@/server/ratelimit";
 import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
-import { tDyn } from "@/lib/i18n";
+import { t, tDyn } from "@/lib/i18n";
+import "@/server/locale";
 
 export async function POST(req: Request) {
   try {
@@ -20,8 +21,8 @@ export async function POST(req: Request) {
     const saved = await saveAttachment(groupId, user.id, kind as "receipt", Buffer.from(await file.arrayBuffer()));
     return NextResponse.json(saved);
   } catch (e) {
-    if (e instanceof AppError) return NextResponse.json({ error: tDyn(`errors.${e.code}`, "Dosya yüklenemedi.") }, { status: e.status });
+    if (e instanceof AppError) return NextResponse.json({ error: tDyn(`errors.${e.code}`, t("export.uploadFailed")) }, { status: e.status });
     log.error("upload_failed", e);
-    return NextResponse.json({ error: "Dosya yüklenemedi." }, { status: 500 });
+    return NextResponse.json({ error: t("export.uploadFailed") }, { status: 500 });
   }
 }

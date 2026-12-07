@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
+import { LanguageButton } from "@/components/language-picker";
 import { getPayLink, syncOpenAttemptsForToken } from "@/server/payments";
 import { getUser } from "@/server/session";
 import { brand } from "@/config/brand";
@@ -9,7 +10,7 @@ import { formatDate, formatShortDate, firstName } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { PayClient } from "./pay";
 
-export const metadata = { title: "Ödeme", robots: { index: false } };
+export const generateMetadata = () => ({ title: t("meta.pay"), robots: { index: false } });
 export const dynamic = "force-dynamic";
 
 export default async function PayPage({ params }: { params: Promise<{ token: string }> }) {
@@ -20,7 +21,7 @@ export default async function PayPage({ params }: { params: Promise<{ token: str
   const user = await getUser();
   return (
     <main className="rise mx-auto max-w-xl px-5 pb-16 pt-8">
-      <Wordmark href={null} />
+      <div className="row"><Wordmark href={null} /><LanguageButton /></div>
       {!link ? (
         <div className="card mt-8 text-center"><p aria-hidden className="text-4xl">🔗</p><h1 className="mt-2 text-xl">{t("pay.invalid")}</h1><p className="muted mt-2">{t("pay.invalidBody")}</p></div>
       ) : (

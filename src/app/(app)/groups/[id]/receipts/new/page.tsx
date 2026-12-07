@@ -7,7 +7,7 @@ import { Header, Page } from "@/components/ui";
 import { todayISO } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Fiş paylaş" };
+export const generateMetadata = () => ({ title: t("meta.receiptNew") });
 
 export default async function NewReceiptPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

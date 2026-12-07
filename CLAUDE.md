@@ -16,7 +16,10 @@
   koyu/renkli zeminde tamamı beyaz. Temalar `src/config/themes.ts`; her tema WCAG AA kontrastını geçmeli.
 
 ## İçerik kuralları
-- Arayüz dili Türkçe; tüm metinler `src/locales/tr.ts`.
+- Diller: Türkçe (asıl), İngilizce, Almanca, Rusça. Tüm metinler `src/locales/*.ts`; elle yazılmış arayüz metni yok.
+  Yeni anahtar **dört dosyaya birden** eklenir (eksik anahtar derleme hatası; `tests/i18n.test.ts` yer tutucuları da denetler).
+  Dil çerezi `pz_lang` (yoksa tarayıcı dili). Para/tarih biçimi dile göre (`formatMoney`, `intlLocale()`).
+  Hukuki metinler (`src/content/legal`) yalnızca Türkçe. "Yazarak ekle" kural ayrıştırıcısı yalnızca Türkçe anlar.
 - **Demo yok:** demo hesabı, demo verisi, demo şeridi ya da sahte ödeme/fiş ekranı geri eklenmez (kullanıcı kararı).
   Testlerdeki sahte ödeme sağlayıcısı yalnızca `NODE_ENV=test` iken açılır.
 - Örneklerde ve test verilerinde **"Ece" adı kullanılmaz** (kullanıcı isteği). Örnek kişiler: Tan, Zeynep, Can, Defne, Mert.
@@ -34,4 +37,4 @@
 - Şirket giderleri "İş / Şirket" grup türüyle tutulur (`work`).
 
 ## Komutlar
-- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`
+- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`

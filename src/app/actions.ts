@@ -20,7 +20,7 @@ import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
 import { rateLimit } from "@/server/ratelimit";
 import { clientIp, endSession, getUser, safeNext, sessionToken, startSession } from "@/server/session";
-import { tDyn } from "@/lib/i18n";
+import { LOCALES, t, tDyn } from "@/lib/i18n";
 
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; code: string };
 
@@ -91,7 +91,9 @@ export async function signOutOthersAction() {
 }
 export async function deleteAccountAction(confirm: string) {
   const r = await run(async () => {
-    if (confirm.trim().toLocaleUpperCase("tr") !== "SİL") throw new AppError("confirm_required");
+    // Onay sözcüğü her dilde kabul edilir (SİL, DELETE, LÖSCHEN, УДАЛИТЬ); dil değişse de silme çalışsın.
+    const typed = confirm.trim();
+    if (!LOCALES.some((l) => typed.toLocaleUpperCase(l) === t("profile.deleteWord", undefined, l))) throw new AppError("confirm_required");
     await auth.deleteAccount(await uid());
     await endSession();
   });

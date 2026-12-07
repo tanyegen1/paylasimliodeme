@@ -6,7 +6,7 @@ import { Empty, Header, Page } from "@/components/ui";
 import { GROUP_EMOJI } from "@/lib/group-types";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Harcama ekle" };
+export const generateMetadata = () => ({ title: t("meta.add") });
 
 export default async function AddPage() {
   const user = await requireUser("/add");

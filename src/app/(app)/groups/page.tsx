@@ -6,7 +6,7 @@ import { Empty, Header, Page } from "@/components/ui";
 import { GroupCard } from "@/components/group-card";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Gruplar" };
+export const generateMetadata = () => ({ title: t("meta.groups") });
 
 export default async function GroupsPage() {
   const user = await requireUser();

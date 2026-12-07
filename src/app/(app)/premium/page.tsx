@@ -4,7 +4,7 @@ import { PLANS } from "@/config/plans";
 import { Badge, Header, Notice, Page } from "@/components/ui";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Premium" };
+export const generateMetadata = () => ({ title: t("meta.premium") });
 
 export default async function PremiumPage() {
   const user = await requireUser("/premium");

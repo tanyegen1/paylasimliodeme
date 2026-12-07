@@ -11,10 +11,10 @@ import { ShareRow } from "@/components/client";
 import { CATEGORY_EMOJI, type Category } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
 import { formatDate, todayISO } from "@/lib/format";
-import { t, tDyn } from "@/lib/i18n";
+import { intlLocale, t, tDyn } from "@/lib/i18n";
 import { PrintButton } from "./print";
 
-export const metadata = { title: "Özet" };
+export const generateMetadata = () => ({ title: t("meta.summary") });
 
 export default async function SummaryPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ m?: string }> }) {
   const { id } = await params;
@@ -30,7 +30,7 @@ export default async function SummaryPage({ params, searchParams }: { params: Pr
   const name = (m: string) => ctx.members.find((x) => x.id === m)?.display_name ?? "?";
   const totals: Record<string, number> = {};
   for (const c of s.byCategory) totals[c.currency] = (totals[c.currency] ?? 0) + c.total;
-  const monthLabel = (m: string) => new Intl.DateTimeFormat("tr-TR", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
+  const monthLabel = (m: string) => new Intl.DateTimeFormat(intlLocale(), { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-01T00:00:00Z"));
   const months = [...new Set([today.slice(0, 7), ...s.byMonth.map((x) => x.month)])].sort().reverse();
   const shareText = [
     t("summary.shareHead", { group: ctx.group.name, period: month ? monthLabel(month) : ctx.group.start_date && ctx.group.end_date ? `${formatDate(ctx.group.start_date)} – ${formatDate(ctx.group.end_date)}` : "" }).trim(),

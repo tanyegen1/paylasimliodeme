@@ -13,7 +13,7 @@ import { formatDate, formatDateTime } from "@/lib/format";
 import { t, tDyn } from "@/lib/i18n";
 import { CommentForm } from "./comment";
 
-export const metadata = { title: "Harcama" };
+export const generateMetadata = () => ({ title: t("meta.expense") });
 
 export default async function ExpensePage({ params }: { params: Promise<{ id: string; eid: string }> }) {
   const { id, eid } = await params;

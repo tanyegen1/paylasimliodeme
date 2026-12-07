@@ -2,6 +2,7 @@
  * Para: her zaman para biriminin en küçük biriminde (kuruş, cent) TAM SAYI.
  * Kayan noktalı aritmetik kullanılmaz; ayrıştırma metin üzerinden yapılır.
  */
+import { getLocale, type Locale } from "@/lib/i18n";
 export const CURRENCIES = {
   TRY: { symbol: "₺", name: "Türk lirası", decimals: 2 },
   EUR: { symbol: "€", name: "Euro", decimals: 2 },
@@ -15,34 +16,51 @@ export const isCurrency = (c: string): c is Currency => c in CURRENCIES;
 /** En fazla ~90 trilyon kuruş; JS güvenli tam sayı aralığının çok altında tutulur. */
 export const MAX_MINOR = 1_000_000_000_00;
 
-/** 124050 → "₺1.240,50" */
-export function formatMoney(minor: number, currency: string = "TRY", opts: { sign?: boolean } = {}): string {
+/** Dile göre yazım: tr "₺1.240,50" · en "₺1,240.50" · de "1.240,50 ₺" · ru "1 240,50 ₺". Sayı biçimi elle kurulur (sunucu ve tarayıcı aynı sonucu verir). */
+const MONEY_STYLE: Record<Locale, { group: string; decimal: string; symbolAfter: boolean }> = {
+  tr: { group: ".", decimal: ",", symbolAfter: false },
+  en: { group: ",", decimal: ".", symbolAfter: false },
+  de: { group: ".", decimal: ",", symbolAfter: true },
+  ru: { group: "\u00a0", decimal: ",", symbolAfter: true },
+};
+
+export function formatMoney(minor: number, currency: string = "TRY", opts: { sign?: boolean; locale?: Locale } = {}): string {
   const cur = CURRENCIES[currency as Currency] ?? { symbol: currency + " ", decimals: 2 };
+  const st = MONEY_STYLE[opts.locale ?? getLocale()];
   const neg = minor < 0;
   const abs = Math.abs(Math.trunc(minor));
   const whole = Math.floor(abs / 100);
   const frac = String(abs % 100).padStart(2, "0");
-  const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-  const s = `${cur.symbol}${grouped},${frac}`;
+  const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, st.group);
+  const num = `${grouped}${st.decimal}${frac}`;
+  const s = st.symbolAfter ? `${num}\u00a0${cur.symbol.trim()}` : `${cur.symbol}${num}`;
   if (neg) return `−${s}`;
   return opts.sign && minor > 0 ? `+${s}` : s;
 }
 
 /**
- * Türkçe yazımı kuruşa çevirir: "1.240,50" → 124050, "1240" → 124000, "12,5" → 1250.
- * Tek noktalı ve 1-2 haneli kesirli yazım ("12.50") ondalık sayılır; "1.240" binlik sayılır.
- * Geçersizse null.
+ * Yazılan tutarı kuruşa çevirir: "1.240,50" → 124050, "1,240.50" → 124050, "1240" → 124000, "12,5" → 1250, "12.50" → 1250.
+ * İki ayraç birlikteyse sondaki ondalıktır. Tek noktalı ve 1-2 haneli kesirli yazım ondalık, "1.240" binlik sayılır.
+ * Yalnız virgüllü 3 haneli kesir ("1,234") belirsiz olduğu için reddedilir. Geçersizse null.
  */
 export function parseMoney(input: string): number | null {
-  let s = input.trim().replace(/[₺€$£\s]|TL|tl/g, "");
+  const s = input.trim().replace(/[₺€$£\s\u00a0\u202f]|TL|tl/g, "");
   if (!s || !/^\d[\d.,]*$/.test(s)) return null;
   let whole: string;
   let frac = "";
-  if (s.includes(",")) {
+  const lastComma = s.lastIndexOf(","), lastDot = s.lastIndexOf(".");
+  if (lastComma >= 0 && lastDot >= 0) {
+    const dec = lastComma > lastDot ? "," : ".", grp = dec === "," ? "." : ",";
+    const parts = s.split(dec);
+    if (parts.length !== 2) return null;
+    const groups = parts[0].split(grp);
+    if (!/^\d{1,3}$/.test(groups[0]) || !groups.slice(1).every((g) => /^\d{3}$/.test(g))) return null;
+    whole = groups.join("");
+    frac = parts[1];
+  } else if (lastComma >= 0) {
     const parts = s.split(",");
     if (parts.length !== 2) return null;
-    whole = parts[0].replace(/\./g, "");
-    frac = parts[1];
+    [whole, frac] = parts;
   } else if ((s.match(/\./g) ?? []).length === 1 && /\.\d{1,2}$/.test(s)) {
     [whole, frac] = s.split(".");
   } else {
@@ -55,10 +73,10 @@ export function parseMoney(input: string): number | null {
   return minor;
 }
 
-/** Form alanında gösterim: 124050 → "1240,50" */
-export function minorToInput(minor: number): string {
+/** Form alanında gösterim: 124050 → "1240,50" (İngilizcede "1240.50") */
+export function minorToInput(minor: number, locale: Locale = getLocale()): string {
   const abs = Math.abs(minor);
-  return `${minor < 0 ? "-" : ""}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, "0")}`;
+  return `${minor < 0 ? "-" : ""}${Math.floor(abs / 100)}${MONEY_STYLE[locale].decimal}${String(abs % 100).padStart(2, "0")}`;
 }
 
 /**

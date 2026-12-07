@@ -9,7 +9,7 @@ import { Header, Page } from "@/components/ui";
 import { todayISO } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Harcama ekle" };
+export const generateMetadata = () => ({ title: t("meta.add") });
 
 export default async function NewExpensePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -3,7 +3,7 @@ import { Header, Page } from "@/components/ui";
 import { t } from "@/lib/i18n";
 import { NewGroupForm } from "./form";
 
-export const metadata = { title: "Yeni grup" };
+export const generateMetadata = () => ({ title: t("meta.newGroup") });
 
 export default async function NewGroupPage() {
   const user = await requireUser("/groups/new");

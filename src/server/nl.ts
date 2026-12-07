@@ -8,6 +8,7 @@ import type { NlDraft } from "@/lib/nlp-rules";
 import { validateExpense, type ExpenseInput } from "@/lib/expense-calc";
 import { CATEGORIES, type Category } from "@/lib/categories";
 import { isCurrency } from "@/lib/money";
+import { t } from "@/lib/i18n";
 
 const lower = (s: string) => s.toLocaleLowerCase("tr").trim();
 
@@ -18,8 +19,8 @@ function matchMember(name: string, members: Member[], me: Member): { member?: Me
   if (exact.length === 1) return { member: exact[0] };
   const first = members.filter((m) => lower(m.display_name).split(/\s+/)[0] === n.split(/\s+/)[0]);
   if (first.length === 1) return { member: first[0] };
-  if (first.length > 1) return { problem: `Grupta birden fazla "${name}" var: ${first.map((m) => m.display_name).join(", ")}. Hangisi?` };
-  return { problem: `"${name}" adında bir üye bulamadım. Kimi kastettin?` };
+  if (first.length > 1) return { problem: t("nl.ambiguous", { name, list: first.map((m) => m.display_name).join(", ") }) };
+  return { problem: t("nl.unknown", { name }) };
 }
 
 /**
@@ -47,7 +48,7 @@ export function resolveDraft(draft: NlDraft, members: Member[], me: Member, grou
     if (payer && !found.includes(payer)) found.unshift(payer);
     participants = [...new Set(found)];
   } else if (draft.participantCount && !draft.everyone && draft.participantCount !== active.length) {
-    questions.push(`Grupta ${active.length} kişi var ama ${draft.participantCount} kişiye bölmek istedin. Kimler katılıyor?`);
+    questions.push(t("nl.countMismatch", { group: active.length, wanted: draft.participantCount }));
   }
   const exclusions: { ids: Set<string>; amount: number; label: string }[] = [];
   for (const ex of draft.exclusions) {
@@ -61,21 +62,21 @@ export function resolveDraft(draft: NlDraft, members: Member[], me: Member, grou
   }
   const amount = draft.amountMinor;
   const exclTotal = exclusions.reduce((a, e) => a + e.amount, 0);
-  if (amount != null && exclTotal > amount) questions.push("Hariç tutulan tutarlar toplamdan büyük görünüyor. Tutarları kontrol eder misin?");
-  for (const ex of exclusions) if (participants.every((p) => ex.ids.has(p.id))) questions.push(`"${ex.label}" kimseye yazılamıyor; en az bir kişi kalmalı.`);
+  if (amount != null && exclTotal > amount) questions.push(t("nl.excludedTooBig"));
+  for (const ex of exclusions) if (participants.every((p) => ex.ids.has(p.id))) questions.push(t("nl.excludedNobody", { label: ex.label }));
   const uniq = [...new Set(questions)].slice(0, 5);
-  if (uniq.length || amount == null || !payer || !participants.length) return { questions: uniq.length ? uniq : ["Eksik bilgi var; biraz daha ayrıntı yazar mısın?"], input: null, shares: [] };
+  if (uniq.length || amount == null || !payer || !participants.length) return { questions: uniq.length ? uniq : [t("nl.missing")], input: null, shares: [] };
 
   const ids = participants.map((p) => p.id);
   const category: Category = (CATEGORIES as readonly string[]).includes(draft.category) ? draft.category : "other";
   const input: ExpenseInput = {
-    title: draft.title || "Harcama", category, amount, currency: draft.currency && isCurrency(draft.currency) ? draft.currency : groupCurrency,
+    title: draft.title || t("nl.defaultTitle"), category, amount, currency: draft.currency && isCurrency(draft.currency) ? draft.currency : groupCurrency,
     expenseDate: today, payers: [{ memberId: payer.id, amount }], note: null,
     split: exclusions.length
       ? {
           type: "itemized", discount: 0, service: 0, tip: 0, extrasMode: "proportional",
           items: [
-            ...(amount - exclTotal > 0 ? [{ name: "Ortak kısım", amount: amount - exclTotal, claims: ids.map((memberId) => ({ memberId, weight: 1 })) }] : []),
+            ...(amount - exclTotal > 0 ? [{ name: t("nl.shared"), amount: amount - exclTotal, claims: ids.map((memberId) => ({ memberId, weight: 1 })) }] : []),
             ...exclusions.map((e) => ({ name: e.label, amount: e.amount, claims: ids.filter((i) => !e.ids.has(i)).map((memberId) => ({ memberId, weight: 1 })) })),
           ],
         }
@@ -90,7 +91,7 @@ export async function draftExpenseFromText(groupId: string, userId: string, text
   const me = await requireMember(groupId, userId);
   rateLimit(`nl:${userId}`, 20, 60);
   const clean = (text ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, 600);
-  if (clean.length < 3) return { questions: ["Harcamayı bir cümleyle yazar mısın? Örn: “Markete 1.240 lira verdim, dördümüze böl.”"], input: null, shares: [], provider: nlpStatus() };
+  if (clean.length < 3) return { questions: [t("nl.tooShort")], input: null, shares: [], provider: nlpStatus() };
   await consumeQuota(userId, groupId, "nl");
   const members = await q<Member>(`select * from members where group_id=$1 order by position, joined_at`, [groupId]);
   const g = (await q(`select currency from groups where id=$1`, [groupId]))[0];

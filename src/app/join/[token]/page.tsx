@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
+import { LanguageButton } from "@/components/language-picker";
 import { getUser } from "@/server/session";
 import { previewInvite, trackInviteOpened } from "@/server/invites";
 import { brand } from "@/config/brand";
@@ -9,7 +10,7 @@ import { formatDate } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { JoinForm } from "./form";
 
-export const metadata = { title: "Davet", robots: { index: false } };
+export const generateMetadata = () => ({ title: t("meta.join"), robots: { index: false } });
 
 export default async function JoinPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
@@ -18,7 +19,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
   if (pre.state === "ok") await trackInviteOpened(token);
   return (
     <main className="rise mx-auto max-w-xl px-5 pb-16 pt-8">
-      <Wordmark href={null} />
+      <div className="row"><Wordmark href={null} /><LanguageButton /></div>
       {pre.state !== "ok" ? (
         <div className="card mt-8 text-center">
           <p aria-hidden className="text-4xl">🔗</p>

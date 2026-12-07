@@ -17,8 +17,16 @@ export const tr = {
     s3t: "Kim kime ne kadar, net", s3b: "Her bakiyenin hangi harcamadan geldiğini görürsün; ödeşince herkes onaylar.",
     honest: "Paranı biz tutmayız. Ödemeyi kendi bankandan yaparsın; biz hesabı ve onayları takip ederiz.",
     noApp: "Uygulama indirmek yok. Arkadaşların bağlantıyla katılır.",
+    previewGroup: "Bodrum Hafta Sonu", previewPeople: "4 kişi", previewLine: "Villa kirası · Tan ödedi", previewPaid: "Ödedi ✓", previewWaiting: "Bekliyor", previewSettled: "Ödeşildi!",
   },
-  legal: { privacy: "Gizlilik", terms: "Koşullar", kvkk: "KVKK aydınlatma", draftBanner: "TASLAK METİN · Hukuki inceleme yapılmamıştır. Yayına almadan önce bir hukuk danışmanına gösterin." },
+  meta: {
+    tagline: "Hesabı paylaş. Kolayca ödeş.", description: "Ev, tatil ve yemek harcamalarını arkadaşlarınla paylaş, kimin kime ne kadar borcu olduğunu gör, kolayca ödeş.",
+    pay: "Ödeme", activity: "Hareketler", profile: "Profil", add: "Harcama ekle", premium: "Premium", newGroup: "Yeni grup", groups: "Gruplar", summary: "Özet",
+    quick: "Yazarak ekle", balance: "Bakiye açıklaması", expense: "Harcama", editExpense: "Harcamayı düzenle", receiptNew: "Fiş paylaş", receipt: "Fiş",
+    recurring: "Tekrarlayan giderler", login: "Giriş", join: "Davet",
+  },
+  language: { title: "Dil", lead: "Uygulamanın dilini seç. Seçimin bu cihazda hatırlanır.", note: "Grup adları, harcama başlıkları ve notlar yazıldığı dilde kalır." },
+  legal: { privacy: "Gizlilik", terms: "Koşullar", kvkk: "KVKK aydınlatma", trOnly: "Bu metin şimdilik yalnızca Türkçe olarak sunuluyor.", draftBanner: "TASLAK METİN · Hukuki inceleme yapılmamıştır. Yayına almadan önce bir hukuk danışmanına gösterin." },
   auth: {
     title_start: "Adınla başla", title_login: "Tekrar hoş geldin", title_register: "Hesap oluştur",
     lead_start: "Kayıt formu yok. Adını yaz, grubunu kur.", lead_login: "E-posta ve parolanla giriş yap.", lead_register: "Gruplarına her cihazdan ulaş.",
@@ -271,6 +279,20 @@ export const tr = {
     paidBy: "{name} ödedi", perPerson: "Kişi başı", confirmNote: "Henüz hiçbir şey kaydedilmedi. Onaylarsan harcama eklenir.", confirm: "Onayla ve ekle", discard: "Vazgeç",
     providerRules: "Taslak, cihaz dışına model çağrısı yapılmadan kural tabanlı ayrıştırıcıyla hazırlanır. Karmaşık cümlelerde soru sorabilir.",
     providerAi: "Taslak bir dil modeliyle hazırlanır; tutarlar ve paylar her zaman sunucuda yeniden hesaplanır.",
+    rulesTrOnly: "Yazarak ekleme şimdilik yalnızca Türkçe cümleleri anlar.",
+  },
+  nl: {
+    countMismatch: "Grupta {group} kişi var ama {wanted} kişiye bölmek istedin. Kimler katılıyor?",
+    ambiguous: "Grupta birden fazla “{name}” var: {list}. Hangisi?", unknown: "“{name}” adında bir üye bulamadım. Kimi kastettin?",
+    excludedTooBig: "Hariç tutulan tutarlar toplamdan büyük görünüyor. Tutarları kontrol eder misin?", excludedNobody: "“{label}” kimseye yazılamıyor; en az bir kişi kalmalı.",
+    missing: "Eksik bilgi var; biraz daha ayrıntı yazar mısın?", tooShort: "Harcamayı bir cümleyle yazar mısın? Örn: “Markete 1.240 lira verdim, dördümüze böl.”",
+    shared: "Ortak kısım", defaultTitle: "Harcama",
+  },
+  export: {
+    date: "Tarih", title: "Başlık", category: "Kategori", amount: "Tutar", currency: "Para birimi", payer: "Ödeyen", share: "Pay: {name}",
+    payments: "Ödemeler", from: "Kimden", to: "Kime", status: "Durum", all: "tum", accountFile: "hesap-verilerim",
+    loginRequired: "Giriş gerekli.", premiumOnly: "Dışa aktarım premium özelliğidir.", notFound: "Bulunamadı.", tooMany: "Çok fazla istek. Biraz sonra tekrar dene.",
+    uploadFailed: "Dosya yüklenemedi.", linkInvalid: "Bağlantı geçersiz ya da süresi dolmuş.",
   },
   recurring: {
     title: "Tekrarlayan giderler", lead: "Abonelikler, kira, faturalar… Her dönem kendiliğinden eklenir.", new: "Yeni tekrarlayan gider", kind: "Tutar",
@@ -288,6 +310,10 @@ export const tr = {
     amountHint: "Boş bırakırsan her dönem tutar bekleyen taslak oluşur.", deleteConfirm: "Tekrarlayan gider silinsin mi? Daha önce oluşan harcamalar kalır.",
     editNote: "Değişiklik gelecek dönemleri etkiler; daha önce oluşmuş harcamalar değişmez.",
     note: "Aynı dönem için ikinci kayıt oluşturulmaz. Oluşan her kayıt normal bir harcama gibi düzenlenebilir ya da silinebilir.",
+    presets: {
+      server: "Sunucu", domain: "Alan adı", software: "Yazılım aboneliği", accounting: "Muhasebe", ads: "Reklam", rent: "Kira", internet: "İnternet",
+      electricity: "Elektrik", gas: "Doğalgaz", water: "Su", streaming: "Dizi/müzik aboneliği", gym: "Spor salonu", shared: "Ortak hesap",
+    },
   },
   summary: {
     title: "Hesap özeti", monthly: "Aylık özet", months: "Aylar", total: "Toplam harcama", byCategory: "Kategoriye göre", byMember: "Kişiye göre", person: "Kişi", paid: "Ödedi", share: "Payı",
@@ -324,7 +350,7 @@ export const tr = {
     security: "Güvenlik", currentPassword: "Mevcut parola", newPassword: "Yeni parola", changePassword: "Parolayı değiştir", signOutOthers: "Diğer cihazlardaki oturumları kapat",
     data: "Verilerin", dataBody: "Hesap verilerini indirebilir ya da hesabını silebilirsin.", export: "Verilerimi indir (JSON)",
     delete: "Hesabımı sil", deleteBody: "Adın, e-postan, IBAN'ın ve oturumların silinir. Diğer üyelerin hesapları bozulmasın diye gruplardaki harcama kayıtların “Ayrılan üye” adıyla anonim olarak kalır. Bu işlem geri alınamaz.",
-    deleteConfirm: "Onaylamak için SİL yaz", deleteSubmit: "Hesabı kalıcı olarak sil",
+    deleteConfirm: "Onaylamak için SİL yaz", deleteWord: "SİL", deleteSubmit: "Hesabı kalıcı olarak sil",
     logout: "Çıkış yap", logoutGuestWarn: "Hesabını güvenceye almadan çıkış yaparsan bu hesaba bir daha giremezsin.",
   },
   prefs: {

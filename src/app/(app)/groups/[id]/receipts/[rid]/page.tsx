@@ -11,7 +11,7 @@ import { todayISO } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { ClaimBoard } from "./claims";
 
-export const metadata = { title: "Fiş" };
+export const generateMetadata = () => ({ title: t("meta.receipt") });
 
 export default async function ReceiptPage({ params }: { params: Promise<{ id: string; rid: string }> }) {
   const { id, rid } = await params;

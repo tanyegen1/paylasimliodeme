@@ -1,14 +1,51 @@
 import { tr } from "@/locales/tr";
+import { en } from "@/locales/en";
+import { de } from "@/locales/de";
+import { ru } from "@/locales/ru";
 
-/** Tek dil (tr) ile başlar. İngilizce eklemek için locales/en.ts oluşturup burada seçmek yeterlidir. */
-type Dict = typeof tr;
+/**
+ * Arayüz dilleri. Türkçe asıl dildir; diğer diller aynı anahtarları taşımak zorundadır (eksik anahtar derleme hatası verir).
+ * Dil seçimi çerezde tutulur (LANG_COOKIE). Sunucu her istekte çerezi okur; tarayıcı <html lang> değerini kullanır.
+ */
+export const LOCALES = ["tr", "en", "de", "ru"] as const;
+export type Locale = (typeof LOCALES)[number];
+export const DEFAULT_LOCALE: Locale = "tr";
+export const LANG_COOKIE = "pz_lang";
+export const LOCALE_NAMES: Record<Locale, string> = { tr: "Türkçe", en: "English", de: "Deutsch", ru: "Русский" };
+/** Tarih ve sayı biçimi için tam yerel ayar. İngilizcede gün-ay-yıl sırası (en-GB) kullanılır. */
+export const INTL_LOCALE: Record<Locale, string> = { tr: "tr-TR", en: "en-GB", de: "de-DE", ru: "ru-RU" };
+export const isLocale = (v: unknown): v is Locale => typeof v === "string" && (LOCALES as readonly string[]).includes(v);
+
+type Shape<T> = { [K in keyof T]: T[K] extends string ? string : Shape<T[K]> };
+export type Dict = Shape<typeof tr>;
+const DICTS: Record<Locale, Dict> = { tr, en, de, ru };
+
 type Leaves<T, P extends string = ""> = { [K in keyof T & string]: T[K] extends string ? `${P}${K}` : Leaves<T[K], `${P}${K}.`> }[keyof T & string];
 export type TKey = Leaves<Dict>;
 
-export function t(key: TKey, params?: Record<string, string | number>): string {
-  let cur: unknown = tr;
+let browserLocale: Locale | null = null;
+/** Geçerli dil. Sunucuda isteğin çerezinden (bkz. server/locale.ts), tarayıcıda sayfanın <html lang> değerinden. */
+export function getLocale(): Locale {
+  if (typeof window !== "undefined") {
+    if (!browserLocale) {
+      const l = document.documentElement.lang;
+      browserLocale = isLocale(l) ? l : DEFAULT_LOCALE;
+    }
+    return browserLocale;
+  }
+  const resolve = (globalThis as { __paydaLocale?: () => Locale }).__paydaLocale;
+  return resolve ? resolve() : DEFAULT_LOCALE;
+}
+export const intlLocale = () => INTL_LOCALE[getLocale()];
+
+function lookup(dict: unknown, key: string): string | undefined {
+  let cur = dict;
   for (const part of key.split(".")) cur = (cur as Record<string, unknown>)?.[part];
-  let s = typeof cur === "string" ? cur : key;
+  return typeof cur === "string" ? cur : undefined;
+}
+
+export function t(key: TKey, params?: Record<string, string | number>, locale: Locale = getLocale()): string {
+  let s = lookup(DICTS[locale], key) ?? lookup(tr, key) ?? key;
   if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }

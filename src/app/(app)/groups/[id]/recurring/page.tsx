@@ -7,7 +7,7 @@ import { todayISO } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { RuleForm, RuleRow } from "./rules";
 
-export const metadata = { title: "Tekrarlayan giderler" };
+export const generateMetadata = () => ({ title: t("meta.recurring") });
 
 export default async function RecurringPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -9,7 +9,7 @@ import { formatMoney } from "@/lib/money";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { t, tDyn } from "@/lib/i18n";
 
-export const metadata = { title: "Hareketler" };
+export const generateMetadata = () => ({ title: t("meta.activity") });
 
 export default async function ActivityPage() {
   const user = await requireUser("/activity");

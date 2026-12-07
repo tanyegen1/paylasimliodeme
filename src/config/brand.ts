@@ -1,4 +1,4 @@
-/** Marka metinleri tek yerden değişir. Logo: public/brand ve src/components/logo-paths.ts (rehber v2.0). Marka/alan adı tescili doğrulanmamıştır. */
+/** Marka metinleri tek yerden değişir. Slogan ve açıklamanın çevirileri locales/*.ts içinde (meta.tagline, meta.description). Logo: public/brand ve src/components/logo-paths.ts (rehber v2.0). Marka/alan adı tescili doğrulanmamıştır. */
 export const brand = {
   name: "Payda",
   tagline: "Hesabı paylaş. Kolayca ödeş.",

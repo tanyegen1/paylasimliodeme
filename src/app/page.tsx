@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 import { ThemeButton } from "@/components/theme-picker";
+import { LanguageButton } from "@/components/language-picker";
 import { ArrowRight, Bell, ChevronRight, Link2, Plus, ReceiptText, Scale } from "lucide-react";
 import { getUser } from "@/server/session";
 import { getHomeSummary } from "@/server/ledger";
@@ -154,30 +155,31 @@ function Landing() {
     { icon: ReceiptText, title: t("landing.s2t"), body: t("landing.s2b"), tone: "bg-warm-50 text-warm-700" },
     { icon: Scale, title: t("landing.s3t"), body: t("landing.s3b"), tone: "bg-sky-50 text-sky-700" },
   ];
-  const people = [{ n: "Zeynep", a: "₺620,25", ok: true }, { n: "Can", a: "₺620,25", ok: false }, { n: "Defne", a: "₺620,25", ok: true }];
+  const share = formatMoney(62025);
+  const people = [{ n: "Zeynep", a: share, ok: true }, { n: "Can", a: share, ok: false }, { n: "Defne", a: share, ok: true }];
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-5 pb-10 pt-8">
-      <div className="row"><Wordmark /><ThemeButton /></div>
+      <div className="row"><Wordmark /><div className="flex gap-2"><LanguageButton /><ThemeButton /></div></div>
       <h1 className="mt-8 text-[2.4rem] font-extrabold leading-[1.05] tracking-tight">{t("landing.h1a")}<br /><span className="bg-gradient-to-r from-brand-500 to-brand-800 bg-clip-text text-transparent">{t("landing.h1b")}</span></h1>
       <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">{t("landing.lead")}</p>
 
       <div aria-hidden className="relative mt-8">
         <div className="hero animate-rise">
-          <div className="row"><p className="font-extrabold">🏖️ Bodrum Hafta Sonu</p><span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">4 kişi</span></div>
-          <p className="mt-4 text-[12px] font-bold text-white/70">Villa kirası · Tan ödedi</p>
-          <p className="text-3xl font-extrabold">₺2.481,00</p>
+          <div className="row"><p className="font-extrabold">🏖️ {t("landing.previewGroup")}</p><span className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-bold">{t("landing.previewPeople")}</span></div>
+          <p className="mt-4 text-[12px] font-bold text-white/70">{t("landing.previewLine")}</p>
+          <p className="text-3xl font-extrabold">{formatMoney(248100)}</p>
           <ul className="mt-4 grid gap-2">
             {people.map((p) => (
               <li key={p.n} className="hero-glass flex items-center gap-3 px-3 py-2">
                 <Avatar name={p.n} size="sm" />
                 <span className="flex-1 text-sm font-bold">{p.n}</span>
                 <span className="text-sm font-extrabold">{p.a}</span>
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.ok ? "bg-brand-100 text-brand-800" : "bg-warm-100 text-warm-700"}`}>{p.ok ? "Ödedi ✓" : "Bekliyor"}</span>
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${p.ok ? "bg-brand-100 text-brand-800" : "bg-warm-100 text-warm-700"}`}>{p.ok ? t("landing.previewPaid") : t("landing.previewWaiting")}</span>
               </li>
             ))}
           </ul>
         </div>
-        <div className="absolute -right-2 -top-4 animate-pop rounded-2xl bg-paper-card px-3 py-2 text-sm font-extrabold shadow-card ring-1 ring-paper-line [animation-delay:300ms]">💸 Ödeşildi!</div>
+        <div className="absolute -right-2 -top-4 animate-pop rounded-2xl bg-paper-card px-3 py-2 text-sm font-extrabold shadow-card ring-1 ring-paper-line [animation-delay:300ms]">💸 {t("landing.previewSettled")}</div>
       </div>
 
       <div className="mt-8 grid gap-2.5">

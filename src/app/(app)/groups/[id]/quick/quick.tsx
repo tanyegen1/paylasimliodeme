@@ -8,7 +8,7 @@ import { ErrorText, useAct } from "@/components/client";
 import { Notice } from "@/components/ui";
 import type { ExpenseInput } from "@/lib/expense-calc";
 import { formatMoney } from "@/lib/money";
-import { t } from "@/lib/i18n";
+import { getLocale, intlLocale, t } from "@/lib/i18n";
 
 type Draft = { questions: string[]; input: ExpenseInput | null; shares: { memberId: string; amount: number }[] };
 // Tarayıcının kendi konuşma tanıması (Web Speech API). Ses kaydı sunucumuza gönderilmez ve saklanmaz.
@@ -30,7 +30,7 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
     const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Ctor) return setError(t("quick.voiceUnsupported"));
     const r = new Ctor();
-    r.lang = "tr-TR"; r.interimResults = true; r.continuous = false;
+    r.lang = provider === "rules" ? "tr-TR" : intlLocale(); r.interimResults = true; r.continuous = false;
     const base = text.trim();
     r.onresult = (e) => setText([base, Array.from(e.results).map((x) => x[0].transcript).join(" ")].filter(Boolean).join(" "));
     r.onend = () => setListening(false);
@@ -88,7 +88,7 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
           <button className="btn-ghost" onClick={() => setDraft(null)}>{t("quick.discard")}</button>
         </section>
       )}
-      <p className="muted text-xs">{provider === "rules" ? t("quick.providerRules") : t("quick.providerAi")}</p>
+      <p className="muted text-xs">{provider === "rules" ? t("quick.providerRules") : t("quick.providerAi")}{provider === "rules" && getLocale() !== "tr" ? ` ${t("quick.rulesTrOnly")}` : ""}</p>
     </div>
   );
 }

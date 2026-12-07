@@ -1,4 +1,5 @@
 import "server-only";
+import { LOCALE_NAMES, getLocale, t } from "@/lib/i18n";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
@@ -160,7 +161,7 @@ const nlSchema = z.object({
   participant_count: z.number().int().nullable(),
   everyone: z.boolean(),
   exclusions: z.array(z.object({ names: z.array(z.string()), amount_minor: z.number().int(), label: z.string() })),
-  questions: z.array(z.string()).describe("Belirsiz isim, katılımcı ya da tutar için kısa Türkçe sorular"),
+  questions: z.array(z.string()).describe("Belirsiz isim, katılımcı ya da tutar için kullanıcının dilinde kısa sorular"),
 });
 
 export const nlpStatus = () => (env.nlpProvider === "anthropic" && env.anthropicKey ? ("anthropic" as const) : ("rules" as const));
@@ -169,10 +170,10 @@ export const nlpStatus = () => (env.nlpProvider === "anthropic" && env.anthropic
 export async function draftFromText(text: string, memberNames: string[]): Promise<NlDraft> {
   if (nlpStatus() === "rules") return parseExpenseText(text, memberNames);
   const out = await callParse(nlSchema,
-    `Türkçe bir harcama cümlesinden yapılandırılmış taslak çıkarıyorsun. ${UNTRUSTED} Grup üyeleri: ${JSON.stringify(memberNames)}. Yalnızca bu üyelerin adlarını kullan; eşleşmeyen isim varsa questions alanına kısa bir soru ekle. Tutarlar kuruş cinsinden tam sayı. Emin değilsen tahmin etme, soru sor. Hesap yapma; payları sunucu hesaplar.`,
+    `Bir harcama cümlesinden (çoğunlukla Türkçe; başka dilde de olabilir) yapılandırılmış taslak çıkarıyorsun. Soruları ve başlığı kullanıcının arayüz dilinde yaz: ${LOCALE_NAMES[getLocale()]}. ${UNTRUSTED} Grup üyeleri: ${JSON.stringify(memberNames)}. Yalnızca bu üyelerin adlarını kullan; eşleşmeyen isim varsa questions alanına kısa bir soru ekle. Tutarlar kuruş cinsinden tam sayı. Emin değilsen tahmin etme, soru sor. Hesap yapma; payları sunucu hesaplar.`,
     `<harcama_metni>\n${text.slice(0, 600)}\n</harcama_metni>`);
   return {
-    title: out.title.slice(0, 120) || "Harcama", category: out.category, amountMinor: out.amount_minor && out.amount_minor > 0 ? out.amount_minor : null,
+    title: out.title.slice(0, 120) || t("nl.defaultTitle"), category: out.category, amountMinor: out.amount_minor && out.amount_minor > 0 ? out.amount_minor : null,
     currency: out.currency, payerName: out.payer_name, participantNames: out.participant_names, participantCount: out.participant_count, everyone: out.everyone,
     exclusions: out.exclusions.filter((e) => e.amount_minor > 0).map((e) => ({ names: e.names, amountMinor: e.amount_minor, label: e.label.slice(0, 60) })),
     questions: out.questions.slice(0, 5).map((s) => s.slice(0, 200)),

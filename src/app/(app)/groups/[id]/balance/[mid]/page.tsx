@@ -8,7 +8,7 @@ import { formatMoney } from "@/lib/money";
 import { formatShortDate, formatDateTime } from "@/lib/format";
 import { t } from "@/lib/i18n";
 
-export const metadata = { title: "Bakiye açıklaması" };
+export const generateMetadata = () => ({ title: t("meta.balance") });
 
 /** Bir bakiyenin tam dökümü: hangi harcamadan ne kadar, hangi ödemeyle ne kadar. */
 export default async function BalanceExplainPage({ params }: { params: Promise<{ id: string; mid: string }> }) {

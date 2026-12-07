@@ -6,7 +6,10 @@
  * birden fazla örnekte de veritabanı kilitleri çift kaydı önler.
  */
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs" || process.env.RUN_JOBS !== "true") return;
+  if (process.env.NEXT_RUNTIME !== "nodejs") return;
+  // İstek dilini çözen işlev her sunucu kodundan önce kaydedilir (bkz. server/locale.ts).
+  await import("./server/locale");
+  if (process.env.RUN_JOBS !== "true") return;
   const g = globalThis as unknown as { __paydaJobs?: boolean };
   if (g.__paydaJobs) return;
   g.__paydaJobs = true;
