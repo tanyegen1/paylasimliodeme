@@ -7,7 +7,7 @@ import { es } from "@/locales/es";
 import { ar } from "@/locales/ar";
 import { countryOf, localeForCountry } from "@/server/geo";
 import { t } from "@/lib/i18n";
-import { formatMoney, minorToInput, parseMoney } from "@/lib/money";
+import { bankAmount, formatMoney, minorToInput, parseMoney } from "@/lib/money";
 
 function leaves(o: unknown, p = ""): Record<string, string> {
   const out: Record<string, string> = {};
@@ -55,6 +55,11 @@ describe("dile göre para biçimi", () => {
     expect(parseMoney(formatMoney(124050, "TRY", { locale: "ar" }))).toBe(124050);
     expect(minorToInput(124050, "en")).toBe("1240.50");
     expect(minorToInput(124050, "tr")).toBe("1240,50");
+    // Banka uygulamasına yapıştırılan tutar: ayıraç yok, tam tutarda kuruş yok, TL her zaman virgüllü.
+    expect(bankAmount(125000, "TRY", "en")).toBe("1250");
+    expect(bankAmount(124050, "TRY", "en")).toBe("1240,50");
+    expect(bankAmount(124050, "EUR", "en")).toBe("1240.50");
+    expect(bankAmount(5, "TRY", "tr")).toBe("0,05");
   });
   it("her yazımı okur", () => {
     expect(parseMoney("1,240.50")).toBe(124050);

@@ -6,11 +6,11 @@ import { proposeDateViaLinkAction, reportViaLinkAction, revealIbanAction, startP
 import { CopyButton, ErrorText, Field, useAct } from "@/components/client";
 import { Badge, Notice } from "@/components/ui";
 import { formatIban } from "@/lib/iban";
-import { formatMoney, minorToInput, parseMoney } from "@/lib/money";
+import { bankAmount, formatMoney, minorToInput, parseMoney } from "@/lib/money";
 import { formatDate, firstName } from "@/lib/format";
 import { t } from "@/lib/i18n";
 import { prepareImage } from "@/lib/prepare-image";
-import { Paperclip, X } from "lucide-react";
+import { Check, Copy, Paperclip, X } from "lucide-react";
 
 const MAX_PROOF = 8 * 1024 * 1024;
 /** Dekontu yükler: görsel küçültülür ve üst verisi (konum vb.) atılır; PDF olduğu gibi gider. */
@@ -33,7 +33,6 @@ export function PayClient(p: {
   const router = useRouter();
   const { pending, error, run, setError } = useAct();
   const left = p.remaining - p.reported;
-  const [iban, setIban] = useState<{ iban: string; holder: string } | null>(null);
   const [amount, setAmount] = useState(minorToInput(Math.max(left, 0)));
   const [note, setNote] = useState("");
   const [date, setDate] = useState("");
@@ -70,15 +69,7 @@ export function PayClient(p: {
           <h2>{p.provider ? t("pay.orManual") : t("pay.manualTitle")}</h2>
           {!p.provider && <p className="muted">{t("pay.manualLead", { to })}</p>}
           {p.hasIban ? (
-            iban ? (
-              <div className="grid gap-2 rounded-xl bg-paper p-3">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-mute">{t("pay.recipient")}</p>
-                <p className="font-semibold">{iban.holder}</p>
-                <p className="break-all font-mono text-[15px]">{formatIban(iban.iban)}</p>
-                <div className="flex flex-wrap gap-2"><CopyButton text={iban.iban} label={t("pay.copyIban")} /><CopyButton text={minorToInput(left)} label={t("pay.copyAmount")} /></div>
-                <p className="muted text-xs">{t("pay.ibanNote")}</p>
-              </div>
-            ) : <button className="btn-secondary" disabled={pending} onClick={() => run(() => revealIbanAction(p.token), (d) => setIban(d))}>{t("pay.showIban", { to })}</button>
+            <IbanBox token={p.token} amountText={bankAmount(left, p.currency)} amountLabel={formatMoney(left, p.currency)} />
           ) : <Notice>{t("pay.noIban", { to })}</Notice>}
 
           <form className="grid gap-3 border-t border-paper-line pt-3" onSubmit={async (e) => {
@@ -129,6 +120,89 @@ export function PayClient(p: {
           </form>
         </details>
       )}
+    </div>
+  );
+}
+
+async function copyText(text: string): Promise<boolean> {
+  try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
+}
+
+/**
+ * Tek dokunuşla alıcının IBAN'ını alır ve panoya kopyalar; ardından banka uygulamasında yapılacakları adım adım gösterir.
+ * Para her zaman kişinin kendi banka uygulamasından gönderilir: banka bağlantısı ya da yönlendirme yok.
+ * IBAN yine sunucudan, kayıt altına alınarak ve hız sınırıyla istenir (revealIbanAction).
+ * Safari panoya yazmayı yalnızca dokunuş anında başlarsa kabul eder: bu yüzden ClipboardItem'a sunucu yanıtının sözü verilir.
+ * Kopyalama olmazsa "kopyalandı" denmez; IBAN ve ayrı kopyala düğmeleri yine görünür.
+ */
+function IbanBox({ token, amountText, amountLabel }: { token: string; amountText: string; amountLabel: string }) {
+  const [iban, setIban] = useState<{ iban: string; holder: string } | null>(null);
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function revealAndCopy() {
+    setBusy(true); setError(null);
+    const req = revealIbanAction(token);
+    let ok = false;
+    try {
+      if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+        const blob = req.then((r) => { if (!r.ok) throw new Error(r.error); return new Blob([r.data.iban], { type: "text/plain" }); });
+        await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+        ok = true;
+      }
+    } catch { ok = false; }
+    try {
+      const r = await req;
+      if (!r.ok) return setError(r.error);
+      if (!ok) ok = await copyText(r.data.iban);
+      setIban(r.data); setCopied(ok);
+    } catch {
+      setError(t("errors.network"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (!iban) {
+    return (
+      <div className="grid gap-2">
+        <button className="btn-primary" disabled={busy} onClick={revealAndCopy}><Copy aria-hidden className="h-5 w-5" />{busy ? t("common.wait") : t("pay.revealCopy")}</button>
+        <p className="muted text-xs">{t("pay.revealHint")}</p>
+        <ErrorText>{error}</ErrorText>
+      </div>
+    );
+  }
+  return (
+    <div className="grid gap-3">
+      <p role="status" className={copied ? "flex items-center gap-2 text-sm font-semibold text-brand-700" : "text-sm font-semibold"}>
+        {copied && <Check aria-hidden className="h-4 w-4 shrink-0" />}{copied ? t("pay.ibanCopied") : t("pay.ibanNotCopied")}
+      </p>
+      <dl className="grid gap-3 rounded-xl bg-paper p-3">
+        <CopyRow label={t("pay.recipient")} value={iban.holder} copyLabel={t("pay.copyName")} />
+        <CopyRow label={t("pay.ibanLabel")} value={formatIban(iban.iban)} copyText={iban.iban} copyLabel={t("pay.copyIban")} mono />
+        <CopyRow label={t("pay.amount")} value={amountLabel} copyText={amountText} copyLabel={t("pay.copyAmount")} />
+      </dl>
+      <div className="grid gap-1">
+        <p className="text-sm font-semibold">{t("pay.stepsTitle")}</p>
+        <ol className="grid list-decimal gap-1 ps-5 text-sm">
+          <li>{t("pay.step1")}</li>
+          <li>{t("pay.step2", { amount: amountLabel })}</li>
+          <li>{t("pay.step3")}</li>
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function CopyRow({ label, value, copyText: text, copyLabel, mono }: { label: string; value: string; copyText?: string; copyLabel: string; mono?: boolean }) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="min-w-0">
+        <dt className="text-xs font-semibold uppercase tracking-wide text-ink-mute">{label}</dt>
+        <dd className={mono ? "font-mono text-[15px] [word-spacing:-0.15em]" : "break-words font-semibold"}>{value}</dd>
+      </div>
+      <CopyButton text={text ?? value} label={copyLabel} />
     </div>
   );
 }

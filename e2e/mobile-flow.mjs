@@ -111,13 +111,32 @@ try {
   await zeynep.waitForURL("**/pay/**");
   await expectText(zeynep, "₺620,25");
   if ((await zeynep.locator("main").innerText()).includes("TR33")) throw new Error("IBAN açık istek olmadan gösterildi");
-  await zeynep.getByRole("button", { name: /IBAN bilgisini göster/ }).click();
+  await zeynep.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(BASE).origin });
+  await zeynep.getByRole("button", { name: /Alıcının IBAN.ını kopyala/ }).click();
   await expectText(zeynep, "TR33 0006 1005 1978 6457 8413 26");
+  await expectText(zeynep, "IBAN kopyalandı");
+  const clip = await zeynep.evaluate(() => navigator.clipboard.readText());
+  if (clip !== "TR330006100519786457841326") throw new Error(`Panoda IBAN yok: ${clip}`);
+  await zeynep.getByRole("button", { name: "Tutarı kopyala" }).click();
+  if ((await zeynep.evaluate(() => navigator.clipboard.readText())) !== "620,25") throw new Error("Tutar banka biçiminde kopyalanmadı");
   await shot(zeynep, "12-odeme-sayfasi");
+  {
+    // Aynı ödeme sayfası Arapça (sağdan sola): düğme, adımlar ve taşma denetimi.
+    const ar = await mk();
+    await ar.context().addCookies([{ name: "pz_lang", value: "ar", url: BASE }]);
+    await ar.goto(zeynep.url());
+    await ar.getByRole("button", { name: "نسخ IBAN المستلم" }).click();
+    await expectText(ar, "TR33 0006 1005 1978 6457 8413 26");
+    await expectText(ar, "في تطبيق البنك");
+    if ((await ar.getAttribute("html", "dir")) !== "rtl") throw new Error("Arapça ödeme sayfası sağdan sola değil");
+    if (await ar.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) throw new Error("Arapça ödeme sayfasında yatay taşma");
+    await shot(ar, "12b-odeme-sayfasi-ar");
+    await ar.context().close();
+  }
   await zeynep.getByRole("button", { name: "Ödeme yaptım" }).click();
   await expectText(zeynep, "Bildirimin iletildi");
   await shot(zeynep, "13-bildirildi");
-  ok("Borçlu IBAN'ı gördü ve “Ödeme yaptım” bildirdi (otomatik doğrulama iddiası yok)");
+  ok("Borçlu tek dokunuşla IBAN'ı kopyaladı, tutarı banka biçiminde aldı ve “Ödeme yaptım” bildirdi (otomatik doğrulama iddiası yok)");
 
   // Beyan bakiyeyi değiştirmemeli
   await tan.goto(groupUrl);

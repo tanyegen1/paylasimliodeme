@@ -100,3 +100,14 @@ export function convertMinor(amountMinor: number, rate: string): number | null {
   const n = Number(out);
   return Number.isSafeInteger(n) && n <= MAX_MINOR ? n : null;
 }
+
+/**
+ * Banka uygulamasına yapıştırmak için tutar: binlik ayıracı yok, kuruşsuzsa yalnızca tam sayı.
+ * Bazı uygulamalar virgülü yok sayıp "1250,00"ı 125000 okuyabildiği için tam tutarda kuruş eklenmez.
+ * TL tutarı her zaman Türk biçimiyle (virgül) verilir; diğer para birimleri arayüz diline göre.
+ */
+export function bankAmount(minor: number, currency: string, locale: Locale = getLocale()): string {
+  const abs = Math.abs(minor);
+  if (abs % 100 === 0) return String(abs / 100);
+  return minorToInput(abs, currency === "TRY" ? "tr" : locale);
+}

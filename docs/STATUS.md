@@ -58,6 +58,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Kur önerisi (TCMB) | Dış sağlayıcı bekliyor | `FX_PROVIDER=tcmb` kodu var; bu ortamda ağdan sınanmadı |
 | Ödeme talebi, kişiye özel ödeme bağlantısı | Çalışıyor | |
 | IBAN ile ödeme, "Ödeme yaptım", alıcı onayı, geri alma | Çalışıyor | Üç ayrı etiket; beyan bakiyeyi değiştirmez |
+| Ödeme sayfasında tek dokunuşla IBAN kopyalama | Çalışıyor | IBAN, alıcı adı ve tutar (banka biçiminde: ayıraçsız, tam tutarda kuruşsuz) ayrı ayrı kopyalanır; kopyalanamazsa "kopyalandı" denmez. Para yine kişinin kendi banka uygulamasından gider; banka bağlantısı ya da yönlendirme yok |
 | Dekont yükleme (ödeme bağlantısından, görsel ya da PDF) | Çalışıyor | Yalnızca ödeyen, alıcı ve yönetici görür; bildirime eklenmeyen dekont bir gün sonra silinir. Dekont beyan olarak etiketlenir, ödemeyi kanıtlamaz |
 | Kısmi ödeme, ödeme tarihi önerisi | Çalışıyor | |
 | Uygulama içi ödeme (sağlayıcı ile) | Dış sağlayıcı bekliyor | Gerçek sağlayıcı bağlı değil; altyapı testlerde sahte sağlayıcıyla sınanıyor |

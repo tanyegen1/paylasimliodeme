@@ -129,7 +129,7 @@ try {
   zeynep.on("pageerror", (e) => errors.push(e.message));
   await zeynep.goto(payUrl);
   await see(zeynep, "₺620,25");
-  await zeynep.getByRole("button", { name: /IBAN bilgisini göster/ }).click();
+  await zeynep.getByRole("button", { name: /Alıcının IBAN.ını kopyala/ }).click();
   await see(zeynep, "TR33 0006 1005 1978 6457 8413 26");
   await zeynep.locator("input[type=file]").setInputFiles(proofFile);
   await see(zeynep, "e2e-ornek-dekont");
