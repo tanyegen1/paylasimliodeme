@@ -7,7 +7,7 @@ export const tr = {
     back: "Geri", close: "Kapat", save: "Kaydet", saved: "Kaydedildi.", wait: "Bir saniye…", add: "Ekle", edit: "Düzenle", delete: "Sil",
     cancel: "Vazgeç", copy: "Kopyala", copied: "Kopyalandı", you: "sen", all: "Tümü", done: "Tamam",
   },
-  nav: { label: "Ana gezinme", home: "Ana Sayfa", groups: "Gruplar", add: "Harcama ekle", addShort: "Ekle", activity: "Hareketler", profile: "Profil", unread: "Okunmamış bildirim var" },
+  nav: { finances: "Finansım", label: "Ana gezinme", home: "Ana Sayfa", groups: "Gruplar", add: "Harcama ekle", addShort: "Ekle", activity: "Hareketler", profile: "Profil", unread: "Okunmamış bildirim var" },
   landing: {
     h1a: "Hesabı paylaş.", h1b: "Kolayca ödeş.",
     lead: "Ev, tatil ya da yemek… Harcamaları yaz, kimin payı ne görün, arkadaşlarınla bir bağlantıyla ödeşin.",
@@ -27,7 +27,7 @@ export const tr = {
   },
   language: { title: "Dil", lead: "Uygulamanın dilini seç. Seçimin bu cihazda hatırlanır.", note: "Grup adları, harcama başlıkları ve notlar yazıldığı dilde kalır." },
   legal: { privacy: "Gizlilik", terms: "Koşullar", kvkk: "KVKK aydınlatma", trOnly: "Bu metin şimdilik yalnızca Türkçe olarak sunuluyor.", draftBanner: "TASLAK METİN · Hukuki inceleme yapılmamıştır. Yayına almadan önce bir hukuk danışmanına gösterin." },
-  auth: {
+  auth: { forgot: "Parolamı unuttum",
     title_start: "Adınla başla", title_login: "Tekrar hoş geldin", title_register: "Hesap oluştur",
     lead_start: "Kayıt formu yok. Adını yaz, grubunu kur.", lead_login: "E-posta ve parolanla giriş yap.", lead_register: "Gruplarına her cihazdan ulaş.",
     tab_start: "Hızlı başla", tab_login: "Giriş", tab_register: "Kayıt",
@@ -376,7 +376,7 @@ export const tr = {
     coral: "Mercan", coral_hint: "Sıcak, açık", auto: "Otomatik", auto_hint: "Cihaza göre açık/koyu",
   },
   notFound: { title: "Aradığın sayfa burada değil", body: "Bağlantı eski olabilir ya da bu içeriğe erişimin olmayabilir." },
-  errors: {
+  errors: { attachment_required: "Bu grupta her harcamaya belge (fiş ya da fatura) eklenmesi gerekiyor.", email_unavailable: "E-posta ile parola sıfırlama şu an açık değil.", email_send_failed: "E-posta gönderilemedi. Biraz sonra tekrar dene.", link_invalid: "Bu bağlantı artık geçerli değil. Yeni bir bağlantı iste.",
     generic: "Bir şeyler ters gitti. Biraz sonra tekrar dener misin?", network: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
     auth_required: "Devam etmek için giriş yapmalısın.", forbidden: "Bu işlem için yetkin yok.", not_found: "Bulunamadı ya da erişimin yok.", rate_limited: "Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.",
     invalid_input: "Girilen bilgilerde bir sorun var.", name_required: "Adını yazar mısın?", terms_required: "Devam etmek için koşulları kabul etmelisin.",
@@ -407,5 +407,23 @@ export const tr = {
     reminder_too_soon: "Kısa süre önce hatırlatma gönderildi. Birkaç gün sonra tekrar deneyebilirsin.", reminder_paused_dispute: "Bu kişinin açık bir düzeltme talebi var; çözülene kadar hatırlatma gönderilmez.",
     reminder_paused_pending: "Bu kişinin onay bekleyen ya da işlenen bir ödemesi var; hatırlatma gerekmiyor.", reminder_paused_date: "Kabul ettiğiniz ödeme tarihine kadar hatırlatma gönderilmez.",
     reminder_no_account: "Bu kişi henüz gruba katılmadı. “Ödeme iste” ile bağlantıyı WhatsApp'tan gönderebilirsin.", reminder_opted_out: "Bu kişi hatırlatma bildirimlerini kapatmış.",
+  },
+  forgot: {
+    title: "Parolanı mı unuttun?", lead: "Hesabının e-posta adresini yaz. Bu adresle bir hesap varsa, yeni parola belirlemen için bir bağlantı göndereceğiz.", submit: "Bağlantıyı gönder", sentTitle: "E-postanı kontrol et", sentBody: "{email} adresiyle bir hesap varsa, parola sıfırlama bağlantısı birkaç dakika içinde gelecek. Bağlantı {minutes} dakika geçerli. Gelen kutunda göremezsen istenmeyen e-posta klasörüne de bak.", unavailable: "E-posta ile parola sıfırlama şu an açık değil.", back: "Girişe dön",
+  },
+  reset: {
+    title: "Yeni parola belirle", lead: "{name}, hesabın için yeni bir parola seç.", password: "Yeni parola", password2: "Yeni parola (tekrar)", mismatch: "İki parola aynı değil.", sessionsNote: "Parolan değişince diğer cihazlardaki oturumların kapanır; bu cihazda oturumun açılır.", submit: "Parolayı kaydet", invalidTitle: "Bu bağlantı artık geçerli değil", invalidBody: "Bağlantının süresi dolmuş ya da daha önce kullanılmış olabilir. Yeni bir bağlantı isteyebilirsin.", again: "Yeni bağlantı iste",
+  },
+  verify: {
+    title: "E-posta adresini doğrula", submit: "E-postamı doğrula", doneTitle: "E-postan doğrulandı", doneBody: "Parolanı unutursan bu adrese sıfırlama bağlantısı gönderebiliriz.", home: "Ana sayfaya git", invalidTitle: "Bu bağlantı artık geçerli değil", invalidBody: "Bağlantının süresi dolmuş ya da daha önce kullanılmış olabilir. Profil sayfasından yeni bir bağlantı isteyebilirsin.", toProfile: "Profile git", verifiedBadge: "E-posta doğrulandı", notVerified: "E-posta adresin henüz doğrulanmadı.", why: "Doğrulanmış adres, parolanı unutursan hesabına yeniden girmeni sağlar.", resend: "Doğrulama e-postası gönder", sent: "Gönderildi. Gelen kutunu (ve istenmeyen e-posta klasörünü) kontrol et.",
+  },
+  email: {
+    resetSubject: "{brand} parolanı sıfırla", resetHeading: "Parolanı sıfırla", resetBody: "Merhaba {name}, {brand} hesabın için parola sıfırlama istendi. Yeni parola belirlemek için aşağıdaki bağlantıyı aç. Bağlantı {minutes} dakika geçerli ve yalnızca bir kez kullanılabilir.", resetButton: "Yeni parola belirle", resetFooter: "Bu isteği sen yapmadıysan bu e-postayı yok sayabilirsin; parolan değişmez.", verifySubject: "{brand} e-posta adresini doğrula", verifyHeading: "E-posta adresini doğrula", verifyBody: "Merhaba {name}, bu adresin sana ait olduğunu doğrulamak için aşağıdaki bağlantıyı aç. Doğrulanmış adres, parolanı unutursan hesabına yeniden girmeni sağlar. Bağlantı {days} gün geçerli.", verifyButton: "E-postamı doğrula", verifyFooter: "Bu hesabı sen açmadıysan bu e-postayı yok sayabilirsin.",
+  },
+  attach: {
+    label: "Belge (isteğe bağlı)", labelRequired: "Belge (bu grupta zorunlu)", add: "Fiş ya da fatura ekle", remove: "Kaldır", uploading: "Yükleniyor…", hint: "Fotoğraf ya da PDF. Grubun üyeleri görebilir.", hintRequired: "Grup yöneticisi her harcamaya belge eklenmesini istiyor. Fotoğraf ya da PDF; grubun üyeleri görebilir.", existing: "Ekli belge", wait: "Belge yükleniyor, birkaç saniye bekle.", has: "Belge ekli", title: "Belge", downloadPdf: "Belgeyi indir (PDF)", rule: "Her harcamaya belge zorunlu olsun", ruleBody: "Açıksa elle eklenen her harcamada fiş ya da fatura istenir. Fiş bölüşmesinden ve tekrarlayan giderlerden gelen kayıtlar hariç. Yalnızca yöneticiler değiştirebilir.",
+  },
+  finances: {
+    title: "Finansım", lead: "Gruplardaki harcamalardan sana düşen pay.", periodNav: "Dönem", period_week: "Hafta", period_month: "Ay", period_year: "Yıl", prevPeriod: "Önceki dönem", nextPeriod: "Sonraki dönem", currency: "Para birimi", share: "Payına düşen", more: "Önceki döneme göre %{pct} daha fazla", less: "Önceki döneme göre %{pct} daha az", same: "Önceki dönemle aynı", noPrev: "Önceki dönemde harcama yoktu", flatNone: "Bu dönemde harcama yok", paid: "Senin ödediğin", count: "Harcama sayısı", explain: "Payın, harcamalarda sana düşen kısımdır. Ödediğin, harcamalar için senin cebinden çıkan paradır; aradaki fark grup bakiyene yansır. Ödeşmeler harcama sayılmaz.", noConvert: "Farklı para birimleri birbirine çevrilmez, ayrı ayrı gösterilir.", empty: "Bu dönemde payına düşen harcama yok.", emptyBody: "Gruplarına harcama eklendikçe burada dönem dönem görünecek.", trend_week: "Günlere göre", trend_month: "Günlere göre", trend_year: "Aylara göre", byCategory: "Kategoriye göre", byGroup: "Gruba göre", largest: "En büyük harcamaların", yourShare: "senin payın", table: "Tablo olarak gör", colPeriod: "Dönem", colShare: "Payın",
   },
 } as const;

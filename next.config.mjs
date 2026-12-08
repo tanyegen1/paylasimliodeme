@@ -18,9 +18,9 @@ const nextConfig = {
           { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=()" },
         ],
       },
-      // Davet ve ödeme bağlantıları arama motorlarına ve referrer'a sızmasın.
+      // Davet, ödeme, parola sıfırlama ve doğrulama bağlantıları arama motorlarına ve referrer'a sızmasın.
       {
-        source: "/(join|pay)/:path*",
+        source: "/(join|pay|reset|verify)/:path*",
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "X-Robots-Tag", value: "noindex, nofollow" },

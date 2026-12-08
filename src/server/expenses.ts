@@ -34,6 +34,15 @@ async function assertMembers(db: Db, groupId: string, ids: string[], allowLeft: 
   for (const r of rows) if (r.status !== "active" && !allowLeft.includes(r.id)) throw new AppError("member_not_active");
 }
 
+/** Harcamaya eklenecek belge aynı gruba ait, silinmemiş bir fiş/belge olmalı (ödeme dekontu harcamaya bağlanamaz). */
+async function checkAttachment(db: Db, groupId: string, attachmentId: string) {
+  if (!(await q1(`select 1 from attachments where id=$1 and group_id=$2 and kind in ('document','receipt') and deleted_at is null`, [attachmentId, groupId], db))) throw notFound();
+}
+/** Grup kuralı: yönetici açtıysa elle girilen her harcamada belge zorunlu. Fişten ve tekrarlayan kuraldan gelen harcamalar hariç. */
+async function requiresAttachment(db: Db, groupId: string) {
+  return !!(await q1<{ r: boolean }>(`select require_attachment r from groups where id=$1`, [groupId], db))?.r;
+}
+
 async function writeLines(db: Db, expenseId: string, input: ExpenseInput, shares: { memberId: string; amount: number; rounding: number }[]) {
   await db.query(`delete from expense_payers where expense_id=$1`, [expenseId]);
   await db.query(`delete from expense_allocations where expense_id=$1`, [expenseId]);
@@ -56,7 +65,8 @@ export async function createExpense(groupId: string, userId: string | null, raw:
   if (status === "active" && input.amount <= 0) throw new AppError("amount_required");
   const run = async (db: Db) => {
     await assertMembers(db, groupId, memberIdsOf(input));
-    if (input.attachmentId && !(await q1(`select 1 from attachments where id=$1 and group_id=$2 and deleted_at is null`, [input.attachmentId, groupId], db))) throw notFound();
+    if (input.attachmentId) await checkAttachment(db, groupId, input.attachmentId);
+    else if (status === "active" && !opts.receiptId && !opts.recurringRuleId && (await requiresAttachment(db, groupId))) throw new AppError("attachment_required");
     const e = await q1(
       `insert into expenses (group_id, title, note, category, amount_minor, currency, original_amount_minor, original_currency, fx_rate, fx_source, fx_date,
          expense_date, split_type, split_meta, status, created_by, receipt_id, recurring_rule_id, period_start, period_end, attachment_id)
@@ -106,13 +116,18 @@ export async function updateExpense(groupId: string, userId: string, expenseId: 
     const before = await snapshot(db, expenseId);
     const existing = [...before.payers, ...before.allocations].map((r) => r.member_id as string);
     await assertMembers(db, groupId, memberIdsOf(input), existing);
+    // attachmentId: verilmediyse mevcut belge kalır, null ise kaldırılır, kimlik ise değiştirilir.
+    const keepFile = input.attachmentId === undefined;
+    if (input.attachmentId) await checkAttachment(db, groupId, input.attachmentId);
+    const finalFile = keepFile ? e.attachment_id : input.attachmentId;
+    if (!finalFile && !e.recurring_rule_id && (await requiresAttachment(db, groupId))) throw new AppError("attachment_required");
     await db.query(
       `update expenses set title=$2, note=$3, category=$4, amount_minor=$5, currency=$6, original_amount_minor=$7, original_currency=$8, fx_rate=$9, fx_source=$10, fx_date=$11,
-         expense_date=$12, split_type=$13, split_meta=$14, status='active', period_start=$15, period_end=$16, attachment_id=coalesce($17, attachment_id),
+         expense_date=$12, split_type=$13, split_meta=$14, status='active', period_start=$15, period_end=$16, attachment_id=$17,
          version=version+1, updated_at=now() where id=$1`,
       [expenseId, input.title, input.note || null, input.category, input.amount, input.currency,
         input.fx?.originalAmount ?? null, input.fx?.originalCurrency ?? null, input.fx ? input.fx.rate.replace(",", ".") : null, input.fx?.source ?? null, input.fx?.date ?? null,
-        input.expenseDate, input.split.type, JSON.stringify(input.split), input.periodStart ?? null, input.periodEnd ?? null, input.attachmentId ?? null]);
+        input.expenseDate, input.split.type, JSON.stringify(input.split), input.periodStart ?? null, input.periodEnd ?? null, finalFile ?? null]);
     await writeLines(db, expenseId, input, shares);
     await db.query(`update groups set settled_at=null where id=$1`, [groupId]);
     await audit(db, { groupId, userId, memberId: me.id, type: "expense.updated", entityType: "expense", entityId: expenseId, data: { before, after: await snapshot(db, expenseId) } });

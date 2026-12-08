@@ -24,6 +24,7 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
   const [person, setPerson] = useState("");
   const [dates, setDates] = useState({ start: "", end: "", settle: "" });
   const [schedule, setSchedule] = useState("month_end");
+  const [requireAttachment, setRequireAttachment] = useState(false);
   const [created, setCreated] = useState<{ id: string; inviteUrl: string } | null>(null);
   const { pending, error, run } = useAct();
 
@@ -59,7 +60,7 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
     <form className="grid gap-5" onSubmit={(e) => {
       e.preventDefault();
       const pending = person.trim() ? [...people, person.trim()] : people;
-      run(() => createGroupAction({ name, type, currency, placeholders: pending, startDate: dates.start, endDate: dates.end, settleSchedule: schedule, settleDate: dates.settle }), (d) => setCreated(d));
+      run(() => createGroupAction({ name, type, currency, placeholders: pending, startDate: dates.start, endDate: dates.end, settleSchedule: schedule, settleDate: dates.settle, requireAttachment }), (d) => setCreated(d));
     }}>
       <fieldset>
         <legend className="label">{t("newGroup.type")}</legend>
@@ -111,6 +112,10 @@ export function NewGroupForm({ inviterName }: { inviterName: string }) {
           </Field>
           {schedule === "date" && <Field label={t("newGroup.settleDate")}><input className="input" type="date" required value={dates.settle} onChange={(e) => setDates({ ...dates, settle: e.target.value })} /></Field>}
           {schedule === "trip_end" && !dates.end && <Notice tone="warn">{t("newGroup.tripEndNeedsDate")}</Notice>}
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" className="mt-0.5" checked={requireAttachment} onChange={(e) => setRequireAttachment(e.target.checked)} />
+            <span><b>{t("attach.rule")}</b><span className="muted block">{t("attach.ruleBody")}</span></span>
+          </label>
         </div>
       </details>
       <ErrorText>{error}</ErrorText>

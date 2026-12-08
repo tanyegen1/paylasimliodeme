@@ -17,6 +17,10 @@ export const env = {
   amplitudeKey: e.AMPLITUDE_API_KEY ?? "",
   fxProvider: (e.FX_PROVIDER ?? "manual") as "manual" | "tcmb",
   storageDir: e.STORAGE_DIR ?? "./storage",
+  // E-posta (parola sıfırlama, doğrulama). Tanımlı değilse e-posta özellikleri kapalı görünür.
+  emailProvider: (e.EMAIL_PROVIDER ?? "none") as "none" | "resend",
+  resendKey: e.RESEND_API_KEY ?? "",
+  emailFrom: e.EMAIL_FROM ?? "",
   isProd: e.NODE_ENV === "production",
 };
 

@@ -7,6 +7,7 @@ import { draftFromTextAction, saveExpenseAction } from "@/app/actions";
 import { ErrorText, useAct } from "@/components/client";
 import { Notice } from "@/components/ui";
 import type { ExpenseInput } from "@/lib/expense-calc";
+import { AttachmentPicker, type PickedFile } from "@/components/attachment-picker";
 import { formatMoney } from "@/lib/money";
 import { getLocale, intlLocale, t } from "@/lib/i18n";
 
@@ -14,7 +15,7 @@ type Draft = { questions: string[]; input: ExpenseInput | null; shares: { member
 // Tarayıcının kendi konuşma tanıması (Web Speech API). Ses kaydı sunucumuza gönderilmez ve saklanmaz.
 type Rec = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
 
-export function QuickAdd({ groupId, members, provider }: { groupId: string; members: { id: string; name: string }[]; provider: "rules" | "anthropic" }) {
+export function QuickAdd({ groupId, members, provider, requireAttachment = false }: { groupId: string; members: { id: string; name: string }[]; provider: "rules" | "anthropic"; requireAttachment?: boolean }) {
   const router = useRouter();
   const { pending, error, run, setError } = useAct();
   const [text, setText] = useState("");
@@ -23,6 +24,13 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
   const [askConsent, setAskConsent] = useState(false);
   const [listening, setListening] = useState(false);
   const rec = useRef<Rec | null>(null);
+  const [file, setFile] = useState<PickedFile | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const save = (input: ExpenseInput) => {
+    if (uploading) return setError(t("attach.wait"));
+    if (requireAttachment && !file) return setError(t("errors.attachment_required"));
+    run(() => saveExpenseAction(groupId, null, file ? { ...input, attachmentId: file.id } : input), (d) => { router.push(`/groups/${groupId}/expenses/${d.id}`); router.refresh(); });
+  };
   const name = (id: string) => members.find((m) => m.id === id)?.name ?? "?";
 
   const startVoice = () => {
@@ -83,8 +91,9 @@ export function QuickAdd({ groupId, members, provider }: { groupId: string; memb
             <p className="text-xs font-bold uppercase tracking-wide text-ink-mute">{t("quick.perPerson")}</p>
             <ul className="mt-1 grid gap-1 text-sm">{draft.shares.map((s) => <li key={s.memberId} className="row"><span>{name(s.memberId)}</span><b>{formatMoney(s.amount, draft.input!.currency)}</b></li>)}</ul>
           </div>
+          <AttachmentPicker groupId={groupId} required={requireAttachment} value={file} onChange={(f) => { setFile(f); if (f) setError(null); }} onBusy={setUploading} />
           <Notice>{t("quick.confirmNote")}</Notice>
-          <button className="btn-primary" disabled={pending} onClick={() => run(() => saveExpenseAction(groupId, null, draft.input), (d) => { router.push(`/groups/${groupId}/expenses/${d.id}`); router.refresh(); })}>{t("quick.confirm")}</button>
+          <button className="btn-primary" disabled={pending || uploading} onClick={() => save(draft.input!)}>{t("quick.confirm")}</button>
           <button className="btn-ghost" onClick={() => setDraft(null)}>{t("quick.discard")}</button>
         </section>
       )}

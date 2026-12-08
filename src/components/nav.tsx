@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowRightLeft, Home, Plus, User, Users } from "lucide-react";
+import { ArrowRightLeft, Home, Plus, User, Wallet } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 export function BottomNav({ unread, addHref }: { unread: number; addHref: string }) {
@@ -10,8 +10,9 @@ export function BottomNav({ unread, addHref }: { unread: number; addHref: string
   // Form ekranlarında alt menü gizlenir; ekranın tek ana eylemi "Kaydet" düğmesidir.
   if (/\/expenses\/(new|[0-9a-f-]{36}\/edit)$/.test(path)) return null;
   const items = [
-    { href: "/", label: t("nav.home"), icon: Home, on: path === "/" },
-    { href: "/groups", label: t("nav.groups"), icon: Users, on: path.startsWith("/groups") },
+    // Gruplar ana sayfada listelenir; grup içindeyken "Ana Sayfa" seçili görünür.
+    { href: "/", label: t("nav.home"), icon: Home, on: path === "/" || path.startsWith("/groups") },
+    { href: "/finances", label: t("nav.finances"), icon: Wallet, on: path.startsWith("/finances") },
     null,
     { href: "/activity", label: t("nav.activity"), icon: ArrowRightLeft, on: path.startsWith("/activity"), dot: unread > 0 },
     { href: "/profile", label: t("nav.profile"), icon: User, on: path.startsWith("/profile") || path.startsWith("/premium") },

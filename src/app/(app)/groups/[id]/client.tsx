@@ -278,10 +278,10 @@ export function CouplePropose({ groupId, options }: { groupId: string; options: 
 }
 
 export function SettingsForm({ group, isAdmin, myMemberId }: {
-  group: { id: string; name: string; simplify: boolean; schedule: string; settleDate: string | null; startDate: string | null; endDate: string | null; type: string; archived: boolean };
+  group: { id: string; name: string; simplify: boolean; schedule: string; settleDate: string | null; startDate: string | null; endDate: string | null; type: string; archived: boolean; requireAttachment: boolean };
   isAdmin: boolean; myMemberId: string;
 }) {
-  const [f, setF] = useState({ name: group.name, simplifyDebts: group.simplify, settleSchedule: group.schedule, settleDate: group.settleDate ?? "", startDate: group.startDate ?? "", endDate: group.endDate ?? "" });
+  const [f, setF] = useState({ name: group.name, simplifyDebts: group.simplify, settleSchedule: group.schedule, settleDate: group.settleDate ?? "", startDate: group.startDate ?? "", endDate: group.endDate ?? "", requireAttachment: group.requireAttachment });
   const { pending, error, run } = useAct();
   const [saved, setSaved] = useState(false);
   const router = useRouter();
@@ -295,6 +295,10 @@ export function SettingsForm({ group, isAdmin, myMemberId }: {
           <label className="card flex items-start gap-3">
             <input type="checkbox" className="mt-0.5" checked={f.simplifyDebts} onChange={(e) => setF({ ...f, simplifyDebts: e.target.checked })} />
             <span><span className="font-semibold">{t("settings.simplify")}</span><span className="muted block">{t("settings.simplifyBody")}</span></span>
+          </label>
+          <label className="card flex items-start gap-3">
+            <input type="checkbox" className="mt-0.5" checked={f.requireAttachment} onChange={(e) => setF({ ...f, requireAttachment: e.target.checked })} />
+            <span><span className="font-semibold">{t("attach.rule")}</span><span className="muted block">{t("attach.ruleBody")}</span></span>
           </label>
           <Field label={t("newGroup.schedule")} hint={t("newGroup.scheduleHint")}>
             <select className="input" value={f.settleSchedule} onChange={(e) => setF({ ...f, settleSchedule: e.target.value })}>{schedules.map((s) => <option key={s} value={s}>{t(`schedule.${s}` as "schedule.manual")}</option>)}</select>

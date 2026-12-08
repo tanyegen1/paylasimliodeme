@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarClock, ChevronRight, FileText, MessageSquareText, Plus, ReceiptText, Repeat, Settings, UserPlus } from "lucide-react";
+import { CalendarClock, ChevronRight, FileText, MessageSquareText, Paperclip, Plus, ReceiptText, Repeat, Settings, UserPlus } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { getGroupContext, listCouples } from "@/server/groups";
 import { computeGroupBalances } from "@/server/ledger";
@@ -65,7 +65,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
     return (
       <Page>
         <Header title={t("settings.title")} back={`/groups/${id}`} subtitle={group.name} />
-        <SettingsForm group={{ id, name: group.name, simplify: group.simplify_debts, schedule: group.settle_schedule, settleDate: group.settle_date, startDate: group.start_date, endDate: group.end_date, type: group.type, archived: !!group.archived_at }} isAdmin={me.role === "admin"} myMemberId={me.id} />
+        <SettingsForm group={{ id, name: group.name, simplify: group.simplify_debts, schedule: group.settle_schedule, settleDate: group.settle_date, startDate: group.start_date, endDate: group.end_date, type: group.type, archived: !!group.archived_at, requireAttachment: group.require_attachment }} isAdmin={me.role === "admin"} myMemberId={me.id} />
       </Page>
     );
   }
@@ -185,7 +185,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
                   <Link href={e.status === "draft" ? `/groups/${id}/expenses/${e.id}/edit` : `/groups/${id}/expenses/${e.id}`} className="flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-paper">
                     <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-paper text-[22px]">{CATEGORY_EMOJI[e.category as Category] ?? "🧾"}</span>
                     <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2"><span className="truncate text-[15px] font-bold">{e.title}</span>{e.open_requests > 0 && <Badge tone="warn">{t("expenses.correction")}</Badge>}</span>
+                      <span className="flex items-center gap-2"><span className="truncate text-[15px] font-bold">{e.title}</span>{e.attachment_id && <Paperclip aria-label={t("attach.has")} className="h-3.5 w-3.5 shrink-0 text-ink-mute" />}{e.open_requests > 0 && <Badge tone="warn">{t("expenses.correction")}</Badge>}</span>
                       <span className="block truncate text-[13px] text-ink-mute">{e.status === "draft" ? t("expenses.draft") : t("expenses.paidBy", { name: e.payer_names.join(", ") })}</span>
                     </span>
                     <span className="text-end">

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as auth from "@/server/auth";
+import * as accountEmail from "@/server/account-email";
 import * as groups from "@/server/groups";
 import * as invites from "@/server/invites";
 import * as expenses from "@/server/expenses";
@@ -20,7 +21,7 @@ import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
 import { rateLimit } from "@/server/ratelimit";
 import { clientIp, endSession, getUser, safeNext, sessionToken, startSession } from "@/server/session";
-import { LOCALES, t, tDyn } from "@/lib/i18n";
+import { getLocale, LOCALES, t, tDyn } from "@/lib/i18n";
 
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; code: string };
 
@@ -56,6 +57,7 @@ export async function registerAction(input: { name: string; email: string; passw
     rateLimit(`signup:${await clientIp()}`, 10, 3600);
     const u = await auth.registerUser({ ...input, termsAccepted: input.terms });
     await startSession(u.id);
+    accountEmail.sendVerificationLater(u.id, getLocale());
   });
 }
 export async function loginAction(input: { email: string; password: string }) {
@@ -71,7 +73,40 @@ export async function logoutAction() {
   redirect("/");
 }
 export async function secureAccountAction(input: { email: string; password: string }) {
-  return run(async () => auth.secureAccount(await uid(), input), ["/"]);
+  return run(async () => {
+    const id = await uid();
+    await auth.secureAccount(id, input);
+    accountEmail.sendVerificationLater(id, getLocale());
+  }, ["/"]);
+}
+/** Hesap olsun olmasın aynı yanıt döner. */
+export async function requestResetAction(email: string) {
+  return run(async () => {
+    rateLimit(`reset:${await clientIp()}`, 5, 600);
+    rateLimit(`reset:${String(email).trim().toLowerCase()}`, 3, 3600);
+    accountEmail.requestPasswordReset(email, getLocale());
+  });
+}
+export async function resetPasswordAction(token: string, password: string) {
+  return run(async () => {
+    rateLimit(`resetpw:${await clientIp()}`, 10, 600);
+    const userId = await accountEmail.resetPassword(token, password);
+    await startSession(userId);
+  });
+}
+export async function verifyEmailAction(token: string) {
+  return run(async () => {
+    rateLimit(`verify:${await clientIp()}`, 20, 600);
+    await accountEmail.verifyEmail(token);
+    // Yeniden doğrulatma (revalidate) yok: sayfa yenilenirse kullanılmış bağlantı "geçersiz" görünür ve başarı mesajı kaybolur.
+  });
+}
+export async function resendVerificationAction() {
+  return run(async () => {
+    const id = await uid();
+    rateLimit(`verify-send:${id}`, 3, 3600);
+    if (!(await accountEmail.sendVerification(id, getLocale()))) throw new AppError("email_send_failed");
+  });
 }
 export async function updateProfileAction(input: { name: string; iban: string; ibanHolder: string; marketing: boolean }) {
   return run(async () => auth.updateProfile(await uid(), input), ["/"]);

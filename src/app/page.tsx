@@ -100,7 +100,10 @@ export default async function HomePage() {
           <>
             <div className="mb-3 mt-7 flex items-center justify-between">
               <h2 className="text-[13px] font-extrabold uppercase tracking-wider text-ink-mute">{t("home.groups")}</h2>
+              <span className="flex items-center gap-2">
+              <Link href="/groups" className="text-sm font-bold text-brand-700">{t("common.all")}</Link>
               <Link href="/groups/new" className="inline-flex items-center gap-1 rounded-full bg-brand-50 px-3 py-1.5 text-sm font-bold text-brand-700"><Plus aria-hidden className="h-4 w-4" />{t("home.newGroup")}</Link>
+              </span>
             </div>
             <ul className="grid gap-2.5">
               {active.slice(0, 5).map((g) => (

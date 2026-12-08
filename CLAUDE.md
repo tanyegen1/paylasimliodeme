@@ -36,7 +36,12 @@
 - Yayından önce: `npm run db:migrate`. Render veritabanının adı `payimiz_demo` olarak kaldı (değiştirilemez); içeriği canlı veridir.
 - Zamanlanmış işler uygulama içinde (`src/instrumentation.ts`, `RUN_JOBS=true`); ayrı cron hizmeti yok.
 - Fiş fotoğrafları kalıcı diskte: `STORAGE_DIR=/var/data/uploads`.
-- E-posta servisi yok: parola sıfırlama Render Shell'den `npm run user:reset-password -- <e-posta>`.
+- E-posta (yalnızca hesap doğrulama + parola sıfırlama): Resend, `EMAIL_PROVIDER=resend` + `RESEND_API_KEY` + `EMAIL_FROM`
+  (`src/server/email.ts`, `account-email.ts`). Ayarlanmadıkça arayüzde gizli; o zamana kadar parola sıfırlama Render Shell'den
+  `npm run user:reset-password -- <e-posta>`. `EMAIL_TEST_BASE_URL` yalnızca e2e içindir, canlıda tanımlanmaz.
+- Harcamaya belge: her harcamada isteğe bağlı; grup ayarı `require_attachment` (varsayılan kapalı, yalnızca yönetici) açıkken
+  sunucu belgesiz harcamayı reddeder. Fiş bölüşmesi, tekrarlayan gider ve taslak muaf.
+- Finansım (`/finances`): kişinin kendi payı; alt menüde "Gruplar" yerine. Gruplar ana sayfada ve `/groups`'ta.
 - Premium elle: `PREMIUM_EMAILS` (virgülle ayrılmış e-postalar).
 - Şirket giderleri "İş / Şirket" grup türüyle tutulur (`work`).
 - Telefon bildirimi (Web Push, `src/server/push.ts`): ayar gerekmez, VAPID anahtarı APP_SECRET'tan türetilir. APP_SECRET
@@ -44,5 +49,6 @@
 - Dekont: ödeme bağlantısından yüklenir; yalnızca ödeyen, alıcı ve yönetici görür. Dekont beyandır, ödemeyi kanıtlamaz.
 
 ## Komutlar
-- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`,
-  `npm run test:e2e:push` (sunucu `PUSH_TEST_ORIGIN=http://127.0.0.1:9787` ile açık olmalı). Kayıt sınırı saatte 10: e2e paketleri arasında sunucuyu yeniden başlat.
+- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`, `npm run test:e2e:email`,
+  `npm run test:e2e:push` (sunucu `PUSH_TEST_ORIGIN=http://127.0.0.1:9787` ile açık olmalı). `test:e2e:email` için sunucu `EMAIL_PROVIDER=resend RESEND_API_KEY=re_test EMAIL_FROM="Payda <bildirim@paydatr.test>" EMAIL_TEST_BASE_URL=http://127.0.0.1:9788` ile açık olmalı.
+  Kayıt sınırı saatte 10: e2e paketleri arasında sunucuyu yeniden başlat.

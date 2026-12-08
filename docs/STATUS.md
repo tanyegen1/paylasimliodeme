@@ -1,15 +1,16 @@
 # Durum, test sonuçları ve ölçümler
 
-Son doğrulama: 15 Kasım 2026, yerel ortam (Node 22, PostgreSQL 16, Chromium / iPhone 13 görünümü).
+Son doğrulama: 8 Aralık 2026, yerel ortam (Node 22, PostgreSQL 16, Chromium / iPhone 13 görünümü).
 
 ## Test sonuçları
 
 | Paket | Sonuç |
 |---|---|
-| `npm test` (hesap motoru + PostgreSQL servis testleri) | 62 / 62 geçti |
+| `npm test` (hesap motoru + PostgreSQL servis testleri) | 111 / 111 geçti |
 | `npm run test:e2e` (mobil: davet → katılım → harcama → ödeş) | 12 / 12 adım geçti |
 | `npm run test:e2e:features` (ortak fiş, galeriden yükleme, metinden taslak) | bkz. son çalıştırma |
 | `npm run test:e2e:company` (şirket giderleri) | 10 / 10 adım geçti |
+| `npm run test:e2e:email` (e-posta doğrulama, parola sıfırlama, belge kuralı, Finansım; sahte e-posta servisiyle) | 7 / 7 adım geçti |
 | `npx tsc --noEmit`, `npm run build` | Hatasız |
 
 İstenen senaryoların testlerdeki karşılığı (`tests/engine.test.ts`, `tests/services.test.ts`):
@@ -44,7 +45,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Özellik | Durum | Not |
 |---|---|---|
 | Yalnızca adla hızlı başlangıç, e-posta + parola ile hesap | Çalışıyor | Misafir hesap sonradan güvenceye alınır, aynı kimlik korunur |
-| E-posta doğrulama, parola sıfırlama | Dış sağlayıcı bekliyor | E-posta sağlayıcısı yok; akış yazılmadı |
+| E-posta doğrulama, parola sıfırlama | Dış sağlayıcı bekliyor | Akış yazıldı ve sahte e-posta servisiyle uçtan uca sınandı (`npm run test:e2e:email`). Canlıda Resend hesabı + alan adı doğrulaması + üç ortam değişkeni gelene kadar gizli kalır ("Parolamı unuttum" bağlantısı görünmez). Bağlantılar tek kullanımlık, sıfırlama 30 dk, doğrulama 3 gün geçerli; kullanıcı başına saatte en çok 3 e-posta; kayıtlı olmayan adres de aynı yanıtı alır |
 | Grup kurma, türler, geçici isimle üye | Çalışıyor | |
 | Davet bağlantısı (süreli, iptal edilebilir), WhatsApp / sistem paylaşımı | Çalışıyor | Paylaşımı kullanıcı başlatır |
 | Güvenli davet önizlemesi, yönetici onaylı sahiplenme, kişiye özel davet | Çalışıyor | |
@@ -52,12 +53,13 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Harcama: tek/çok ödeyen, eşit, tutar, yüzde, pay, kalem | Çalışıyor | |
 | Düzenleme, geri alınabilir silme, değişiklik geçmişi | Çalışıyor | Eşzamanlı düzenlemede sürüm denetimi |
 | Yorum ve düzeltme talebi | Çalışıyor | Açık talep hatırlatmayı durdurur |
-| Belge ekleme (harcama formundan) | Kısmen | Yükleme ve imzalı bağlantı çalışıyor; şimdilik yalnızca fiş akışında arayüzü var |
+| Belge ekleme (harcama formundan) | Çalışıyor | Her harcamaya isteğe bağlı fotoğraf ya da PDF (en çok 8 MB); harcama ayrıntısında görünür, listede ataş simgesi. Grup kurulurken ya da ayarlardan yönetici "her harcamaya belge zorunlu" kuralını açabilir (varsayılan kapalı); kural sunucuda denetlenir. Fiş bölüşmesi, tekrarlayan gider ve taslaklar kuraldan muaf |
 | Bakiyeler, bakiye dökümü, sadeleştirme aç/kapat | Çalışıyor | |
 | Çok para birimi, onaylı kur ile çevirme | Çalışıyor | Kur elle girilir |
 | Kur önerisi (TCMB) | Dış sağlayıcı bekliyor | `FX_PROVIDER=tcmb` kodu var; bu ortamda ağdan sınanmadı |
 | Ödeme talebi, kişiye özel ödeme bağlantısı | Çalışıyor | |
 | IBAN ile ödeme, "Ödeme yaptım", alıcı onayı, geri alma | Çalışıyor | Üç ayrı etiket; beyan bakiyeyi değiştirmez |
+| Finansım (kişisel harcama raporu) | Çalışıyor | Alt menüde. Hafta / ay / yıl; payına düşen, kendi ödediğin, önceki döneme göre değişim, gün/ay grafiği (dokununca değer yazıyla, tablo görünümü), kategori ve grup kırılımı, en büyük harcamalar. Yalnızca kişinin kendi payı; ödeşmeler harcama sayılmaz; para birimleri çevrilmez, ayrı gösterilir |
 | Ödeme sayfasında tek dokunuşla IBAN kopyalama | Çalışıyor | IBAN, alıcı adı ve tutar (banka biçiminde: ayıraçsız, tam tutarda kuruşsuz) ayrı ayrı kopyalanır; kopyalanamazsa "kopyalandı" denmez. Para yine kişinin kendi banka uygulamasından gider; banka bağlantısı ya da yönlendirme yok |
 | Dekont yükleme (ödeme bağlantısından, görsel ya da PDF) | Çalışıyor | Yalnızca ödeyen, alıcı ve yönetici görür; bildirime eklenmeyen dekont bir gün sonra silinir. Dekont beyan olarak etiketlenir, ödemeyi kanıtlamaz |
 | Kısmi ödeme, ödeme tarihi önerisi | Çalışıyor | |

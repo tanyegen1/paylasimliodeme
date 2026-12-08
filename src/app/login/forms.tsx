@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { loginAction, registerAction, startGuestAction } from "@/app/actions";
 import { ErrorText, Field, useAct } from "@/components/client";
@@ -9,7 +10,7 @@ import { t } from "@/lib/i18n";
 
 type Mode = "start" | "login" | "register";
 
-export function AuthForms({ next, initial }: { next: string; initial: Mode }) {
+export function AuthForms({ next, initial, canReset }: { next: string; initial: Mode; canReset: boolean }) {
   const [mode, setMode] = useState<Mode>(initial);
   const [f, setF] = useState({ name: "", email: "", password: "", terms: false, marketing: false });
   const { pending, error, run, setError } = useAct();
@@ -52,6 +53,7 @@ export function AuthForms({ next, initial }: { next: string; initial: Mode }) {
         {mode === "start" && <Notice>{t("auth.guestNote")}</Notice>}
         <ErrorText>{error}</ErrorText>
         <button className="btn-primary" disabled={pending}>{pending ? t("common.wait") : t(`auth.submit_${mode}`)}</button>
+        {mode === "login" && canReset && <Link href="/forgot" className="justify-self-center text-sm font-bold text-brand-700">{t("auth.forgot")}</Link>}
       </form>
     </div>
   );

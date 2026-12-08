@@ -18,8 +18,8 @@ export type User = {
 const USER_COLS = "id, display_name, email, is_guest, iban, iban_holder, timezone, marketing_opt_in, created_at";
 
 const nameSchema = z.string().trim().min(1, "name_required").max(60);
-const emailSchema = z.string().trim().toLowerCase().email().max(254);
-const passwordSchema = z.string().min(8, "password_short").max(200);
+export const emailSchema = z.string().trim().toLowerCase().email().max(254);
+export const passwordSchema = z.string().min(8, "password_short").max(200);
 
 export function parse<T>(schema: z.ZodType<T>, value: unknown, code = "invalid_input"): T {
   const r = schema.safeParse(value);
@@ -30,7 +30,7 @@ export function parse<T>(schema: z.ZodType<T>, value: unknown, code = "invalid_i
   return r.data;
 }
 
-async function hashPassword(pw: string) {
+export async function hashPassword(pw: string) {
   const salt = randomBytes(16);
   const key = await scrypt(pw, salt, 64);
   return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;

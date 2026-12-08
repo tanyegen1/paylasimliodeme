@@ -4,6 +4,7 @@ import { requireUser } from "@/server/session";
 import { getGroupContext } from "@/server/groups";
 import { getExpense } from "@/server/expenses";
 import { signedFileUrl } from "@/server/storage";
+import { q1 } from "@/server/db";
 import { Avatar, Badge, Header, Notice, Page } from "@/components/ui";
 import { ActButton } from "@/components/client";
 import { deleteExpenseAction, resolveCommentAction, restoreExpenseAction, reopenReceiptAction } from "@/app/actions";
@@ -23,6 +24,7 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
   const e = d.expense;
   const name = (mid: string | null) => ctx.members.find((m) => m.id === mid)?.display_name ?? t("activity.system");
   const fileUrl = e.attachment_id ? await signedFileUrl(id, user.id, e.attachment_id).catch(() => null) : null;
+  const filePdf = e.attachment_id ? (await q1<{ mime: string }>(`select mime from attachments where id=$1`, [e.attachment_id]))?.mime === "application/pdf" : false;
   const sm = e.split_meta as { type: string; items?: { name: string; amount: number; claims: { memberId: string }[] }[]; discount?: number; service?: number; tip?: number; parts?: { memberId: string; bps?: number; weight?: number }[] };
   return (
     <Page>
@@ -35,7 +37,15 @@ export default async function ExpensePage({ params }: { params: Promise<{ id: st
         )}
         {e.period_start && e.period_end && <p className="muted mt-1">{t("expenseDetail.period", { from: formatDate(e.period_start), to: formatDate(e.period_end) })}</p>}
         {e.note && <p className="mt-3 whitespace-pre-line rounded-xl bg-paper px-3 py-2 text-sm">{e.note}</p>}
-        {fileUrl && <a href={fileUrl} target="_blank" rel="noopener noreferrer" className="btn-secondary btn-sm mt-3">{t("expenseDetail.file")}</a>}
+        {fileUrl && (
+          <div className="mt-3 grid gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-mute">{t("attach.title")}</p>
+            {filePdf
+              ? <a href={fileUrl} download className="btn-secondary btn-sm w-fit">{t("attach.downloadPdf")}</a>
+              // eslint-disable-next-line @next/next/no-img-element -- imzalı, süreli özel dosya; görsel iyileştirme hizmetinden geçmemeli
+              : <a href={fileUrl} target="_blank" rel="noopener noreferrer"><img src={fileUrl} alt={t("attach.title")} className="max-h-72 w-full rounded-xl bg-paper object-contain ring-1 ring-paper-line" /></a>}
+          </div>
+        )}
         <h2 className="section-title">{t("expense.paidBy")}</h2>
         <ul className="grid gap-1.5">{d.payers.map((p) => <li key={p.member_id} className="row text-sm"><span className="flex items-center gap-2"><Avatar name={name(p.member_id)} size="sm" />{name(p.member_id)}</span><b>{formatMoney(p.amount_minor, e.currency)}</b></li>)}</ul>
         <h2 className="section-title">{t("expenseDetail.shares")} · {t(`split.${e.split_type}` as "split.equal")}</h2>

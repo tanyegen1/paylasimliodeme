@@ -9,7 +9,7 @@ export const es: Dict = {
     back: "Atrás", close: "Cerrar", save: "Guardar", saved: "Guardado.", wait: "Un momento…", add: "Añadir", edit: "Editar", delete: "Eliminar",
     cancel: "Cancelar", copy: "Copiar", copied: "Copiado", you: "tú", all: "Todos", done: "Listo",
   },
-  nav: { label: "Navegación principal", home: "Inicio", groups: "Grupos", add: "Añadir gasto", addShort: "Añadir", activity: "Actividad", profile: "Perfil", unread: "Tienes notificaciones sin leer" },
+  nav: { finances: "Finanzas", label: "Navegación principal", home: "Inicio", groups: "Grupos", add: "Añadir gasto", addShort: "Añadir", activity: "Actividad", profile: "Perfil", unread: "Tienes notificaciones sin leer" },
   landing: {
     h1a: "Divide la cuenta.", h1b: "Salda cuentas fácil.",
     lead: "Casa, vacaciones o una cena… Apunta los gastos, mira cuánto le toca a cada uno y saldad cuentas con un solo enlace.",
@@ -29,7 +29,7 @@ export const es: Dict = {
   },
   language: { title: "Idioma", lead: "Elige el idioma de la app. Tu elección se recuerda en este dispositivo.", note: "Los nombres de grupos, títulos de gastos y notas se quedan en el idioma en que se escribieron." },
   legal: { privacy: "Privacidad", terms: "Condiciones", kvkk: "Aviso KVKK", trOnly: "Por ahora, este documento solo está disponible en turco.", draftBanner: "BORRADOR · Sin revisión legal. Enséñalo a un asesor legal antes de publicarlo." },
-  auth: {
+  auth: { forgot: "He olvidado mi contraseña",
     title_start: "Empieza con tu nombre", title_login: "Hola de nuevo", title_register: "Crear una cuenta",
     lead_start: "Sin formularios de registro. Escribe tu nombre y crea tu grupo.", lead_login: "Inicia sesión con tu correo y contraseña.", lead_register: "Accede a tus grupos desde cualquier dispositivo.",
     tab_start: "Inicio rápido", tab_login: "Iniciar sesión", tab_register: "Registrarse",
@@ -378,7 +378,7 @@ export const es: Dict = {
     coral: "Coral", coral_hint: "Cálido, claro", auto: "Automático", auto_hint: "Claro/oscuro según el dispositivo",
   },
   notFound: { title: "La página que buscas no está aquí", body: "Puede que el enlace esté desactualizado o que no tengas acceso a este contenido." },
-  errors: {
+  errors: { attachment_required: "En este grupo cada gasto necesita un documento (tique o factura).", email_unavailable: "El restablecimiento de contraseña por correo no está disponible ahora mismo.", email_send_failed: "No se pudo enviar el correo. Inténtalo de nuevo en un momento.", link_invalid: "Este enlace ya no es válido. Pide uno nuevo.",
     generic: "Algo ha salido mal. ¿Lo intentas de nuevo en un rato?", network: "No hay conexión. Revisa tu internet e inténtalo de nuevo.",
     auth_required: "Inicia sesión para continuar.", forbidden: "No tienes permiso para hacer esto.", not_found: "No se encontró o no tienes acceso.", rate_limited: "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
     invalid_input: "Hay algún problema con los datos introducidos.", name_required: "¿Escribes tu nombre?", terms_required: "Para continuar, acepta las condiciones.",
@@ -409,5 +409,23 @@ export const es: Dict = {
     reminder_too_soon: "Se envió un recordatorio hace poco. Puedes volver a intentarlo en unos días.", reminder_paused_dispute: "Esta persona tiene una solicitud de corrección abierta; no se envían recordatorios hasta que se resuelva.",
     reminder_paused_pending: "Esta persona tiene un pago pendiente de confirmar o en proceso; no hace falta recordatorio.", reminder_paused_date: "No se envían recordatorios hasta la fecha de pago que acordasteis.",
     reminder_no_account: "Esta persona aún no se ha unido al grupo. Usa «Pedir pago» para mandarle el enlace por WhatsApp.", reminder_opted_out: "Esta persona ha desactivado los recordatorios.",
+  },
+  forgot: {
+    title: "¿Olvidaste tu contraseña?", lead: "Escribe el correo de tu cuenta. Si existe una cuenta con ese correo, te enviaremos un enlace para crear una contraseña nueva.", submit: "Enviar enlace", sentTitle: "Revisa tu correo", sentBody: "Si existe una cuenta para {email}, en unos minutos llegará un enlace para restablecer la contraseña. El enlace es válido durante {minutes} minutos. Si no lo ves, revisa la carpeta de spam.", unavailable: "El restablecimiento de contraseña por correo no está disponible ahora mismo.", back: "Volver a iniciar sesión",
+  },
+  reset: {
+    title: "Crea una contraseña nueva", lead: "{name}, elige una contraseña nueva para tu cuenta.", password: "Contraseña nueva", password2: "Contraseña nueva (otra vez)", mismatch: "Las dos contraseñas no coinciden.", sessionsNote: "Al cambiar la contraseña se cerrará la sesión en tus otros dispositivos; en este quedará iniciada.", submit: "Guardar contraseña", invalidTitle: "Este enlace ya no es válido", invalidBody: "Puede que haya caducado o que ya se haya usado. Puedes pedir un enlace nuevo.", again: "Pedir un enlace nuevo",
+  },
+  verify: {
+    title: "Verifica tu correo", submit: "Verificar mi correo", doneTitle: "Tu correo está verificado", doneBody: "Si olvidas tu contraseña, podremos enviarte un enlace para restablecerla a esta dirección.", home: "Ir al inicio", invalidTitle: "Este enlace ya no es válido", invalidBody: "Puede que haya caducado o que ya se haya usado. Puedes pedir un enlace nuevo desde tu perfil.", toProfile: "Ir al perfil", verifiedBadge: "Correo verificado", notVerified: "Tu correo todavía no está verificado.", why: "Con un correo verificado podrás volver a entrar en tu cuenta si olvidas la contraseña.", resend: "Enviar correo de verificación", sent: "Enviado. Revisa tu bandeja de entrada (y la carpeta de spam).",
+  },
+  email: {
+    resetSubject: "Restablece tu contraseña de {brand}", resetHeading: "Restablece tu contraseña", resetBody: "Hola, {name}. Se ha pedido restablecer la contraseña de tu cuenta de {brand}. Abre el enlace de abajo para crear una contraseña nueva. El enlace es válido durante {minutes} minutos y solo se puede usar una vez.", resetButton: "Crear contraseña nueva", resetFooter: "Si no lo pediste tú, puedes ignorar este correo; tu contraseña no cambiará.", verifySubject: "Verifica tu correo de {brand}", verifyHeading: "Verifica tu correo", verifyBody: "Hola, {name}. Abre el enlace de abajo para confirmar que esta dirección es tuya. Con un correo verificado podrás volver a entrar en tu cuenta si olvidas la contraseña. El enlace es válido durante {days} días.", verifyButton: "Verificar mi correo", verifyFooter: "Si no creaste esta cuenta, puedes ignorar este correo.",
+  },
+  attach: {
+    label: "Documento (opcional)", labelRequired: "Documento (obligatorio en este grupo)", add: "Adjuntar tique o factura", remove: "Quitar", uploading: "Subiendo…", hint: "Foto o PDF. Los miembros del grupo pueden verlo.", hintRequired: "La administración del grupo pide un documento en cada gasto. Foto o PDF; los miembros del grupo pueden verlo.", existing: "Documento adjunto", wait: "El documento aún se está subiendo; espera unos segundos.", has: "Documento adjunto", title: "Documento", downloadPdf: "Descargar documento (PDF)", rule: "Exigir un documento en cada gasto", ruleBody: "Si está activado, cada gasto añadido a mano necesita un tique o una factura. Los gastos de tiques repartidos y los gastos recurrentes quedan excluidos. Solo la administración puede cambiarlo.",
+  },
+  finances: {
+    title: "Mis finanzas", lead: "Tu parte de los gastos de tus grupos.", periodNav: "Periodo", period_week: "Semana", period_month: "Mes", period_year: "Año", prevPeriod: "Periodo anterior", nextPeriod: "Periodo siguiente", currency: "Moneda", share: "Tu parte", more: "Un {pct} % más que el periodo anterior", less: "Un {pct} % menos que el periodo anterior", same: "Igual que el periodo anterior", noPrev: "No hubo gastos en el periodo anterior", flatNone: "No hay gastos en este periodo", paid: "Lo que pagaste", count: "Gastos", explain: "Tu parte es la porción de cada gasto que te corresponde. Lo que pagaste es el dinero que salió de tu bolsillo para gastos; la diferencia se refleja en tus saldos de grupo. Las liquidaciones no cuentan como gasto.", noConvert: "Las distintas monedas no se convierten; cada una se muestra por separado.", empty: "No hay gastos con una parte para ti en este periodo.", emptyBody: "A medida que se añadan gastos a tus grupos, aparecerán aquí por periodo.", trend_week: "Por día", trend_month: "Por día", trend_year: "Por mes", byCategory: "Por categoría", byGroup: "Por grupo", largest: "Tus gastos más grandes", yourShare: "tu parte", table: "Ver como tabla", colPeriod: "Periodo", colShare: "Tu parte",
   },
 };

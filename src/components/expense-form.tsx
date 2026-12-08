@@ -12,16 +12,17 @@ import { computeShares, type ExpenseInput, type SplitInput } from "@/lib/expense
 import { SplitError } from "@/lib/split";
 import { guessCategory } from "@/lib/nlp-rules";
 import { t, tDyn } from "@/lib/i18n";
+import { AttachmentPicker, type PickedFile } from "@/components/attachment-picker";
 
 type M = { id: string; name: string };
 type SplitType = SplitInput["type"];
 type Item = { name: string; amount: string; members: string[] };
-export type ExpenseInitial = { id: string; version: number; isDraft: boolean; input: ExpenseInput };
+export type ExpenseInitial = { id: string; version: number; isDraft: boolean; input: ExpenseInput; attachmentId?: string | null; exempt?: boolean };
 
 const money = (s: string) => parseMoney(s) ?? 0;
 
-export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, today, initial, fxEnabled }: {
-  groupId: string; groupType: string; groupCurrency: string; members: M[]; meId: string; today: string; initial?: ExpenseInitial; fxEnabled: boolean;
+export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, today, initial, fxEnabled, requireAttachment = false }: {
+  groupId: string; groupType: string; groupCurrency: string; members: M[]; meId: string; today: string; initial?: ExpenseInitial; fxEnabled: boolean; requireAttachment?: boolean;
 }) {
   const router = useRouter();
   const { pending, error, run, setError } = useAct();
@@ -52,6 +53,10 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
   const [extras, setExtras] = useState({ discount: sp?.type === "itemized" ? minorToInput(sp.discount) : "", service: sp?.type === "itemized" ? minorToInput(sp.service) : "", tip: sp?.type === "itemized" ? minorToInput(sp.tip) : "", mode: sp?.type === "itemized" ? sp.extrasMode : ("proportional" as const) });
   const [period, setPeriod] = useState({ on: !!i?.periodStart, from: i?.periodStart ?? "", to: i?.periodEnd ?? "" });
   const [prorated, setProrated] = useState(false);
+  const [file, setFile] = useState<PickedFile | null>(initial?.attachmentId ? { id: initial.attachmentId, label: t("attach.existing") } : null);
+  const [uploading, setUploading] = useState(false);
+  // Tekrarlayan kuraldan gelen taslaklar kuraldan muaf (sunucu da aynı kuralı uygular).
+  const needFile = requireAttachment && !initial?.exempt;
 
   const foreign = currency !== groupCurrency;
   const fxOn = foreign && convert;
@@ -126,7 +131,12 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
     <form className="grid gap-6 pb-10" onSubmit={(e) => {
       e.preventDefault();
       if (!built.input) return setError(built.problem ?? t("errors.generic"));
-      run(() => saveExpenseAction(groupId, initial?.id ?? null, built.input, initial?.version), (d) => { router.push(`/groups/${groupId}/expenses/${d.id}`); router.refresh(); });
+      if (uploading) return setError(t("attach.wait"));
+      if (needFile && !file) return setError(t("errors.attachment_required"));
+      // Düzenlemede belge değişmediyse alan gönderilmez (mevcut belge kalır); kaldırıldıysa null gider.
+      const attachmentId = initial ? (file?.id === (initial.attachmentId ?? undefined) ? undefined : file?.id ?? null) : file?.id;
+      const input = attachmentId === undefined ? built.input : { ...built.input, attachmentId };
+      run(() => saveExpenseAction(groupId, initial?.id ?? null, input, initial?.version), (d) => { router.push(`/groups/${groupId}/expenses/${d.id}`); router.refresh(); });
     }}>
       {initial?.isDraft && <Notice tone="warn">{t("expense.draftNote")}</Notice>}
 
@@ -171,6 +181,8 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
           </div>
         </div>
       </div>
+
+      <AttachmentPicker groupId={groupId} required={needFile} value={file} onChange={(f) => { setFile(f); if (f) setError(null); }} onBusy={setUploading} />
 
       <fieldset>
         <legend className="label">{t("expense.paidBy")}</legend>
@@ -301,7 +313,7 @@ export function ExpenseForm({ groupId, groupType, groupCurrency, members, meId, 
       <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-paper via-paper/95 to-paper/0 px-4 pt-6" style={{ paddingBottom: "max(14px, env(safe-area-inset-bottom))" }}>
         <div className="mx-auto grid max-w-xl gap-2">
           <ErrorText>{error}</ErrorText>
-          <button className="btn-primary w-full min-h-[56px] text-base" disabled={pending}>
+          <button className="btn-primary w-full min-h-[56px] text-base" disabled={pending || uploading}>
             {pending ? t("common.wait") : built.input ? (
               <span className="flex w-full items-center justify-between gap-3"><span>{initial ? t("common.save") : t("expense.submit")}</span><span className="rounded-full bg-white/20 px-3 py-1 text-sm">{perHead != null && built.shares!.length > 1 ? t("expense.perHead", { amount: formatMoney(perHead, ledgerCurrency) }) : formatMoney(built.input.amount, ledgerCurrency)}</span></span>
             ) : (initial ? t("common.save") : t("expense.submit"))}

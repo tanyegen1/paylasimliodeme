@@ -11,7 +11,7 @@ import { CURRENCY_CODES } from "@/lib/money";
 export const GROUP_TYPES = ["home", "trip", "meal", "event", "work", "other"] as const;
 export type GroupType = (typeof GROUP_TYPES)[number];
 export type Group = {
-  id: string; name: string; type: GroupType; currency: string; simplify_debts: boolean;
+  id: string; name: string; type: GroupType; currency: string; simplify_debts: boolean; require_attachment: boolean;
   settle_schedule: string; settle_date: string | null; start_date: string | null; end_date: string | null;
   settled_at: Date | null; archived_at: Date | null; created_at: Date; created_by: string | null;
 };
@@ -31,6 +31,7 @@ const groupSchema = z.object({
   endDate: optDate.optional(),
   settleSchedule: z.enum(["weekly", "month_end", "date", "trip_end", "manual"]).default("manual"),
   settleDate: optDate.optional(),
+  requireAttachment: z.boolean().default(false),
 });
 
 /** Üyelik kontrolü. Üye olmayan için grup "yok" gibi davranır (varlığı sızdırılmaz). */
@@ -58,9 +59,9 @@ export async function createGroup(userId: string, raw: unknown): Promise<Group> 
   if (!user) throw forbidden();
   const group = await tx(async (db) => {
     const g = await q1<Group>(
-      `insert into groups (name, type, currency, start_date, end_date, settle_schedule, settle_date, created_by)
-       values ($1,$2,$3,$4,$5,$6,$7,$8) returning *`,
-      [input.name, input.type, input.currency, input.startDate ?? null, input.endDate ?? null, input.settleSchedule, input.settleDate ?? null, userId], db);
+      `insert into groups (name, type, currency, start_date, end_date, settle_schedule, settle_date, created_by, require_attachment)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9) returning *`,
+      [input.name, input.type, input.currency, input.startDate ?? null, input.endDate ?? null, input.settleSchedule, input.settleDate ?? null, userId, input.requireAttachment], db);
     const owner = await q1(`insert into members (group_id, user_id, display_name, role, position) values ($1,$2,$3,'admin',0) returning id`, [g!.id, userId, user.display_name], db);
     const names = new Set([user.display_name.toLocaleLowerCase("tr")]);
     let pos = 1;
@@ -103,6 +104,7 @@ const settingsSchema = z.object({
   settleDate: optDate.optional(),
   startDate: optDate.optional(),
   endDate: optDate.optional(),
+  requireAttachment: z.boolean().optional(),
 });
 export async function updateGroupSettings(groupId: string, userId: string, raw: unknown) {
   const me = await requireAdmin(groupId, userId);
@@ -110,11 +112,13 @@ export async function updateGroupSettings(groupId: string, userId: string, raw: 
   if (s.settleSchedule === "date" && !s.settleDate) throw new AppError("settle_date_required");
   if (s.startDate && s.endDate && s.endDate < s.startDate) throw new AppError("date_range_invalid");
   await tx(async (db) => {
-    const before = await q1(`select name, simplify_debts, settle_schedule from groups where id=$1 for update`, [groupId], db);
+    const before = await q1(`select name, simplify_debts, settle_schedule, require_attachment from groups where id=$1 for update`, [groupId], db);
     await db.query(
-      `update groups set name=$2, simplify_debts=$3, settle_schedule=$4, settle_date=$5, start_date=$6, end_date=$7 where id=$1`,
-      [groupId, s.name, s.simplifyDebts, s.settleSchedule, s.settleDate ?? null, s.startDate ?? null, s.endDate ?? null]);
-    await audit(db, { groupId, userId, memberId: me.id, type: "group.settings_updated", data: { simplify_before: before!.simplify_debts, simplify_after: s.simplifyDebts, schedule: s.settleSchedule } });
+      `update groups set name=$2, simplify_debts=$3, settle_schedule=$4, settle_date=$5, start_date=$6, end_date=$7, require_attachment=coalesce($8, require_attachment) where id=$1`,
+      [groupId, s.name, s.simplifyDebts, s.settleSchedule, s.settleDate ?? null, s.startDate ?? null, s.endDate ?? null, s.requireAttachment ?? null]);
+    await audit(db, { groupId, userId, memberId: me.id, type: "group.settings_updated", data: {
+      simplify_before: before!.simplify_debts, simplify_after: s.simplifyDebts, schedule: s.settleSchedule,
+      require_attachment_before: before!.require_attachment, require_attachment_after: s.requireAttachment ?? before!.require_attachment } });
   });
 }
 export async function setArchived(groupId: string, userId: string, archived: boolean) {

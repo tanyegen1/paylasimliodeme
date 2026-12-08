@@ -27,7 +27,7 @@ export default async function NewExpensePage({ params }: { params: Promise<{ id:
         <span className="min-w-0 flex-1"><b className="block">{t("recurring.cta")}</b><span className="muted">{t("recurring.ctaBody")}</span></span>
         <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-ink-faint rtl:-scale-x-100" />
       </Link>
-      <ExpenseForm groupId={id} groupType={ctx.group.type} groupCurrency={ctx.group.currency} meId={ctx.me.id} today={todayISO(user.timezone)} fxEnabled={env.fxProvider !== "manual"}
+      <ExpenseForm groupId={id} groupType={ctx.group.type} groupCurrency={ctx.group.currency} meId={ctx.me.id} today={todayISO(user.timezone)} fxEnabled={env.fxProvider !== "manual"} requireAttachment={ctx.group.require_attachment}
         members={ctx.members.filter((m) => m.status === "active").map((m) => ({ id: m.id, name: m.display_name }))} />
     </Page>
   );

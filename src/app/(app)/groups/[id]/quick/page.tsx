@@ -15,7 +15,7 @@ export default async function QuickPage({ params }: { params: Promise<{ id: stri
   return (
     <Page>
       <Header title={t("quick.title")} back={`/groups/${id}`} subtitle={ctx.group.name} />
-      <QuickAdd groupId={id} provider={nlpStatus()} members={ctx.members.map((m) => ({ id: m.id, name: m.display_name }))} />
+      <QuickAdd groupId={id} provider={nlpStatus()} requireAttachment={ctx.group.require_attachment} members={ctx.members.map((m) => ({ id: m.id, name: m.display_name }))} />
     </Page>
   );
 }

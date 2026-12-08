@@ -9,7 +9,7 @@ export const en: Dict = {
     back: "Back", close: "Close", save: "Save", saved: "Saved.", wait: "One moment…", add: "Add", edit: "Edit", delete: "Delete",
     cancel: "Cancel", copy: "Copy", copied: "Copied", you: "you", all: "All", done: "Done",
   },
-  nav: { label: "Main navigation", home: "Home", groups: "Groups", add: "Add expense", addShort: "Add", activity: "Activity", profile: "Profile", unread: "You have unread notifications" },
+  nav: { finances: "Finances", label: "Main navigation", home: "Home", groups: "Groups", add: "Add expense", addShort: "Add", activity: "Activity", profile: "Profile", unread: "You have unread notifications" },
   landing: {
     h1a: "Split the bill.", h1b: "Settle up easily.",
     lead: "Home, holidays or dinner… Add expenses, see everyone's share and settle up with friends through a single link.",
@@ -29,7 +29,7 @@ export const en: Dict = {
   },
   language: { title: "Language", lead: "Choose the app language. Your choice is remembered on this device.", note: "Group names, expense titles and notes stay in the language they were written in." },
   legal: { privacy: "Privacy", terms: "Terms", kvkk: "KVKK notice", trOnly: "This document is currently available in Turkish only.", draftBanner: "DRAFT TEXT · Not legally reviewed. Show it to a legal adviser before publishing." },
-  auth: {
+  auth: { forgot: "Forgot password",
     title_start: "Start with your name", title_login: "Welcome back", title_register: "Create an account",
     lead_start: "No sign-up form. Type your name and create your group.", lead_login: "Log in with your email and password.", lead_register: "Reach your groups from any device.",
     tab_start: "Quick start", tab_login: "Log in", tab_register: "Sign up",
@@ -378,7 +378,7 @@ export const en: Dict = {
     coral: "Coral", coral_hint: "Warm, light", auto: "Automatic", auto_hint: "Light/dark from your device",
   },
   notFound: { title: "The page you're looking for isn't here", body: "The link may be out of date, or you may not have access to this content." },
-  errors: {
+  errors: { attachment_required: "This group requires a document (receipt or invoice) for every expense.", email_unavailable: "Password reset by email isn't available right now.", email_send_failed: "Couldn't send the email. Please try again in a moment.", link_invalid: "This link is no longer valid. Please request a new one.",
     generic: "Something went wrong. Could you try again in a bit?", network: "Couldn't connect. Check your internet and try again.",
     auth_required: "Please log in to continue.", forbidden: "You don't have permission to do this.", not_found: "Not found, or you don't have access.", rate_limited: "Too many attempts. Try again in a few minutes.",
     invalid_input: "Something's wrong with the information entered.", name_required: "Could you type your name?", terms_required: "Please accept the terms to continue.",
@@ -409,5 +409,23 @@ export const en: Dict = {
     reminder_too_soon: "A reminder was sent recently. You can try again in a few days.", reminder_paused_dispute: "This person has an open correction request; no reminders are sent until it's resolved.",
     reminder_paused_pending: "This person has a payment awaiting confirmation or in progress; no reminder is needed.", reminder_paused_date: "No reminders are sent until the payment date you agreed on.",
     reminder_no_account: "This person hasn't joined the group yet. Use “Request payment” to send the link on WhatsApp.", reminder_opted_out: "This person has turned off reminder notifications.",
+  },
+  forgot: {
+    title: "Forgot your password?", lead: "Enter your account's email address. If there's an account with it, we'll send you a link to set a new password.", submit: "Send link", sentTitle: "Check your email", sentBody: "If there's an account for {email}, a password reset link will arrive in a few minutes. The link is valid for {minutes} minutes. If you don't see it, check your spam folder.", unavailable: "Password reset by email isn't available right now.", back: "Back to log in",
+  },
+  reset: {
+    title: "Set a new password", lead: "{name}, choose a new password for your account.", password: "New password", password2: "New password (again)", mismatch: "The two passwords don't match.", sessionsNote: "Changing your password signs you out on your other devices; you'll be signed in on this one.", submit: "Save password", invalidTitle: "This link is no longer valid", invalidBody: "It may have expired or already been used. You can request a new link.", again: "Request a new link",
+  },
+  verify: {
+    title: "Verify your email address", submit: "Verify my email", doneTitle: "Your email is verified", doneBody: "If you forget your password, we can send a reset link to this address.", home: "Go to home", invalidTitle: "This link is no longer valid", invalidBody: "It may have expired or already been used. You can request a new link from your profile.", toProfile: "Go to profile", verifiedBadge: "Email verified", notVerified: "Your email address isn't verified yet.", why: "A verified address lets you get back into your account if you forget your password.", resend: "Send verification email", sent: "Sent. Check your inbox (and spam folder).",
+  },
+  email: {
+    resetSubject: "Reset your {brand} password", resetHeading: "Reset your password", resetBody: "Hi {name}, someone asked to reset the password for your {brand} account. Open the link below to set a new password. The link is valid for {minutes} minutes and can only be used once.", resetButton: "Set a new password", resetFooter: "If you didn't ask for this, you can ignore this email; your password won't change.", verifySubject: "Verify your {brand} email address", verifyHeading: "Verify your email address", verifyBody: "Hi {name}, open the link below to confirm this address is yours. A verified address lets you get back into your account if you forget your password. The link is valid for {days} days.", verifyButton: "Verify my email", verifyFooter: "If you didn't create this account, you can ignore this email.",
+  },
+  attach: {
+    label: "Document (optional)", labelRequired: "Document (required in this group)", add: "Attach receipt or invoice", remove: "Remove", uploading: "Uploading…", hint: "Photo or PDF. Group members can see it.", hintRequired: "The group admin asks for a document on every expense. Photo or PDF; group members can see it.", existing: "Attached document", wait: "The document is still uploading; wait a few seconds.", has: "Document attached", title: "Document", downloadPdf: "Download document (PDF)", rule: "Require a document for every expense", ruleBody: "When on, every expense added by hand needs a receipt or invoice. Expenses from receipt splitting and recurring expenses are exempt. Only admins can change this.",
+  },
+  finances: {
+    title: "My finances", lead: "Your share of the expenses in your groups.", periodNav: "Period", period_week: "Week", period_month: "Month", period_year: "Year", prevPeriod: "Previous period", nextPeriod: "Next period", currency: "Currency", share: "Your share", more: "{pct}% more than the previous period", less: "{pct}% less than the previous period", same: "Same as the previous period", noPrev: "No expenses in the previous period", flatNone: "No expenses in this period", paid: "You paid", count: "Expenses", explain: "Your share is the part of each expense that's yours. You paid is the money that came out of your pocket for expenses; the difference shows up in your group balances. Settle-ups don't count as spending.", noConvert: "Different currencies aren't converted; each is shown separately.", empty: "No expenses with a share for you in this period.", emptyBody: "As expenses are added to your groups, they'll show up here period by period.", trend_week: "By day", trend_month: "By day", trend_year: "By month", byCategory: "By category", byGroup: "By group", largest: "Your largest expenses", yourShare: "your share", table: "Show as table", colPeriod: "Period", colShare: "Your share",
   },
 };

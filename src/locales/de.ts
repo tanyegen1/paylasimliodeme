@@ -9,7 +9,7 @@ export const de: Dict = {
     back: "Zurück", close: "Schließen", save: "Speichern", saved: "Gespeichert.", wait: "Einen Moment…", add: "Hinzufügen", edit: "Bearbeiten", delete: "Löschen",
     cancel: "Abbrechen", copy: "Kopieren", copied: "Kopiert", you: "du", all: "Alle", done: "Fertig",
   },
-  nav: { label: "Hauptnavigation", home: "Start", groups: "Gruppen", add: "Ausgabe hinzufügen", addShort: "Neu", activity: "Aktivität", profile: "Profil", unread: "Ungelesene Benachrichtigungen" },
+  nav: { finances: "Finanzen", label: "Hauptnavigation", home: "Start", groups: "Gruppen", add: "Ausgabe hinzufügen", addShort: "Neu", activity: "Aktivität", profile: "Profil", unread: "Ungelesene Benachrichtigungen" },
   landing: {
     h1a: "Rechnung teilen.", h1b: "Einfach ausgleichen.",
     lead: "WG, Urlaub oder Essen… Trag Ausgaben ein, sieh, wer welchen Anteil hat, und gleicht euch mit einem Link aus.",
@@ -29,7 +29,7 @@ export const de: Dict = {
   },
   language: { title: "Sprache", lead: "Wähle die Sprache der App. Deine Wahl wird auf diesem Gerät gespeichert.", note: "Gruppennamen, Ausgabentitel und Notizen bleiben in der Sprache, in der sie geschrieben wurden." },
   legal: { privacy: "Datenschutz", terms: "Bedingungen", kvkk: "KVKK-Hinweis", trOnly: "Dieser Text ist derzeit nur auf Türkisch verfügbar.", draftBanner: "ENTWURF · Nicht rechtlich geprüft. Vor der Veröffentlichung einer Rechtsberatung vorlegen." },
-  auth: {
+  auth: { forgot: "Passwort vergessen",
     title_start: "Starte mit deinem Namen", title_login: "Willkommen zurück", title_register: "Konto erstellen",
     lead_start: "Kein Anmeldeformular. Gib deinen Namen ein und erstelle deine Gruppe.", lead_login: "Melde dich mit E-Mail und Passwort an.", lead_register: "Erreiche deine Gruppen von jedem Gerät.",
     tab_start: "Schnellstart", tab_login: "Anmelden", tab_register: "Registrieren",
@@ -378,7 +378,7 @@ export const de: Dict = {
     coral: "Koralle", coral_hint: "Warm, hell", auto: "Automatisch", auto_hint: "Hell/dunkel nach Gerät",
   },
   notFound: { title: "Die gesuchte Seite ist nicht hier", body: "Der Link ist vielleicht veraltet oder du hast keinen Zugriff auf diesen Inhalt." },
-  errors: {
+  errors: { attachment_required: "In dieser Gruppe braucht jede Ausgabe einen Beleg (Quittung oder Rechnung).", email_unavailable: "Das Zurücksetzen per E-Mail ist gerade nicht verfügbar.", email_send_failed: "Die E-Mail konnte nicht gesendet werden. Versuche es gleich noch einmal.", link_invalid: "Dieser Link ist nicht mehr gültig. Fordere bitte einen neuen an.",
     generic: "Etwas ist schiefgelaufen. Versuchst du es gleich noch einmal?", network: "Keine Verbindung. Prüfe dein Internet und versuche es erneut.",
     auth_required: "Bitte melde dich an, um fortzufahren.", forbidden: "Dafür hast du keine Berechtigung.", not_found: "Nicht gefunden oder kein Zugriff.", rate_limited: "Zu viele Versuche. Versuche es in ein paar Minuten erneut.",
     invalid_input: "Mit den Angaben stimmt etwas nicht.", name_required: "Gibst du deinen Namen ein?", terms_required: "Bitte akzeptiere die Bedingungen, um fortzufahren.",
@@ -409,5 +409,23 @@ export const de: Dict = {
     reminder_too_soon: "Vor Kurzem wurde schon erinnert. Versuche es in ein paar Tagen erneut.", reminder_paused_dispute: "Diese Person hat eine offene Korrekturanfrage; bis zur Klärung werden keine Erinnerungen gesendet.",
     reminder_paused_pending: "Diese Person hat eine Zahlung, die bestätigt oder bearbeitet wird; keine Erinnerung nötig.", reminder_paused_date: "Bis zum vereinbarten Zahlungsdatum werden keine Erinnerungen gesendet.",
     reminder_no_account: "Diese Person ist der Gruppe noch nicht beigetreten. Schick den Link über „Zahlung anfordern“ per WhatsApp.", reminder_opted_out: "Diese Person hat Erinnerungen ausgeschaltet.",
+  },
+  forgot: {
+    title: "Passwort vergessen?", lead: "Gib die E-Mail-Adresse deines Kontos ein. Wenn es ein Konto dazu gibt, schicken wir dir einen Link, um ein neues Passwort festzulegen.", submit: "Link senden", sentTitle: "Sieh in dein Postfach", sentBody: "Wenn es ein Konto für {email} gibt, kommt in wenigen Minuten ein Link zum Zurücksetzen. Der Link ist {minutes} Minuten gültig. Falls du ihn nicht siehst, prüfe auch den Spam-Ordner.", unavailable: "Das Zurücksetzen per E-Mail ist gerade nicht verfügbar.", back: "Zurück zur Anmeldung",
+  },
+  reset: {
+    title: "Neues Passwort festlegen", lead: "{name}, wähle ein neues Passwort für dein Konto.", password: "Neues Passwort", password2: "Neues Passwort (wiederholen)", mismatch: "Die beiden Passwörter stimmen nicht überein.", sessionsNote: "Nach der Änderung wirst du auf deinen anderen Geräten abgemeldet; auf diesem Gerät wirst du angemeldet.", submit: "Passwort speichern", invalidTitle: "Dieser Link ist nicht mehr gültig", invalidBody: "Er ist vielleicht abgelaufen oder wurde schon benutzt. Du kannst einen neuen Link anfordern.", again: "Neuen Link anfordern",
+  },
+  verify: {
+    title: "E-Mail-Adresse bestätigen", submit: "E-Mail bestätigen", doneTitle: "Deine E-Mail ist bestätigt", doneBody: "Falls du dein Passwort vergisst, können wir an diese Adresse einen Link zum Zurücksetzen senden.", home: "Zur Startseite", invalidTitle: "Dieser Link ist nicht mehr gültig", invalidBody: "Er ist vielleicht abgelaufen oder wurde schon benutzt. Einen neuen Link kannst du in deinem Profil anfordern.", toProfile: "Zum Profil", verifiedBadge: "E-Mail bestätigt", notVerified: "Deine E-Mail-Adresse ist noch nicht bestätigt.", why: "Mit einer bestätigten Adresse kommst du wieder in dein Konto, falls du dein Passwort vergisst.", resend: "Bestätigungs-E-Mail senden", sent: "Gesendet. Sieh in dein Postfach (und in den Spam-Ordner).",
+  },
+  email: {
+    resetSubject: "{brand}-Passwort zurücksetzen", resetHeading: "Passwort zurücksetzen", resetBody: "Hallo {name}, für dein {brand}-Konto wurde das Zurücksetzen des Passworts angefordert. Öffne den Link unten, um ein neues Passwort festzulegen. Der Link ist {minutes} Minuten gültig und kann nur einmal benutzt werden.", resetButton: "Neues Passwort festlegen", resetFooter: "Wenn du das nicht angefordert hast, kannst du diese E-Mail ignorieren; dein Passwort bleibt unverändert.", verifySubject: "{brand}-E-Mail-Adresse bestätigen", verifyHeading: "E-Mail-Adresse bestätigen", verifyBody: "Hallo {name}, öffne den Link unten, um zu bestätigen, dass diese Adresse dir gehört. Mit einer bestätigten Adresse kommst du wieder in dein Konto, falls du dein Passwort vergisst. Der Link ist {days} Tage gültig.", verifyButton: "E-Mail bestätigen", verifyFooter: "Wenn du dieses Konto nicht erstellt hast, kannst du diese E-Mail ignorieren.",
+  },
+  attach: {
+    label: "Beleg (optional)", labelRequired: "Beleg (in dieser Gruppe Pflicht)", add: "Quittung oder Rechnung anhängen", remove: "Entfernen", uploading: "Wird hochgeladen…", hint: "Foto oder PDF. Gruppenmitglieder können ihn sehen.", hintRequired: "Die Gruppenadmins möchten zu jeder Ausgabe einen Beleg. Foto oder PDF; Gruppenmitglieder können ihn sehen.", existing: "Angehängter Beleg", wait: "Der Beleg wird noch hochgeladen; warte ein paar Sekunden.", has: "Beleg angehängt", title: "Beleg", downloadPdf: "Beleg herunterladen (PDF)", rule: "Beleg für jede Ausgabe verlangen", ruleBody: "Wenn aktiviert, braucht jede von Hand eingetragene Ausgabe eine Quittung oder Rechnung. Ausgaben aus geteilten Kassenzetteln und wiederkehrende Ausgaben sind ausgenommen. Nur Admins können das ändern.",
+  },
+  finances: {
+    title: "Meine Finanzen", lead: "Dein Anteil an den Ausgaben in deinen Gruppen.", periodNav: "Zeitraum", period_week: "Woche", period_month: "Monat", period_year: "Jahr", prevPeriod: "Vorheriger Zeitraum", nextPeriod: "Nächster Zeitraum", currency: "Währung", share: "Dein Anteil", more: "{pct} % mehr als im vorherigen Zeitraum", less: "{pct} % weniger als im vorherigen Zeitraum", same: "Gleich wie im vorherigen Zeitraum", noPrev: "Im vorherigen Zeitraum gab es keine Ausgaben", flatNone: "Keine Ausgaben in diesem Zeitraum", paid: "Von dir bezahlt", count: "Ausgaben", explain: "Dein Anteil ist der Teil jeder Ausgabe, der auf dich entfällt. „Von dir bezahlt“ ist das Geld, das du für Ausgaben ausgelegt hast; die Differenz zeigt sich in deinen Gruppensalden. Ausgleichszahlungen zählen nicht als Ausgaben.", noConvert: "Verschiedene Währungen werden nicht umgerechnet, sondern getrennt angezeigt.", empty: "In diesem Zeitraum gibt es keine Ausgaben mit einem Anteil für dich.", emptyBody: "Sobald in deinen Gruppen Ausgaben eingetragen werden, erscheinen sie hier nach Zeitraum.", trend_week: "Nach Tagen", trend_month: "Nach Tagen", trend_year: "Nach Monaten", byCategory: "Nach Kategorie", byGroup: "Nach Gruppe", largest: "Deine größten Ausgaben", yourShare: "dein Anteil", table: "Als Tabelle anzeigen", colPeriod: "Zeitraum", colShare: "Dein Anteil",
   },
 };

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/server/session";
 import { getPrefs } from "@/server/auth";
+import { emailStatus } from "@/server/account-email";
 import { vapidKeys } from "@/server/push";
 import { PushSettings } from "@/components/push";
 import { userPlan, usage } from "@/server/entitlements";
@@ -11,13 +12,13 @@ import { brand } from "@/config/brand";
 import { ThemePicker } from "@/components/theme-picker";
 import { LanguagePicker } from "@/components/language-picker";
 import { t } from "@/lib/i18n";
-import { DangerZone, PasswordForm, PrefsForm, ProfileForm, SecureForm } from "./forms";
+import { DangerZone, EmailVerify, PasswordForm, PrefsForm, ProfileForm, SecureForm } from "./forms";
 
 export const generateMetadata = () => ({ title: t("meta.profile") });
 
 export default async function ProfilePage() {
   const user = await requireUser("/profile");
-  const [prefs, plan, used] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id)]);
+  const [prefs, plan, used, mail] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id), emailStatus(user.id)]);
   return (
     <Page>
       <Header title={t("profile.title")} />
@@ -29,7 +30,14 @@ export default async function ProfilePage() {
         </section>
       )}
       <section className="card"><h2 className="mb-3">{t("profile.account")}</h2>
-        {!user.is_guest && <p className="muted mb-3">{user.email}</p>}
+        {!user.is_guest && (
+          <div className="mb-3 grid gap-2">
+            <p className="muted break-all">{user.email}</p>
+            {mail.enabled && (mail.verified
+              ? <Badge tone="ok">{t("verify.verifiedBadge")}</Badge>
+              : <EmailVerify />)}
+          </div>
+        )}
         <ProfileForm initial={{ name: user.display_name, iban: user.iban ?? "", ibanHolder: user.iban_holder ?? "", marketing: user.marketing_opt_in }} />
       </section>
       <section className="card mt-4"><h2 className="mb-1">{t("theme.title")}</h2><p className="muted mb-4">{t("theme.lead")}</p><ThemePicker /></section>

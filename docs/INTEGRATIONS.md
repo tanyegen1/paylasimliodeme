@@ -37,14 +37,28 @@ Tarayıcının Web Speech API'si kullanılır (`tr-TR`); ses sunucuya gönderilm
 
 ## Bildirimler
 
-`src/server/notify.ts` uygulama içi bildirimi yazar. Kullanıcının bildirimi açık bir cihazı varsa aynı bildirim telefona da gider (`src/server/push.ts`). E-posta ve WhatsApp kanalları yoktur.
+`src/server/notify.ts` uygulama içi bildirimi yazar. Kullanıcının bildirimi açık bir cihazı varsa aynı bildirim telefona da gider (`src/server/push.ts`). Bildirimler için e-posta ve WhatsApp kanalları yoktur; e-posta yalnızca hesap işleri (doğrulama, parola sıfırlama) için kullanılır.
 
 - Telefon bildirimi tarayıcıların standart Web Push özelliğiyle gönderilir; ücretli servis yoktur. İçerik uçtan uca şifrelidir (Google, Apple ve Mozilla'nın aktarım sunucuları okuyamaz). Gönderim anahtarı (VAPID) APP_SECRET'tan türetilir ya da `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY` ile verilir.
 - Sunucu yalnızca bilinen bildirim servislerine istek atar (FCM, Apple, Mozilla, Windows). `PUSH_TEST_ORIGIN` yalnızca uçtan uca testte, aynı makinedeki sahte servis için tanımlanır; canlı ortamda tanımlanmaz.
 - Kayıt cihaz ve oturum başınadır: çıkış yapılınca o cihaza bildirim gitmez. Hatırlatmalar kullanıcının saat diliminde 09:00–21:00 arasında gider. iPhone'da yalnızca ana ekrana eklenmiş uygulamada çalışır (iOS 16.4+).
 
 - WhatsApp'ta otomatik mesaj için Meta'nın resmi WhatsApp Business Platform'u (ya da yetkili bir çözüm ortağı), kullanıcı izni ve onaylı mesaj şablonları gerekir. Kullanıcının kişisel WhatsApp hesabı otomatikleştirilmez. Mevcut "WhatsApp'ta paylaş" düğmesi yalnızca hazır metinle sohbeti açar; gönderimi kullanıcı yapar.
-- E-posta sağlayıcısı bağlandığında e-posta doğrulama ve parola sıfırlama akışları da yazılmalıdır.
+
+## E-posta (hesap doğrulama, parola sıfırlama)
+
+Kod hazır (`src/server/email.ts`, `src/server/account-email.ts`); sağlayıcı olarak Resend'in HTTP API'si kullanılır (`POST https://api.resend.com/emails`, ek paket yok). Ayar yapılmadıkça e-posta özellikleri arayüzde görünmez.
+
+1. resend.com'da hesap aç (ücretsiz katman günde sınırlı e-posta gönderir; ücret ve sınırları güncel fiyat sayfasından kontrol et).
+2. Resend panelinde alan adı olarak `paydatr.com` ekle; verdiği DNS kayıtlarını (SPF/DKIM, isteğe bağlı DMARC) Cloudflare DNS'e gir ve doğrulanmasını bekle.
+3. Yalnızca gönderim yetkili bir API anahtarı oluştur.
+4. Render panelinde ortam değişkenlerini gir: `EMAIL_PROVIDER=resend`, `RESEND_API_KEY=<anahtar>`, `EMAIL_FROM=Payda <bildirim@paydatr.com>`. Anahtar yalnızca sunucuda durur; depoya yazılmaz.
+5. Yeniden yayından sonra girişte "Parolamı unuttum" bağlantısı ve profilde e-posta doğrulama görünür.
+
+Notlar:
+- E-postada yalnızca kişinin adı ve tek kullanımlık bağlantı bulunur; Resend bu bilgiyi işleyen yurt dışı bir hizmet sağlayıcıdır, gizlilik/KVKK metinlerinde belirtilmelidir.
+- Gönderim hatası günlüğe içeriksiz yazılır (`email_send_failed`). Sıfırlama isteği her durumda aynı yanıtı verir; hangi adresin kayıtlı olduğu anlaşılmaz.
+- `EMAIL_TEST_BASE_URL` yalnızca uçtan uca test içindir (yalnızca 127.0.0.1/localhost kabul edilir); canlıda tanımlanmaz.
 
 ## Analitik
 

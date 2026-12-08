@@ -9,7 +9,8 @@ Bu liste bitmeden uygulama gerçek kullanıcıya açılmamalıdır. Ücretli ser
 - [ ] "Payda" adı ve logosu için marka tescili ve alan adı araştırması yapılsın.
 
 ## Kimlik ve hesap
-- [ ] E-posta sağlayıcısı bağlansın; e-posta doğrulama ve parola sıfırlama yazılsın. Şu an parolasını unutan kullanıcı hesabına giremez.
+- [x] E-posta doğrulama ve parola sıfırlama yazıldı.
+- [ ] Resend hesabı açılsın, `paydatr.com` Cloudflare DNS'te doğrulansın, Render'a `EMAIL_PROVIDER`/`RESEND_API_KEY`/`EMAIL_FROM` girilsin (docs/INTEGRATIONS.md). O zamana kadar parola sıfırlama Render Shell'den yapılır.
 - [ ] Misafir hesaplar için kurtarma yolu netleşsin (çerez silinirse hesap kaybolur; arayüz bunu söylüyor).
 - [ ] Giriş denemesi sınırı ve şüpheli oturum bildirimi gözden geçirilsin.
 

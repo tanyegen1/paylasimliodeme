@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { changePasswordAction, deleteAccountAction, secureAccountAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
+import { changePasswordAction, deleteAccountAction, resendVerificationAction, secureAccountAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
 import { ActButton, ErrorText, Field, useAct } from "@/components/client";
 import { t } from "@/lib/i18n";
 
@@ -88,6 +88,21 @@ export function DangerZone() {
           <div className="flex gap-2"><button className="btn-danger" disabled={pending}>{t("profile.deleteSubmit")}</button><button type="button" className="btn-secondary" onClick={() => setOpen(false)}>{t("common.cancel")}</button></div>
         </form>
       )}
+    </div>
+  );
+}
+
+/** E-posta doğrulanmamışsa: durum metni ve doğrulama e-postasını yeniden gönderme. */
+export function EmailVerify() {
+  const { pending, error, run } = useAct();
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="grid gap-2 rounded-xl bg-paper p-3">
+      <p className="text-sm font-semibold">{t("verify.notVerified")}</p>
+      <p className="muted text-xs">{t("verify.why")}</p>
+      {sent ? <p role="status" className="text-sm font-semibold text-brand-700">{t("verify.sent")}</p>
+        : <button className="btn-secondary btn-sm justify-self-start" disabled={pending} onClick={() => run(() => resendVerificationAction(), () => setSent(true))}>{pending ? t("common.wait") : t("verify.resend")}</button>}
+      <ErrorText>{error}</ErrorText>
     </div>
   );
 }

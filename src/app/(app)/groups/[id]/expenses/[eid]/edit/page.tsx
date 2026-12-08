@@ -32,7 +32,8 @@ export default async function EditExpensePage({ params }: { params: Promise<{ id
     <Page>
       <Header title={e.status === "draft" ? t("expense.fillDraft") : t("expense.editTitle")} back={`/groups/${id}${e.status === "draft" ? "" : `/expenses/${eid}`}`} subtitle={ctx.group.name} />
       <ExpenseForm groupId={id} groupType={ctx.group.type} groupCurrency={ctx.group.currency} meId={ctx.me.id} today={todayISO(user.timezone)} members={members} fxEnabled={env.fxProvider !== "manual"}
-        initial={{ id: eid, version: e.version, isDraft: e.status === "draft", input }} />
+        requireAttachment={ctx.group.require_attachment}
+        initial={{ id: eid, version: e.version, isDraft: e.status === "draft", input, attachmentId: e.attachment_id, exempt: !!e.recurring_rule_id }} />
     </Page>
   );
 }
