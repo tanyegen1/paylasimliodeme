@@ -37,6 +37,7 @@ Bu liste bitmeden uygulama gerçek kullanıcıya açılmamalıdır. Ücretli ser
 
 ## Ürün
 - [ ] OCR ve dil modeli adaptörleri gerçek anahtarla, gerçek Türkçe fişlerle sınansın; doğruluk ölçülsün.
+- [ ] Destek asistanı açılmadan önce: model ve aylık kota kararı, gerçek anahtarla deneme, gizlilik / KVKK metnine Anthropic aktarımı (docs/INTEGRATIONS.md).
 - [x] Dekont yükleme (ödeme bağlantısından). - [ ] Harcama formundan belge ekleme arayüzü.
 - [ ] Erişilebilirlik denetimi (ekran okuyucu ve klavye ile tam tur, kontrast ölçümü). ₺ simgesi yazı tipinde yedek karakterle çiziliyor; tipografi gözden geçirilsin.
 - [ ] Gerçek cihazlarda (iOS Safari, Android Chrome) deneme; sesle ekleme bu cihazlarda sınansın.

@@ -52,6 +52,7 @@ services:
       # Premium (CSV dışa aktarım, gelişmiş rapor): virgülle ayrılmış e-postalar. Değeri Render panelinde girin.
       - key: PREMIUM_EMAILS
         sync: false
+      # Destek asistanı (ücretli yapay zekâ isteği): açmak için panelde ASSISTANT_PROVIDER=anthropic ve ANTHROPIC_API_KEY girilir.
       # E-posta (doğrulama, parola sıfırlama) için Render panelinde elle girilir; girilmezse e-posta özellikleri kapalı kalır:
       # EMAIL_PROVIDER=resend, RESEND_API_KEY=<anahtar>, EMAIL_FROM="Payda <bildirim@paydatr.com>" (docs/INTEGRATIONS.md)
 

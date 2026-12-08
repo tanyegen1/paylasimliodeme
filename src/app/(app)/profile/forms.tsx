@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { changePasswordAction, deleteAccountAction, resendVerificationAction, secureAccountAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
+import { changePasswordAction, deleteAccountAction, resendVerificationAction, secureAccountAction, setAssistantHiddenAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
 import { ActButton, ErrorText, Field, useAct } from "@/components/client";
 import { t } from "@/lib/i18n";
 
@@ -102,6 +102,22 @@ export function EmailVerify() {
       <p className="muted text-xs">{t("verify.why")}</p>
       {sent ? <p role="status" className="text-sm font-semibold text-brand-700">{t("verify.sent")}</p>
         : <button className="btn-secondary btn-sm justify-self-start" disabled={pending} onClick={() => run(() => resendVerificationAction(), () => setSent(true))}>{pending ? t("common.wait") : t("verify.resend")}</button>}
+      <ErrorText>{error}</ErrorText>
+    </div>
+  );
+}
+
+/** Destek asistanı düğmesini göster / gizle (kişisel tercih). */
+export function AssistantToggle({ visible }: { visible: boolean }) {
+  const router = useRouter();
+  const [on, setOn] = useState(visible);
+  const { pending, error, run } = useAct();
+  return (
+    <div className="grid gap-1">
+      <label className="flex min-h-[48px] items-center justify-between gap-3 text-sm">
+        <b>{t("assistant.profileShow")}</b>
+        <input type="checkbox" checked={on} disabled={pending} onChange={(e) => { const v = e.target.checked; setOn(v); run(() => setAssistantHiddenAction(!v), () => router.refresh()); }} />
+      </label>
       <ErrorText>{error}</ErrorText>
     </div>
   );

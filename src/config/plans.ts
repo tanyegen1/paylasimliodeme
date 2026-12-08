@@ -8,7 +8,7 @@
  * Davet edilen kimsenin premium alması gerekmez.
  */
 export const PLANS = {
-  free: { ocrScansPerMonth: 30, nlDraftsPerMonth: 30, export: false, advancedReports: false },
-  premium: { ocrScansPerMonth: 100, nlDraftsPerMonth: 1000, export: true, advancedReports: true },
+  free: { ocrScansPerMonth: 30, nlDraftsPerMonth: 30, assistantMessagesPerMonth: 40, export: false, advancedReports: false },
+  premium: { ocrScansPerMonth: 100, nlDraftsPerMonth: 1000, assistantMessagesPerMonth: 400, export: true, advancedReports: true },
 } as const;
 export type PlanId = keyof typeof PLANS;

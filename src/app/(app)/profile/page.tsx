@@ -12,13 +12,14 @@ import { brand } from "@/config/brand";
 import { ThemePicker } from "@/components/theme-picker";
 import { LanguagePicker } from "@/components/language-picker";
 import { t } from "@/lib/i18n";
-import { DangerZone, EmailVerify, PasswordForm, PrefsForm, ProfileForm, SecureForm } from "./forms";
+import { assistantStatus, assistantVisible } from "@/server/assistant";
+import { AssistantToggle, DangerZone, EmailVerify, PasswordForm, PrefsForm, ProfileForm, SecureForm } from "./forms";
 
 export const generateMetadata = () => ({ title: t("meta.profile") });
 
 export default async function ProfilePage() {
   const user = await requireUser("/profile");
-  const [prefs, plan, used, mail] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id), emailStatus(user.id)]);
+  const [prefs, plan, used, mail, asst] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id), emailStatus(user.id), assistantVisible(user.id)]);
   return (
     <Page>
       <Header title={t("profile.title")} />
@@ -43,6 +44,9 @@ export default async function ProfilePage() {
       <section className="card mt-4"><h2 className="mb-1">{t("theme.title")}</h2><p className="muted mb-4">{t("theme.lead")}</p><ThemePicker /></section>
       <section className="card mt-4"><h2 className="mb-1">{t("language.title")}</h2><p className="muted mb-4">{t("language.lead")}</p><LanguagePicker /><p className="muted mt-3 text-xs">{t("language.note")}</p></section>
       <section className="card mt-4"><h2 className="mb-1">{t("profile.notifications")}</h2><p className="muted mb-3">{t("profile.notificationsBody")}</p><PrefsForm initial={prefs} /><PushSettings publicKey={vapidKeys().publicKey} /></section>
+      {assistantStatus() !== "none" && (
+        <section className="card mt-4" aria-labelledby="asst-pref"><h2 id="asst-pref" className="mb-1">{t("assistant.profileTitle")}</h2><p className="muted mb-2">{t("assistant.profileBody")}</p><AssistantToggle visible={asst} /></section>
+      )}
       <section className="card mt-4">
         <div className="row"><h2>{t("premium.title")}</h2><Badge tone={plan === "premium" ? "ok" : "neutral"}>{plan === "premium" ? t("premium.active") : t("premium.free")}</Badge></div>
         <p className="muted mt-1">{t("profile.usage", { ocr: used.ocr ?? 0, ocrMax: PLANS[plan].ocrScansPerMonth, nl: used.nl ?? 0, nlMax: PLANS[plan].nlDraftsPerMonth })}</p>

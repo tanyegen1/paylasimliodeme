@@ -30,6 +30,16 @@ export async function consumeQuota(userId: string, groupId: string, feature: "oc
     [userId, feature, period, limit]);
   if (!r.rowCount) throw new AppError("quota_exceeded", 402);
 }
+/** Gruba bağlı olmayan kişisel kota (destek asistanı): kişinin kendi planına göre. */
+export async function consumeUserQuota(userId: string, feature: "assistant") {
+  const limit = PLANS[await userPlan(userId)].assistantMessagesPerMonth;
+  const period = new Date().toISOString().slice(0, 7);
+  const r = await pool.query(
+    `insert into usage_counters (user_id, feature, period, count) values ($1,$2,$3,1)
+     on conflict (user_id, feature, period) do update set count = usage_counters.count + 1 where usage_counters.count < $4 returning count`,
+    [userId, feature, period, limit]);
+  if (!r.rowCount) throw new AppError("quota_exceeded", 402);
+}
 export async function usage(userId: string) {
   const period = new Date().toISOString().slice(0, 7);
   const rows = (await pool.query(`select feature, count from usage_counters where user_id=$1 and period=$2`, [userId, period])).rows;

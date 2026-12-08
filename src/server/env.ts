@@ -13,6 +13,7 @@ export const env = {
   nlpProvider: (e.NLP_PROVIDER ?? "rules") as "rules" | "anthropic",
   anthropicKey: e.ANTHROPIC_API_KEY ?? "",
   anthropicModel: e.ANTHROPIC_MODEL ?? "",
+  assistantProvider: (e.ASSISTANT_PROVIDER ?? "none") as "none" | "anthropic",
   analyticsProvider: (e.ANALYTICS_PROVIDER ?? "db") as "db" | "amplitude" | "none",
   amplitudeKey: e.AMPLITUDE_API_KEY ?? "",
   fxProvider: (e.FX_PROVIDER ?? "manual") as "manual" | "tcmb",

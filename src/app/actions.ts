@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as auth from "@/server/auth";
 import * as accountEmail from "@/server/account-email";
+import * as assistant from "@/server/assistant";
 import * as groups from "@/server/groups";
 import * as invites from "@/server/invites";
 import * as expenses from "@/server/expenses";
@@ -353,4 +354,17 @@ export async function startPaymentAction(token: string, input: { amount: number;
 
 export async function settleLinkAction(groupId: string, input: unknown) {
   return run(async () => payments.getOrCreateRequest(groupId, await uid(), input), g(groupId));
+}
+
+// ---------- Destek asistanı ----------
+/** Konuşma geçmişi istemcide tutulur; sunucu saklamaz. Asistan taslak hazırlar, kaydetmez. */
+export async function assistantAction(history: unknown, pageGroupId: string | null) {
+  return run(async () => {
+    const u = await getUser();
+    if (!u) throw new AppError("auth_required", 401);
+    return assistant.assistantChat(u.id, u.display_name, history, getLocale(), typeof pageGroupId === "string" ? pageGroupId : null);
+  });
+}
+export async function setAssistantHiddenAction(hidden: boolean) {
+  return run(async () => assistant.setAssistantHidden(await uid(), hidden === true), ["/"]);
 }

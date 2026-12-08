@@ -31,6 +31,20 @@ Banka şifresi, OTP, kart numarası ya da CVV uygulamada toplanmaz; onay sağlay
 - Bu adaptör anahtar olmadığı için canlı çağrıyla **sınanmadı**. İlk kurulumda gerçek fişlerle doğruluk ölçülmeli ve görsellerin üçüncü tarafa aktarımı aydınlatma metnine eklenmelidir.
 - Başka bir OCR servisi için aynı dosyadaki `extractReceipt` işlevine yeni bir dal eklenir.
 
+## Destek asistanı (yapay zekâ)
+
+Ekranın altındaki küçük düğmeyle açılan sohbet (`src/components/assistant.tsx`, sunucu: `src/server/assistant.ts`).
+
+- Açmak için: `ASSISTANT_PROVIDER=anthropic` ve `ANTHROPIC_API_KEY`. İkisi yoksa düğme hiç görünmez. Model `ANTHROPIC_MODEL` (varsayılan `claude-opus-5-5`; daha ucuzu için ör. `claude-haiku-5-5`). Anahtar yalnızca sunucuda okunur.
+- Ne yapar: uygulamanın kullanımıyla ilgili soruları yanıtlar; üç aracı var: kullanıcının grupları (`list_groups`), kendi bakiyesi (`get_balances`), harcama taslağı (`draft_expense`). Araçlar yalnızca soran kişinin üyesi olduğu grupları okur.
+- Asistan **hiçbir şeyi kaydetmez**: taslak kart olarak gösterilir, kayıt kullanıcı "Harcamayı ekle"ye basınca normal harcama akışından geçer (üyelik, belge kuralı ve paylar sunucuda yeniden denetlenir). Ödeme başlatamaz, banka bilgisi istemez.
+- Konuşma yalnızca tarayıcı sekmesinde tutulur; sunucuda saklanmaz, içerik günlüğe yazılmaz. Gönderilenler: kullanıcının mesajları, adı, gerekirse grup/üye adları ve tutarlar. IBAN gönderilmez.
+- Sınırlar: kişi başına dakikada 10 mesaj; ayda ücretsiz 40, premium 400 mesaj (`src/config/plans.ts`). Mesaj en fazla 1.500 karakter, konuşma en fazla 20 tur.
+- Kullanıcı düğmeyi sohbetten ya da Profil'den gizleyebilir (`users.assistant_hidden`).
+- Maliyet: her mesaj Anthropic'e ücretli bir istek (araç kullanırsa 2-3 istek) demektir. Sabit sistem metni önbelleğe alınır. Açmadan önce aylık kota ve modele karar verin.
+- Açmadan önce gizlilik / KVKK metnine yapay zekâ sağlayıcısına (Anthropic, yurt dışı) aktarım eklenmeli.
+- Testler sahte bir API sunucusuyla çalışır (`tests/assistant.test.ts`, `npm run test:e2e:assistant`); gerçek API ile **sınanmadı**.
+
 ## Konuşma
 
 Tarayıcının Web Speech API'si kullanılır (`tr-TR`); ses sunucuya gönderilmez ve saklanmaz. Tüm tarayıcılarda bulunmaz; yoksa kullanıcı yazarak devam eder. Sunucu tarafı konuşma çözümleme istenirse yeni bir adaptör yazılmalı, kayıt izni ve saklama süresi tanımlanmalıdır.
