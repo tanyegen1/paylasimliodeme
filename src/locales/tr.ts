@@ -38,7 +38,7 @@ export const tr = {
     guestNote: "Hesabın bu cihazdaki oturuma bağlı olur. Sonradan e-posta ve parola ekleyerek güvenceye alabilir, başka cihazdan da girebilirsin.",
     legalNote: "Metinler:",
   },
-  home: {
+  home: { spendTitle: "Bu ay harcamaların", spendBody: "Gruplardaki harcamalardan sana düşen pay", spendEmpty: "Bu ay henüz payına düşen harcama yok.", spendCta: "Harcamalarımı gör",
     hello: "Merhaba {name}", headline: "Hesaplar ne durumda?", headlineNew: "Hoş geldin!", allSettled: "Herkesle ödeşiksin ✨", notifications: "Bildirimler", totals: "Toplam durum", owedToYou: "Alacağın", youOwe: "Borcun",
     multiCurrency: "Farklı para birimleri birbirine çevrilmeden ayrı ayrı gösterilir.",
     pending: "Senden bekleyenler", pendingConfirm: "{name}, {amount} ödediğini bildirdi", pendingPay: "{name} için {amount} ödeme talebi", pendingClaim: "{name} gruba katılmak için onayını bekliyor",
@@ -423,7 +423,7 @@ export const tr = {
   attach: {
     label: "Belge (isteğe bağlı)", labelRequired: "Belge (bu grupta zorunlu)", add: "Fiş ya da fatura ekle", remove: "Kaldır", uploading: "Yükleniyor…", hint: "Fotoğraf ya da PDF. Grubun üyeleri görebilir.", hintRequired: "Grup yöneticisi her harcamaya belge eklenmesini istiyor. Fotoğraf ya da PDF; grubun üyeleri görebilir.", existing: "Ekli belge", wait: "Belge yükleniyor, birkaç saniye bekle.", has: "Belge ekli", title: "Belge", downloadPdf: "Belgeyi indir (PDF)", rule: "Her harcamaya belge zorunlu olsun", ruleBody: "Açıksa elle eklenen her harcamada fiş ya da fatura istenir. Fiş bölüşmesinden ve tekrarlayan giderlerden gelen kayıtlar hariç. Yalnızca yöneticiler değiştirebilir.",
   },
-  finances: {
+  finances: { catHint: "Bir kategoriye dokun, o kategorideki harcamalarını gör.", catExpenses: "{category} harcamaların", allCategories: "Tümü", catEmpty: "Bu dönemde bu kategoride harcaman yok.",
     title: "Finansım", lead: "Gruplardaki harcamalardan sana düşen pay.", periodNav: "Dönem", period_week: "Hafta", period_month: "Ay", period_year: "Yıl", prevPeriod: "Önceki dönem", nextPeriod: "Sonraki dönem", currency: "Para birimi", share: "Payına düşen", more: "Önceki döneme göre %{pct} daha fazla", less: "Önceki döneme göre %{pct} daha az", same: "Önceki dönemle aynı", noPrev: "Önceki dönemde harcama yoktu", flatNone: "Bu dönemde harcama yok", paid: "Senin ödediğin", count: "Harcama sayısı", explain: "Payın, harcamalarda sana düşen kısımdır. Ödediğin, harcamalar için senin cebinden çıkan paradır; aradaki fark grup bakiyene yansır. Ödeşmeler harcama sayılmaz.", noConvert: "Farklı para birimleri birbirine çevrilmez, ayrı ayrı gösterilir.", empty: "Bu dönemde payına düşen harcama yok.", emptyBody: "Gruplarına harcama eklendikçe burada dönem dönem görünecek.", trend_week: "Günlere göre", trend_month: "Günlere göre", trend_year: "Aylara göre", byCategory: "Kategoriye göre", byGroup: "Gruba göre", largest: "En büyük harcamaların", yourShare: "senin payın", table: "Tablo olarak gör", colPeriod: "Dönem", colShare: "Payın",
   },
   assistant: {

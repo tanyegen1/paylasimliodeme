@@ -40,7 +40,7 @@ export const de: Dict = {
     guestNote: "Dein Konto ist an die Sitzung auf diesem Gerät gebunden. Du kannst es später mit E-Mail und Passwort sichern und dich dann auch auf anderen Geräten anmelden.",
     legalNote: "Texte:",
   },
-  home: {
+  home: { spendTitle: "Deine Ausgaben diesen Monat", spendBody: "Dein Anteil an den Gruppenausgaben", spendEmpty: "Diesen Monat noch keine Ausgaben für dich.", spendCta: "Meine Ausgaben ansehen",
     hello: "Hallo {name}", headline: "Wie stehen die Salden?", headlineNew: "Willkommen!", allSettled: "Du bist mit allen quitt ✨", notifications: "Benachrichtigungen", totals: "Gesamtstand", owedToYou: "Du bekommst", youOwe: "Du schuldest",
     multiCurrency: "Verschiedene Währungen werden getrennt und ohne Umrechnung angezeigt.",
     pending: "Wartet auf dich", pendingConfirm: "{name} hat gemeldet, {amount} bezahlt zu haben", pendingPay: "Zahlungsanfrage über {amount} für {name}", pendingClaim: "{name} wartet auf deine Freigabe, um der Gruppe beizutreten",
@@ -425,7 +425,7 @@ export const de: Dict = {
   attach: {
     label: "Beleg (optional)", labelRequired: "Beleg (in dieser Gruppe Pflicht)", add: "Quittung oder Rechnung anhängen", remove: "Entfernen", uploading: "Wird hochgeladen…", hint: "Foto oder PDF. Gruppenmitglieder können ihn sehen.", hintRequired: "Die Gruppenadmins möchten zu jeder Ausgabe einen Beleg. Foto oder PDF; Gruppenmitglieder können ihn sehen.", existing: "Angehängter Beleg", wait: "Der Beleg wird noch hochgeladen; warte ein paar Sekunden.", has: "Beleg angehängt", title: "Beleg", downloadPdf: "Beleg herunterladen (PDF)", rule: "Beleg für jede Ausgabe verlangen", ruleBody: "Wenn aktiviert, braucht jede von Hand eingetragene Ausgabe eine Quittung oder Rechnung. Ausgaben aus geteilten Kassenzetteln und wiederkehrende Ausgaben sind ausgenommen. Nur Admins können das ändern.",
   },
-  finances: {
+  finances: { catHint: "Tippe auf eine Kategorie, um deine Ausgaben darin zu sehen.", catExpenses: "Deine Ausgaben: {category}", allCategories: "Alle", catEmpty: "In diesem Zeitraum keine Ausgaben in dieser Kategorie.",
     title: "Meine Finanzen", lead: "Dein Anteil an den Ausgaben in deinen Gruppen.", periodNav: "Zeitraum", period_week: "Woche", period_month: "Monat", period_year: "Jahr", prevPeriod: "Vorheriger Zeitraum", nextPeriod: "Nächster Zeitraum", currency: "Währung", share: "Dein Anteil", more: "{pct} % mehr als im vorherigen Zeitraum", less: "{pct} % weniger als im vorherigen Zeitraum", same: "Gleich wie im vorherigen Zeitraum", noPrev: "Im vorherigen Zeitraum gab es keine Ausgaben", flatNone: "Keine Ausgaben in diesem Zeitraum", paid: "Von dir bezahlt", count: "Ausgaben", explain: "Dein Anteil ist der Teil jeder Ausgabe, der auf dich entfällt. „Von dir bezahlt“ ist das Geld, das du für Ausgaben ausgelegt hast; die Differenz zeigt sich in deinen Gruppensalden. Ausgleichszahlungen zählen nicht als Ausgaben.", noConvert: "Verschiedene Währungen werden nicht umgerechnet, sondern getrennt angezeigt.", empty: "In diesem Zeitraum gibt es keine Ausgaben mit einem Anteil für dich.", emptyBody: "Sobald in deinen Gruppen Ausgaben eingetragen werden, erscheinen sie hier nach Zeitraum.", trend_week: "Nach Tagen", trend_month: "Nach Tagen", trend_year: "Nach Monaten", byCategory: "Nach Kategorie", byGroup: "Nach Gruppe", largest: "Deine größten Ausgaben", yourShare: "dein Anteil", table: "Als Tabelle anzeigen", colPeriod: "Zeitraum", colShare: "Dein Anteil",
   },
   assistant: {

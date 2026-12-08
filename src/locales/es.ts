@@ -40,7 +40,7 @@ export const es: Dict = {
     guestNote: "Tu cuenta queda ligada a la sesión de este dispositivo. Más adelante puedes protegerla con un correo y una contraseña, y entrar también desde otros dispositivos.",
     legalNote: "Documentos:",
   },
-  home: {
+  home: { spendTitle: "Tus gastos este mes", spendBody: "Tu parte de los gastos de los grupos", spendEmpty: "Aún no tienes gastos este mes.", spendCta: "Ver mis gastos",
     hello: "Hola, {name}", headline: "¿Cómo van las cuentas?", headlineNew: "¡Bienvenido/a!", allSettled: "Estás en paz con todos ✨", notifications: "Notificaciones", totals: "Situación general", owedToYou: "Te deben", youOwe: "Debes",
     multiCurrency: "Las distintas monedas se muestran por separado, sin convertirlas.",
     pending: "Te están esperando", pendingConfirm: "{name} dice que ha pagado {amount}", pendingPay: "Solicitud de pago de {amount} para {name}", pendingClaim: "{name} espera tu aprobación para unirse al grupo",
@@ -425,7 +425,7 @@ export const es: Dict = {
   attach: {
     label: "Documento (opcional)", labelRequired: "Documento (obligatorio en este grupo)", add: "Adjuntar tique o factura", remove: "Quitar", uploading: "Subiendo…", hint: "Foto o PDF. Los miembros del grupo pueden verlo.", hintRequired: "La administración del grupo pide un documento en cada gasto. Foto o PDF; los miembros del grupo pueden verlo.", existing: "Documento adjunto", wait: "El documento aún se está subiendo; espera unos segundos.", has: "Documento adjunto", title: "Documento", downloadPdf: "Descargar documento (PDF)", rule: "Exigir un documento en cada gasto", ruleBody: "Si está activado, cada gasto añadido a mano necesita un tique o una factura. Los gastos de tiques repartidos y los gastos recurrentes quedan excluidos. Solo la administración puede cambiarlo.",
   },
-  finances: {
+  finances: { catHint: "Toca una categoría para ver tus gastos en ella.", catExpenses: "Tus gastos: {category}", allCategories: "Todas", catEmpty: "No hay gastos en esta categoría en este periodo.",
     title: "Mis finanzas", lead: "Tu parte de los gastos de tus grupos.", periodNav: "Periodo", period_week: "Semana", period_month: "Mes", period_year: "Año", prevPeriod: "Periodo anterior", nextPeriod: "Periodo siguiente", currency: "Moneda", share: "Tu parte", more: "Un {pct} % más que el periodo anterior", less: "Un {pct} % menos que el periodo anterior", same: "Igual que el periodo anterior", noPrev: "No hubo gastos en el periodo anterior", flatNone: "No hay gastos en este periodo", paid: "Lo que pagaste", count: "Gastos", explain: "Tu parte es la porción de cada gasto que te corresponde. Lo que pagaste es el dinero que salió de tu bolsillo para gastos; la diferencia se refleja en tus saldos de grupo. Las liquidaciones no cuentan como gasto.", noConvert: "Las distintas monedas no se convierten; cada una se muestra por separado.", empty: "No hay gastos con una parte para ti en este periodo.", emptyBody: "A medida que se añadan gastos a tus grupos, aparecerán aquí por periodo.", trend_week: "Por día", trend_month: "Por día", trend_year: "Por mes", byCategory: "Por categoría", byGroup: "Por grupo", largest: "Tus gastos más grandes", yourShare: "tu parte", table: "Ver como tabla", colPeriod: "Periodo", colShare: "Tu parte",
   },
   assistant: {

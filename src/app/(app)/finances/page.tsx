@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Minus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, ChevronLeft, ChevronRight, Minus, X } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { financeCurrencies, personalFinances } from "@/server/finances";
 import { Header, Page } from "@/components/ui";
 import { ColumnChart, type Column } from "@/components/column-chart";
-import { CATEGORY_EMOJI, type Category } from "@/lib/categories";
+import { CATEGORIES, CATEGORY_EMOJI, type Category } from "@/lib/categories";
 import { formatMoney } from "@/lib/money";
 import { formatShortDate, todayISO } from "@/lib/format";
 import { addDays, isIsoDate, isPeriod, niceMax, periodStart, shiftPeriod, type Period } from "@/lib/periods";
@@ -21,7 +21,7 @@ function periodLabel(kind: Period, from: string, to: string) {
   return `${formatShortDate(from)} – ${formatShortDate(addDays(to, -1))}`;
 }
 
-export default async function FinancesPage({ searchParams }: { searchParams: Promise<{ p?: string; d?: string; c?: string }> }) {
+export default async function FinancesPage({ searchParams }: { searchParams: Promise<{ p?: string; d?: string; c?: string; cat?: string }> }) {
   const sp = await searchParams;
   const user = await requireUser("/finances");
   const today = todayISO(user.timezone);
@@ -30,10 +30,14 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
   const currencies = await financeCurrencies(user.id);
   const currency = sp.c && currencies.includes(sp.c) ? sp.c : currencies[0] ?? "TRY";
   const f = await personalFinances(user.id, kind, anchor, currency);
+  // Seçili kategori: o kategorideki harcamaların listesi (dönem değişince seçim korunur).
+  const cat = (CATEGORIES as readonly string[]).includes(sp.cat ?? "") ? (sp.cat as Category) : null;
   const { from, to } = f.range;
-  const href = (o: { p?: Period; d?: string; c?: string }) => {
+  const href = (o: { p?: Period; d?: string; c?: string; cat?: string | null }) => {
     const u = new URLSearchParams({ p: o.p ?? kind, d: o.d ?? from });
     if ((o.c ?? currency) !== currencies[0]) u.set("c", o.c ?? currency);
+    const k = o.cat === undefined ? cat : o.cat;
+    if (k) u.set("cat", k);
     return `/finances?${u}`;
   };
   const prev = shiftPeriod(kind, from, -1);
@@ -54,7 +58,10 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
   const initial = todayIdx >= 0 ? todayIdx : Math.max(0, peak);
   const topCat = f.byCategory[0]?.amount ?? 0;
   const topGroup = f.byGroup[0]?.amount ?? 0;
-  const largest = [...f.rows].sort((a, b) => b.share - a.share).slice(0, 5);
+  const largest = cat
+    ? f.rows.filter((x) => x.category === cat).sort((a, b) => b.expense_date.localeCompare(a.expense_date) || b.share - a.share)
+    : [...f.rows].sort((a, b) => b.share - a.share).slice(0, 5);
+  const catName = (k: string) => tDyn(`category.${k}`, k);
   const pct = (part: number) => (f.total > 0 ? Math.round((part / f.total) * 100) : 0);
 
   return (
@@ -108,15 +115,19 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
           </section>
 
           <section className="card mt-4" aria-labelledby="fin-cat">
-            <h2 id="fin-cat" className="mb-3">{t("finances.byCategory")}</h2>
+            <h2 id="fin-cat" className="mb-1">{t("finances.byCategory")}</h2>
+            <p className="muted mb-3 text-xs">{t("finances.catHint")}</p>
             <ul className="grid gap-3">
               {f.byCategory.map((c) => (
-                <li key={c.key} className="grid gap-1">
-                  <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <span className="flex min-w-0 items-center gap-2 font-semibold"><span aria-hidden>{CATEGORY_EMOJI[c.key as Category] ?? "🧾"}</span><span className="truncate">{tDyn(`category.${c.key}`, c.key)}</span></span>
-                    <span className="shrink-0 tabular-nums"><b>{money(c.amount)}</b> <span className="text-ink-mute">· %{pct(c.amount)}</span></span>
-                  </div>
-                  <div aria-hidden className="h-2 rounded-full bg-paper-sunk"><div className="h-2 rounded-full bg-brand-500" style={{ width: `${Math.max(2, Math.round((c.amount / topCat) * 100))}%` }} /></div>
+                <li key={c.key}>
+                  <Link href={`${href({ cat: cat === c.key ? null : c.key })}#fin-top`} aria-current={cat === c.key ? "true" : undefined}
+                    className={`-mx-2 grid gap-1 rounded-xl px-2 py-1.5 transition hover:bg-paper-sunk ${cat === c.key ? "bg-brand-50 ring-1 ring-brand-500/40" : ""}`}>
+                    <span className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="flex min-w-0 items-center gap-2 font-semibold"><span aria-hidden>{CATEGORY_EMOJI[c.key as Category] ?? "🧾"}</span><span className="truncate">{catName(c.key)}</span></span>
+                      <span className="flex shrink-0 items-center gap-1 tabular-nums"><b>{money(c.amount)}</b> <span className="text-ink-mute">· %{pct(c.amount)}</span><ChevronRight aria-hidden className="h-4 w-4 text-ink-faint rtl:-scale-x-100" /></span>
+                    </span>
+                    <span aria-hidden className="block h-2 rounded-full bg-paper-sunk"><span className="block h-2 rounded-full bg-brand-500" style={{ width: `${Math.max(2, Math.round((c.amount / topCat) * 100))}%` }} /></span>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -137,8 +148,12 @@ export default async function FinancesPage({ searchParams }: { searchParams: Pro
             </ul>
           </section>
 
-          <section className="card mt-4" aria-labelledby="fin-top">
-            <h2 id="fin-top" className="mb-2">{t("finances.largest")}</h2>
+          <section className="card mt-4 scroll-mt-4" aria-labelledby="fin-top-h" id="fin-top">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h2 id="fin-top-h">{cat ? t("finances.catExpenses", { category: catName(cat) }) : t("finances.largest")}</h2>
+              {cat && <Link href={href({ cat: null })} className="chip !min-h-[34px] shrink-0 !px-3 text-sm"><X aria-hidden className="h-4 w-4" />{t("finances.allCategories")}</Link>}
+            </div>
+            {cat && largest.length === 0 && <p className="muted py-2 text-sm">{t("finances.catEmpty")}</p>}
             <ul className="divide-y divide-paper-line">
               {largest.map((x) => (
                 <li key={x.expense_id}>

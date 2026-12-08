@@ -164,7 +164,17 @@ try {
   }
   ok("Kural kapalı grupta belgesiz harcama eklenebiliyor");
 
-  // 4) Finansım
+  // 4) Ana sayfadaki "Bu ay harcamaların" kartı → Finansım
+  await tan.goto(BASE + "/");
+  await see(tan, "Bu ay harcamaların");
+  const homeTotal = await tan.getByTestId("home-spend-total").innerText();
+  if (!homeTotal.includes("3.290")) throw new Error(`Ana sayfa harcama özeti beklenmedik: ${homeTotal}`);
+  await noOverflow(tan, "Ana sayfa");
+  await tan.locator('section[aria-labelledby="home-spend"]').screenshot({ path: OUT + "66-anasayfa-harcamalarim.png" });
+  await tan.getByRole("link", { name: "Harcamalarımı gör" }).click();
+  await tan.waitForURL("**/finances");
+  ok("Ana sayfada bu ayın harcama özeti ve “Harcamalarımı gör” tuşu var");
+  await tan.goto(BASE + "/");
   await tan.getByRole("link", { name: "Finansım" }).click();
   await tan.waitForURL("**/finances");
   await see(tan, "Payına düşen");
@@ -178,6 +188,16 @@ try {
   await tan.screenshot({ path: OUT + "64-finansim-ay.png", fullPage: true });
   await tan.getByText("Tablo olarak gör").click();
   await tan.getByRole("cell", { name: /₺3\.290,00/ }).waitFor();
+  // Kategoriye dokununca o kategorideki harcamalar listelenir
+  await tan.locator('section[aria-labelledby="fin-cat"]').getByRole("link", { name: /^Market/ }).click();
+  await see(tan, "Market harcamaların");
+  const catList = await tan.locator("#fin-top").innerText();
+  if (!catList.includes("Market") || catList.includes("Elektrik") || catList.includes("Toner")) throw new Error("Kategori listesi beklenmedik: " + catList);
+  await tan.waitForTimeout(600);
+  await tan.screenshot({ path: OUT + "67-finansim-kategori.png", fullPage: true });
+  await tan.getByRole("link", { name: "Tümü" }).click();
+  await see(tan, "En büyük harcamaların");
+  ok("Finansım: kategoriye dokununca o kategorideki harcamalar listeleniyor");
   await tan.getByRole("link", { name: "Yıl" }).click();
   await see(tan, "Aylara göre");
   await tan.getByRole("link", { name: "Hafta" }).click();

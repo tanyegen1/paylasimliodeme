@@ -2,7 +2,9 @@ import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 import { ThemeButton } from "@/components/theme-picker";
 import { LanguageButton } from "@/components/language-picker";
-import { ArrowRight, Bell, ChevronRight, Link2, Plus, ReceiptText, Scale } from "lucide-react";
+import { ArrowRight, Bell, ChevronRight, Link2, Plus, ReceiptText, Scale, Wallet } from "lucide-react";
+import { financeCurrencies, personalFinances } from "@/server/finances";
+import { CATEGORY_EMOJI, type Category } from "@/lib/categories";
 import { getUser } from "@/server/session";
 import { vapidKeys } from "@/server/push";
 import { PushPrompt } from "@/components/push";
@@ -15,8 +17,8 @@ import { ActivityList } from "@/components/activity";
 import { GroupCard } from "@/components/group-card";
 import { brand } from "@/config/brand";
 import { formatMoney } from "@/lib/money";
-import { t } from "@/lib/i18n";
-import { firstName } from "@/lib/format";
+import { t, tDyn } from "@/lib/i18n";
+import { firstName, todayISO } from "@/lib/format";
 
 
 export default async function HomePage() {
@@ -26,6 +28,9 @@ export default async function HomePage() {
     getHomeSummary(user.id), userActivity(user.id, 5), unreadCount(user.id), pendingForUser(user.id),
   ]);
   const active = groups.filter((g) => !g.archived_at);
+  // Ana sayfadaki "Bu ay harcamaların" kartı: Finansım'ın kısa özeti ve oraya giden tuş.
+  const spendCur = (await financeCurrencies(user.id))[0] ?? null;
+  const spend = spendCur ? await personalFinances(user.id, "month", todayISO(user.timezone), spendCur) : null;
   const currencies = Object.keys(totals);
   const owed = currencies.filter((c) => totals[c].owed > 0);
   const owe = currencies.filter((c) => totals[c].owe > 0);
@@ -71,6 +76,33 @@ export default async function HomePage() {
               </div>
             )}
             {currencies.length > 1 && <p className="mt-3 text-xs text-white/70">{t("home.multiCurrency")}</p>}
+          </section>
+        )}
+
+        {active.length > 0 && (
+          <section className="card mt-4" aria-labelledby="home-spend">
+            <div className="flex items-start gap-3">
+              <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-700"><Wallet className="h-5 w-5" /></span>
+              <div className="min-w-0 flex-1">
+                <h2 id="home-spend" className="text-base">{t("home.spendTitle")}</h2>
+                <p className="muted text-xs">{t("home.spendBody")}</p>
+              </div>
+              {spend && spend.total > 0 && <p className="shrink-0 text-xl font-extrabold tabular-nums" data-testid="home-spend-total">{formatMoney(spend.total, spendCur!)}</p>}
+            </div>
+            {spend && spend.total > 0 ? (
+              <ul className="mt-3 grid gap-2">
+                {spend.byCategory.slice(0, 3).map((c) => (
+                  <li key={c.key} className="grid gap-1 text-sm">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="flex min-w-0 items-center gap-2"><span aria-hidden>{CATEGORY_EMOJI[c.key as Category] ?? "🧾"}</span><span className="truncate">{tDyn(`category.${c.key}`, c.key)}</span></span>
+                      <b className="shrink-0 tabular-nums">{formatMoney(c.amount, spendCur!)}</b>
+                    </span>
+                    <span aria-hidden className="block h-1.5 rounded-full bg-paper-sunk"><span className="block h-1.5 rounded-full bg-brand-500" style={{ width: `${Math.max(3, Math.round((c.amount / spend.byCategory[0].amount) * 100))}%` }} /></span>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="muted mt-3 text-sm">{t("home.spendEmpty")}</p>}
+            <Link href="/finances" className="btn-secondary mt-4 w-full">{t("home.spendCta")} <ArrowRight aria-hidden className="h-5 w-5 rtl:-scale-x-100" /></Link>
           </section>
         )}
 

@@ -40,7 +40,7 @@ export const en: Dict = {
     guestNote: "Your account is tied to the session on this device. You can secure it later by adding an email and password, and then log in from other devices too.",
     legalNote: "Documents:",
   },
-  home: {
+  home: { spendTitle: "Your spending this month", spendBody: "Your share of group expenses", spendEmpty: "No expenses for you yet this month.", spendCta: "See my spending",
     hello: "Hi {name}", headline: "How are the balances?", headlineNew: "Welcome!", allSettled: "You're settled up with everyone ✨", notifications: "Notifications", totals: "Overall", owedToYou: "You're owed", youOwe: "You owe",
     multiCurrency: "Different currencies are shown separately, without conversion.",
     pending: "Waiting for you", pendingConfirm: "{name} says they paid {amount}", pendingPay: "Payment request of {amount} for {name}", pendingClaim: "{name} is waiting for your approval to join the group",
@@ -425,7 +425,7 @@ export const en: Dict = {
   attach: {
     label: "Document (optional)", labelRequired: "Document (required in this group)", add: "Attach receipt or invoice", remove: "Remove", uploading: "Uploading…", hint: "Photo or PDF. Group members can see it.", hintRequired: "The group admin asks for a document on every expense. Photo or PDF; group members can see it.", existing: "Attached document", wait: "The document is still uploading; wait a few seconds.", has: "Document attached", title: "Document", downloadPdf: "Download document (PDF)", rule: "Require a document for every expense", ruleBody: "When on, every expense added by hand needs a receipt or invoice. Expenses from receipt splitting and recurring expenses are exempt. Only admins can change this.",
   },
-  finances: {
+  finances: { catHint: "Tap a category to see your expenses in it.", catExpenses: "Your {category} expenses", allCategories: "All", catEmpty: "No expenses in this category for this period.",
     title: "My finances", lead: "Your share of the expenses in your groups.", periodNav: "Period", period_week: "Week", period_month: "Month", period_year: "Year", prevPeriod: "Previous period", nextPeriod: "Next period", currency: "Currency", share: "Your share", more: "{pct}% more than the previous period", less: "{pct}% less than the previous period", same: "Same as the previous period", noPrev: "No expenses in the previous period", flatNone: "No expenses in this period", paid: "You paid", count: "Expenses", explain: "Your share is the part of each expense that's yours. You paid is the money that came out of your pocket for expenses; the difference shows up in your group balances. Settle-ups don't count as spending.", noConvert: "Different currencies aren't converted; each is shown separately.", empty: "No expenses with a share for you in this period.", emptyBody: "As expenses are added to your groups, they'll show up here period by period.", trend_week: "By day", trend_month: "By day", trend_year: "By month", byCategory: "By category", byGroup: "By group", largest: "Your largest expenses", yourShare: "your share", table: "Show as table", colPeriod: "Period", colShare: "Your share",
   },
   assistant: {
