@@ -11,6 +11,7 @@
     "jobs:run": "tsx --conditions=react-server scripts/run-jobs.ts",
     "premium:grant": "tsx --conditions=react-server scripts/grant-premium.ts",
     "user:reset-password": "tsx --conditions=react-server scripts/reset-password.ts",
+    "admin:hash-password": "tsx scripts/admin-hash-password.ts",
     "test": "vitest run",
     "test:e2e": "node e2e/mobile-flow.mjs",
     "test:e2e:features": "node e2e/features.mjs",
@@ -19,7 +20,8 @@
     "test:e2e:language": "node e2e/language-flow.mjs",
     "test:e2e:push": "node e2e/push-proof-flow.mjs",
     "test:e2e:email": "node e2e/email-docs-finances.mjs",
-    "test:e2e:assistant": "node e2e/assistant-flow.mjs"
+    "test:e2e:assistant": "node e2e/assistant-flow.mjs",
+    "test:e2e:admin": "node e2e/admin-flow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

@@ -46,13 +46,18 @@
   Konuşma sunucuda saklanmaz. Kullanıcı Profil'den gizleyebilir. Testler sahte API ile (`ANTHROPIC_BASE_URL`).
 - Finansım (`/finances`): kişinin kendi payı; alt menüde "Gruplar" yerine. Gruplar ana sayfada ve `/groups`'ta.
 - Premium elle: `PREMIUM_EMAILS` (virgülle ayrılmış e-postalar).
+- Yönetici paneli / iç CRM (`/admin`, `src/server/admin.ts`): iki katman: `ADMIN_EMAILS`'teki hesapla normal giriş + yönetici parolası
+  (`ADMIN_PASSWORD_HASH`, yalnızca scrypt özeti; `npm run admin:hash-password`). Yönetici değilse 404. Oturum ayrı çerez `pz_admin`
+  (path `/admin`, Strict), 30 dk boşta / 8 saatte kapanır; 5 hatalı denemede 15 dk kilit. Tüm girişler ve görüntülemeler `admin_audit`'te.
+  Panel IBAN, harcama başlığı, grup adı, fiş/dekont içeriği GÖSTERMEZ (yeni alan eklerken bu kurala uy). İç notlar hesap silinince silinir.
 - Şirket giderleri "İş / Şirket" grup türüyle tutulur (`work`).
 - Telefon bildirimi (Web Push, `src/server/push.ts`): ayar gerekmez, VAPID anahtarı APP_SECRET'tan türetilir. APP_SECRET
   değişirse herkesin bildirimi kapanır. `PUSH_TEST_ORIGIN` yalnızca e2e içindir, canlıda tanımlanmaz.
 - Dekont: ödeme bağlantısından yüklenir; yalnızca ödeyen, alıcı ve yönetici görür. Dekont beyandır, ödemeyi kanıtlamaz.
 
 ## Komutlar
-- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`, `npm run test:e2e:email`, `npm run test:e2e:assistant`,
+- `npm test` (PostgreSQL `paydatr_test` gerekir), `npm run test:e2e`, `npm run test:e2e:features`, `npm run test:e2e:company`, `npm run test:e2e:recurring`, `npm run test:e2e:language`, `npm run test:e2e:email`, `npm run test:e2e:assistant`, `npm run test:e2e:admin`,
   `npm run test:e2e:push` (sunucu `PUSH_TEST_ORIGIN=http://127.0.0.1:9787` ile açık olmalı). `test:e2e:email` için sunucu `EMAIL_PROVIDER=resend RESEND_API_KEY=re_test EMAIL_FROM="Payda <bildirim@paydatr.test>" EMAIL_TEST_BASE_URL=http://127.0.0.1:9788` ile açık olmalı.
   `test:e2e:assistant` için sunucu `ASSISTANT_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-test ANTHROPIC_BASE_URL=http://127.0.0.1:9789` ile açık olmalı.
+  `test:e2e:admin` için sunucu `ADMIN_EMAILS=admin-e2e@paydatr.test` ve betiğin başındaki test `ADMIN_PASSWORD_HASH` ile açık olmalı.
   Kayıt sınırı saatte 10: e2e paketleri arasında sunucuyu yeniden başlat.

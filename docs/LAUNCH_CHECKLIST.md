@@ -19,6 +19,7 @@ Bu liste bitmeden uygulama gerçek kullanıcıya açılmamalıdır. Ücretli ser
 - [ ] Veritabanı düzeyinde ikinci katman: grup üyeliğine göre PostgreSQL RLS politikaları eklensin ve test edilsin. Şu an yetki yalnızca servis katmanındadır.
 - [ ] İçerik güvenlik politikası (CSP) başlığı eklensin.
 - [ ] IBAN alanı veritabanında şifrelensin; yedekler şifreli tutulsun.
+- [ ] Yönetici paneli için Render'a `ADMIN_EMAILS` ve `ADMIN_PASSWORD_HASH` girilsin (`npm run admin:hash-password`, en az 16 karakterlik parola). İleride yönetici girişine iki adımlı doğrulama (TOTP) eklensin.
 - [ ] Bağımsız güvenlik incelemesi / sızma testi yapılsın. `npm audit` çıktısı temizlensin.
 - [ ] `APP_SECRET`, `CRON_SECRET`, webhook anahtarı gizli anahtar kasasında tutulsun; döndürme planı yazılsın.
 - [ ] Yüklenen dosyalar için zararlı içerik taraması ve görsel üst verisinin (EXIF konum) temizlenmesi eklensin.

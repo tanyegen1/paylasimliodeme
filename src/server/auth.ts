@@ -35,7 +35,7 @@ export async function hashPassword(pw: string) {
   const key = await scrypt(pw, salt, 64);
   return `scrypt$${salt.toString("hex")}$${key.toString("hex")}`;
 }
-async function verifyPassword(pw: string, stored: string) {
+export async function verifyPassword(pw: string, stored: string) {
   const [, saltHex, keyHex] = stored.split("$");
   if (!saltHex || !keyHex) return false;
   const key = await scrypt(pw, Buffer.from(saltHex, "hex"), 64);
@@ -116,6 +116,7 @@ export async function createSession(userId: string, db: Db = pool): Promise<{ to
   const token = newToken();
   const expires = new Date(Date.now() + SESSION_DAYS * 86_400_000);
   await db.query(`insert into sessions (token_hash, user_id, expires_at) values ($1,$2,$3)`, [hashToken(token), userId, expires]);
+  await db.query(`update users set last_seen_at=now() where id=$1`, [userId]);
   return { token, expires };
 }
 export async function getUserBySessionToken(token: string | undefined): Promise<User | null> {
@@ -123,7 +124,11 @@ export async function getUserBySessionToken(token: string | undefined): Promise<
   const u = await q1<User>(
     `select ${USER_COLS.split(", ").map((c) => "u." + c).join(", ")} from sessions s join users u on u.id = s.user_id
      where s.token_hash=$1 and s.expires_at > now() and u.deleted_at is null`, [hashToken(token)]);
-  if (u) void pool.query(`update sessions set last_seen_at=now() where token_hash=$1 and last_seen_at < now() - interval '1 hour'`, [hashToken(token)]).catch(() => {});
+  if (u) {
+    void pool.query(`update sessions set last_seen_at=now() where token_hash=$1 and last_seen_at < now() - interval '1 hour'`, [hashToken(token)]).catch(() => {});
+    // Son görülme (yönetici paneli için): saatte en çok bir kez yazılır.
+    void pool.query(`update users set last_seen_at=now() where id=$1 and (last_seen_at is null or last_seen_at < now() - interval '1 hour')`, [u.id]).catch(() => {});
+  }
   return u;
 }
 export async function destroySession(token: string) {
@@ -214,6 +219,8 @@ export async function deleteAccount(userId: string) {
     await db.query(`delete from notification_prefs where user_id=$1`, [userId]);
     await db.query(`delete from claim_requests where user_id=$1`, [userId]);
     await db.query(`delete from entitlements where user_id=$1`, [userId]);
+    await db.query(`delete from admin_notes where user_id=$1`, [userId]);
+    await db.query(`delete from admin_sessions where user_id=$1`, [userId]);
     await db.query(
       `update users set display_name='Silinmiş hesap', email=null, password_hash=null, iban=null, iban_holder=null,
          marketing_opt_in=false, deleted_at=now() where id=$1`, [userId]);
