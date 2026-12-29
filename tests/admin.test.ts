@@ -35,6 +35,17 @@ describe("Yönetici paneli", () => {
     process.env.ADMIN_PASSWORD_HASH = "duz-parola";
     expect(adminEnabled()).toBe(false);
     expect(isAdminUser(admin)).toBe(false);
+    // Render panelinde araya karışan fazlalık (tırnak, satır sonu, Shell komut satırı) yok sayılır; parola yine doğrulanır.
+    process.env.ADMIN_PASSWORD_HASH = `"${saved}"\nrender@srv-abc-123:~/project/src$ `;
+    expect(adminEnabled()).toBe(true);
+    const dirty = await adminLogin(admin, PW, "9.9.9.9");
+    expect(dirty.token.length).toBeGreaterThan(20);
+    await adminLogout(dirty.token, admin.id);
+    // İki ayrı özet: hangisi olduğu belli değil → kapalı.
+    process.env.ADMIN_PASSWORD_HASH = `${saved}\n${saved}`;
+    expect(adminEnabled()).toBe(false);
+    process.env.ADMIN_PASSWORD_HASH = `   \n${saved}\n`;
+    expect(adminEnabled()).toBe(true);
     process.env.ADMIN_PASSWORD_HASH = saved;
     await expect(adminLogin(other, PW, "1.1.1.1")).rejects.toMatchObject({ code: "not_found" });
   });

@@ -13,9 +13,15 @@ import { verifyPassword, type User } from "./auth";
  */
 export const ADMIN_LIMITS = { lockFails: 5, lockMinutes: 15, idleMinutes: 30, sessionHours: 8, noteChars: 2000, pageSize: 50 };
 const HASH_RE = /^scrypt\$[0-9a-f]{32}\$[0-9a-f]{128}$/;
+const HASH_FIND = /scrypt\$[0-9a-fA-F]{32}\$[0-9a-fA-F]{128}(?![0-9a-fA-F])/g;
 
 const adminEmails = () => (process.env.ADMIN_EMAILS ?? "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-const adminHash = () => (process.env.ADMIN_PASSWORD_HASH ?? "").trim();
+/** Panele yapıştırırken araya kopyalanan fazlalığı (tırnak, boşluk, satır sonu, Shell'in komut satırı) yok say: değerin içinden
+ *  tam olarak BİR scrypt özeti çıkıyorsa onu kullan. Birden fazla özet varsa hangisinin kastedildiği belli olmadığından panel kapalı kalır. */
+const adminHash = () => {
+  const found = (process.env.ADMIN_PASSWORD_HASH ?? "").match(HASH_FIND) ?? [];
+  return found.length === 1 ? found[0]!.toLowerCase() : "";
+};
 
 /** Panel yalnızca hem yönetici e-postası hem geçerli parola özeti tanımlıysa açıktır. */
 export function adminEnabled(): boolean {
