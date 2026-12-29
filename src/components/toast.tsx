@@ -6,7 +6,7 @@ import { CheckCircle2, X } from "lucide-react";
 import { t } from "@/lib/i18n";
 
 /** Adres çubuğundaki ?toast=<anahtar> ile gelen kısa "Kaydedildi" bildirimi. Yalnızca bilinen anahtarlar gösterilir. */
-const KEYS = ["recurring_added", "recurring_saved"] as const;
+const KEYS = ["recurring_added", "recurring_saved", "oauth_linked"] as const;
 type Key = (typeof KEYS)[number];
 const SHOW_MS = 4500;
 

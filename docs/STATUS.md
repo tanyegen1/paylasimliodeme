@@ -6,13 +6,14 @@ Son doğrulama: 29 Aralık 2026, yerel ortam (Node 22, PostgreSQL 16, Chromium /
 
 | Paket | Sonuç |
 |---|---|
-| `npm test` (hesap motoru + PostgreSQL servis testleri) | 126 / 126 geçti |
+| `npm test` (hesap motoru + PostgreSQL servis testleri) | 135 / 135 geçti |
 | `npm run test:e2e` (mobil: davet → katılım → harcama → ödeş) | 12 / 12 adım geçti |
 | `npm run test:e2e:features` (ortak fiş, galeriden yükleme, metinden taslak) | bkz. son çalıştırma |
 | `npm run test:e2e:company` (şirket giderleri) | 10 / 10 adım geçti |
 | `npm run test:e2e:email` (e-posta doğrulama, parola sıfırlama, belge kuralı, Finansım; sahte e-posta servisiyle) | 7 / 7 adım geçti |
 | `npm run test:e2e:assistant` (destek asistanı; sahte yapay zekâ sunucusuyla) | 6 / 6 adım geçti |
 | `npm run test:e2e:admin` (yönetici paneli: 404, parola, çerez/başlıklar, arama, ayrıntı, not, Arapça, çıkış) | 8 / 8 adım geçti |
+| `npm run test:e2e:social` (Google/Apple girişi; sahte sağlayıcıyla) | 10 / 10 adım geçti |
 | `npx tsc --noEmit`, `npm run build` | Hatasız |
 
 İstenen senaryoların testlerdeki karşılığı (`tests/engine.test.ts`, `tests/services.test.ts`):
@@ -64,6 +65,7 @@ Testlerin yakaladığı ve düzeltilen iki gerçek hata: çok ödeyenli harcamal
 | Destek asistanı (alttaki küçük düğme, yapay zekâ) | Dış sağlayıcı bekliyor | Kod hazır, sahte API ile uçtan uca sınandı. Soruları yanıtlar, grupları ve kendi bakiyeni okur, harcama taslağı hazırlar; kayıt yalnızca kullanıcı onayıyla. `ASSISTANT_PROVIDER=anthropic` + anahtar olmadan görünmez. Kullanıcı gizleyebilir. Aylık kota: ücretsiz 40, premium 400 |
 | Finansım (kişisel harcama raporu) | Çalışıyor | Alt menüde. Hafta / ay / yıl; payına düşen, kendi ödediğin, önceki döneme göre değişim, gün/ay grafiği (dokununca değer yazıyla, tablo görünümü), kategori ve grup kırılımı, en büyük harcamalar. Yalnızca kişinin kendi payı; ödeşmeler harcama sayılmaz; para birimleri çevrilmez, ayrı gösterilir |
 | Yönetici paneli / iç CRM (`/admin`) | Çalışıyor (ayar bekliyor) | `ADMIN_EMAILS` + `ADMIN_PASSWORD_HASH` girilince açılır; yoksa 404. Normal giriş + ayrı yönetici parolası, 30 dk boşta kapanan ayrı oturum, 5 hatada 15 dk kilit, işlem günlüğü. Özet sayılar, 30 günlük kayıt grafiği, arama/filtre/sıralama, kullanıcı ayrıntısı (kayıt, son görülme, nasıl geldi, grup ve harcama sayıları), iç notlar. IBAN, harcama başlığı, grup adı, fiş/dekont içeriği gösterilmez. `npm run test:e2e:admin` |
+| Google / Apple ile giriş | Çalışıyor (ayar bekliyor) | Ayar girilen sağlayıcının düğmesi görünür (docs/INTEGRATIONS.md). Yeni hesap, tekrar giriş, Profil'den bağla/kaldır, misafiri güvenceye alma. Jeton imzası doğrulanır; tek kullanımlık state + tarayıcı çerezi; Google'da PKCE. Doğrulanmamış aynı e-postalı hesaba otomatik bağlanmaz. Apple için ücretli geliştirici üyeliği gerekir. `npm run test:e2e:social` |
 | Ödeme sayfasında tek dokunuşla IBAN kopyalama | Çalışıyor | IBAN, alıcı adı ve tutar (banka biçiminde: ayıraçsız, tam tutarda kuruşsuz) ayrı ayrı kopyalanır; kopyalanamazsa "kopyalandı" denmez. Para yine kişinin kendi banka uygulamasından gider; banka bağlantısı ya da yönlendirme yok |
 | Dekont yükleme (ödeme bağlantısından, görsel ya da PDF) | Çalışıyor | Yalnızca ödeyen, alıcı ve yönetici görür; bildirime eklenmeyen dekont bir gün sonra silinir. Dekont beyan olarak etiketlenir, ödemeyi kanıtlamaz |
 | Kısmi ödeme, ödeme tarihi önerisi | Çalışıyor | |

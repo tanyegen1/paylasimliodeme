@@ -6,11 +6,12 @@ import { useRouter } from "next/navigation";
 import { loginAction, registerAction, startGuestAction } from "@/app/actions";
 import { ErrorText, Field, useAct } from "@/components/client";
 import { Notice } from "@/components/ui";
+import { SocialLogin, type SocialProvider } from "@/components/social-login";
 import { t } from "@/lib/i18n";
 
 type Mode = "start" | "login" | "register";
 
-export function AuthForms({ next, initial, canReset }: { next: string; initial: Mode; canReset: boolean }) {
+export function AuthForms({ next, initial, canReset, providers = [], oauthError = null }: { next: string; initial: Mode; canReset: boolean; providers?: SocialProvider[]; oauthError?: string | null }) {
   const [mode, setMode] = useState<Mode>(initial);
   const [f, setF] = useState({ name: "", email: "", password: "", terms: false, marketing: false });
   const { pending, error, run, setError } = useAct();
@@ -28,6 +29,8 @@ export function AuthForms({ next, initial, canReset }: { next: string; initial: 
     <div className="mt-8">
       <h1>{t(`auth.title_${mode}`)}</h1>
       <p className="muted mt-1">{t(`auth.lead_${mode}`)}</p>
+      {oauthError && <p role="alert" data-testid="oauth-error" className="mt-4 rounded-2xl bg-danger-50 p-3 text-sm font-semibold text-danger-600">{t(`errors.${oauthError}` as "errors.oauth_failed")}</p>}
+      <SocialLogin providers={providers} next={next} />
       <div role="tablist" className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-paper-sunk p-1">
         {tabs.map((m) => (
           <button key={m} role="tab" aria-selected={mode === m} type="button" onClick={() => { setMode(m); setError(null); }}

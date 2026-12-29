@@ -21,7 +21,8 @@
     "test:e2e:push": "node e2e/push-proof-flow.mjs",
     "test:e2e:email": "node e2e/email-docs-finances.mjs",
     "test:e2e:assistant": "node e2e/assistant-flow.mjs",
-    "test:e2e:admin": "node e2e/admin-flow.mjs"
+    "test:e2e:admin": "node e2e/admin-flow.mjs",
+    "test:e2e:social": "node e2e/social-login-flow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

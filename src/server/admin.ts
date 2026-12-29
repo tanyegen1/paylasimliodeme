@@ -149,10 +149,11 @@ export async function adminUserDetail(adminId: string, userId: string) {
   const u = await q1<{
     id: string; display_name: string; email: string | null; is_guest: boolean; verified_at: Date | null; marketing_opt_in: boolean;
     marketing_opt_in_at: Date | null; terms_accepted_at: Date | null; created_at: Date; last_seen_at: Date | null; deleted_at: Date | null;
-    has_iban: boolean; assistant_hidden: boolean;
+    has_iban: boolean; assistant_hidden: boolean; has_password: boolean; providers: string[] | null;
   }>(
     `select id, display_name, email, is_guest, email_verified_at verified_at, marketing_opt_in, marketing_opt_in_at, terms_accepted_at,
-            created_at, last_seen_at, deleted_at, (iban is not null) has_iban, assistant_hidden
+            created_at, last_seen_at, deleted_at, (iban is not null) has_iban, assistant_hidden, (password_hash is not null) has_password,
+            (select array_agg(provider order by provider) from user_identities where user_id=users.id) providers
        from users where id=$1`, [userId]);
   if (!u) return null;
   const counts = await q1<{ sessions: number; devices_push: number; expenses: number; expenses30: number; premium: boolean }>(

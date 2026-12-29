@@ -52,6 +52,8 @@ services:
       # Premium (CSV dışa aktarım, gelişmiş rapor): virgülle ayrılmış e-postalar. Değeri Render panelinde girin.
       - key: PREMIUM_EMAILS
         sync: false
+      # Google ile giriş: GOOGLE_CLIENT_ID + GOOGLE_CLIENT_SECRET. Apple ile giriş: APPLE_CLIENT_ID, APPLE_TEAM_ID, APPLE_KEY_ID,
+      # APPLE_PRIVATE_KEY (.p8). Girilmeyen sağlayıcının düğmesi görünmez. Kurulum: docs/INTEGRATIONS.md
       # Yönetici paneli (/admin): panelde ADMIN_EMAILS (virgülle ayrılmış yönetici e-postaları) ve ADMIN_PASSWORD_HASH girilir.
       # Özet `npm run admin:hash-password` ile üretilir; düz parola hiçbir yere yazılmaz. İkisi de yoksa panel kapalıdır (404).
       # Destek asistanı (ücretli yapay zekâ isteği): açmak için panelde ASSISTANT_PROVIDER=anthropic ve ANTHROPIC_API_KEY girilir.

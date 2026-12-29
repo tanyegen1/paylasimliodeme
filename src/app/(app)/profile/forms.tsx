@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { changePasswordAction, deleteAccountAction, resendVerificationAction, secureAccountAction, setAssistantHiddenAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
+import { changePasswordAction, unlinkIdentityAction, deleteAccountAction, resendVerificationAction, secureAccountAction, setAssistantHiddenAction, setPrefsAction, signOutOthersAction, updateProfileAction } from "@/app/actions";
 import { ActButton, ErrorText, Field, useAct } from "@/components/client";
 import { t } from "@/lib/i18n";
 
@@ -57,18 +57,18 @@ export function PrefsForm({ initial }: { initial: Prefs }) {
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ withPassword = true }: { withPassword?: boolean }) {
   const [f, setF] = useState({ current: "", next: "" });
   const [saved, setSaved] = useState(false);
   const { pending, error, run } = useAct();
   return (
     <div className="grid gap-3">
-      <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setSaved(false); run(() => changePasswordAction(f), () => { setSaved(true); setF({ current: "", next: "" }); }); }}>
+      {withPassword && <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); setSaved(false); run(() => changePasswordAction(f), () => { setSaved(true); setF({ current: "", next: "" }); }); }}>
         <Field label={t("profile.currentPassword")}><input className="input" type="password" required autoComplete="current-password" value={f.current} onChange={(e) => setF({ ...f, current: e.target.value })} /></Field>
         <Field label={t("profile.newPassword")} hint={t("auth.passwordHint")}><input className="input" type="password" required minLength={8} autoComplete="new-password" value={f.next} onChange={(e) => setF({ ...f, next: e.target.value })} /></Field>
         <ErrorText>{error}</ErrorText><Saved on={saved} />
         <button className="btn-secondary" disabled={pending}>{t("profile.changePassword")}</button>
-      </form>
+      </form>}
       <ActButton action={signOutOthersAction} label={t("profile.signOutOthers")} className="btn-ghost btn-sm" doneLabel={t("common.done")} />
     </div>
   );
@@ -121,4 +121,8 @@ export function AssistantToggle({ visible }: { visible: boolean }) {
       <ErrorText>{error}</ErrorText>
     </div>
   );
+}
+
+export function UnlinkButton({ provider, name }: { provider: string; name: string }) {
+  return <ActButton action={unlinkIdentityAction.bind(null, provider)} label={t("social.unlink")} className="btn-ghost btn-sm" confirm={t("social.unlinkConfirm", { provider: name })} />;
 }

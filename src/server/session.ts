@@ -5,7 +5,9 @@ import { redirect } from "next/navigation";
 import { createSession, destroySession, getUserBySessionToken, type User } from "./auth";
 import { env } from "./env";
 
-const COOKIE = "pz_s";
+export const COOKIE = "pz_s";
+/** Oturum çerezinin ayarları (rota işleyicilerinde yanıtın üzerine yazmak için). */
+export const sessionCookieOptions = (expires: Date) => ({ httpOnly: true, sameSite: "lax" as const, secure: env.isProd, path: "/", expires });
 
 export const getUser = cache(async (): Promise<User | null> => {
   return getUserBySessionToken((await cookies()).get(COOKIE)?.value);

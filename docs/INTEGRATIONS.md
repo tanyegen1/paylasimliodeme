@@ -74,6 +74,35 @@ Notlar:
 - Gönderim hatası günlüğe içeriksiz yazılır (`email_send_failed`). Sıfırlama isteği her durumda aynı yanıtı verir; hangi adresin kayıtlı olduğu anlaşılmaz.
 - `EMAIL_TEST_BASE_URL` yalnızca uçtan uca test içindir (yalnızca 127.0.0.1/localhost kabul edilir); canlıda tanımlanmaz.
 
+## Google ve Apple ile giriş
+
+Kod hazır (`src/server/oauth.ts`, rotalar `src/app/auth/[provider]/start` ve `/callback`). OpenID Connect yetkilendirme kodu akışı; ek paket yok.
+Ayar girilmeyen sağlayıcının düğmesi görünmez. Parola, sağlayıcı erişim/yenileme jetonu saklanmaz; yalnızca değişmez kişi kimliği (`sub`) ve e-posta.
+
+Güvenlik: tarayıcı dönüşüne güvenilmez; kod sunucuda gizli anahtarla takas edilir, kimlik jetonunun imzası sağlayıcının açık anahtarlarıyla
+doğrulanır (iss, aud, exp, nonce). state tek kullanımlık (10 dk) ve tarayıcıya çerezle bağlı; Google'da PKCE. Aynı e-postalı hesaba yalnızca
+o hesabın e-postası doğrulanmışsa otomatik bağlanır; değilse kişi önce parolayla girip Profil'den bağlar.
+
+**Google (ücretsiz)**
+1. console.cloud.google.com → yeni proje → "Google Auth Platform" (OAuth izin ekranı): uygulama adı Payda, destek e-postası, alan adı `paydatr.com`,
+   gizlilik politikası `https://paydatr.com/legal/privacy`, koşullar `https://paydatr.com/legal/terms`. Kapsamlar: `openid`, `email`, `profile`.
+2. Clients → Create client → Web application. Authorized redirect URI: `https://paydatr.com/auth/google/callback`.
+3. Render ortam değişkenleri: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Yeniden başlayınca "Google ile devam et" düğmesi görünür.
+4. Yayın durumu "Testing" iken yalnızca test kullanıcısı olarak eklenen hesaplar girebilir; herkes için "In production"a alın.
+
+**Apple (Apple Developer Program üyeliği gerekir; ücretli, güncel ücreti Apple'dan kontrol edin)**
+1. developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → App ID oluştur, "Sign in with Apple" yeteneğini aç.
+2. Identifiers → Services ID oluştur (ör. `com.paydatr.web`) → Sign in with Apple → Configure: Domain `paydatr.com`,
+   Return URL `https://paydatr.com/auth/apple/callback`.
+3. Keys → yeni anahtar, "Sign in with Apple" işaretli → `.p8` dosyasını indir (bir kez indirilebilir) ve Key ID'yi not et.
+4. Render ortam değişkenleri: `APPLE_CLIENT_ID` (Services ID), `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` (.p8 içeriğinin tamamı;
+   tek satıra yazılacaksa satır sonları `\n` olabilir).
+
+Notlar:
+- Apple ad bilgisini yalnızca ilk girişte verir; kişi e-postasını gizlerse `@privaterelay.appleid.com` adresi gelir.
+- Google ve Apple yurt dışı hizmet sağlayıcılardır; gizlilik/KVKK metinlerinde belirtilmelidir (gizlilik taslağına eklendi).
+- `OAUTH_TEST_BASE_URL` yalnızca uçtan uca test içindir (sahte sağlayıcı, yalnızca 127.0.0.1/localhost kabul edilir); canlıda tanımlanmaz.
+
 ## Analitik
 
 `ANALYTICS_PROVIDER=db | amplitude | none`. `amplitude` için `AMPLITUDE_API_KEY`; olaylar Amplitude HTTP V2 API'sine gönderilir. AB veri bölgesi kullanılacaksa uç adresi `src/server/analytics.ts` içinde değiştirilmelidir.

@@ -184,9 +184,10 @@ export async function exportUserData(userId: string) {
     `select group_id, from_member, to_member, amount_minor, currency, source, created_at, reversed_at from payments where from_member = any($1) or to_member = any($1)`, [ids]);
   const reports = await q(`select group_id, amount_minor, currency, status, (attachment_id is not null) as has_proof, created_at from manual_payment_reports where reported_by_user=$1`, [userId]);
   const pushDevices = await q(`select locale, created_at, last_used_at from push_subscriptions where user_id=$1`, [userId]);
+  const linkedAccounts = await q(`select provider, email, created_at, last_used_at from user_identities where user_id=$1`, [userId]);
   const prefs = await getPrefs(userId);
   await q(`insert into data_requests (user_id, kind) values ($1,'export')`, [userId]);
-  return { exported_at: new Date().toISOString(), user, notification_prefs: prefs, push_devices: pushDevices, memberships, paid, shares, payments, manual_payment_reports: reports };
+  return { exported_at: new Date().toISOString(), user, notification_prefs: prefs, push_devices: pushDevices, linked_accounts: linkedAccounts, memberships, paid, shares, payments, manual_payment_reports: reports };
 }
 
 /**
@@ -221,6 +222,8 @@ export async function deleteAccount(userId: string) {
     await db.query(`delete from entitlements where user_id=$1`, [userId]);
     await db.query(`delete from admin_notes where user_id=$1`, [userId]);
     await db.query(`delete from admin_sessions where user_id=$1`, [userId]);
+    await db.query(`delete from user_identities where user_id=$1`, [userId]);
+    await db.query(`delete from oauth_states where user_id=$1`, [userId]);
     await db.query(
       `update users set display_name='Silinmiş hesap', email=null, password_hash=null, iban=null, iban_holder=null,
          marketing_opt_in=false, deleted_at=now() where id=$1`, [userId]);

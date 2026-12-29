@@ -16,6 +16,7 @@ import { draftExpenseFromText } from "@/server/nl";
 import { suggestRate } from "@/server/fx";
 import { markAllRead } from "@/server/activity";
 import { signedFileUrl } from "@/server/storage";
+import * as oauth from "@/server/oauth";
 import { pool } from "@/server/db";
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
@@ -68,6 +69,12 @@ export async function loginAction(input: { email: string; password: string }) {
     const u = await auth.login(input);
     await startSession(u.id);
   });
+}
+export async function unlinkIdentityAction(provider: string) {
+  return run(async () => {
+    if (!oauth.isProvider(provider)) throw new AppError("invalid_input");
+    await oauth.unlinkIdentity(await uid(), provider);
+  }, ["/profile"]);
 }
 export async function logoutAction() {
   await endSession();
