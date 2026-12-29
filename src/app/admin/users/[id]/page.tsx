@@ -23,6 +23,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
     [t("admin.lastSeen"), u.last_seen_at ? formatDateTime(u.last_seen_at) : t("admin.never")],
     [t("admin.source"), t(`admin.source_${d.source as "self" | "invite" | "none"}`)],
     [t("admin.loginMethods"), [u.has_password ? t("admin.methodPassword") : null, ...(u.providers ?? []).map((p) => (p === "google" ? "Google" : p === "apple" ? "Apple" : p))].filter(Boolean).join(" · ") || t("admin.methodDevice")],
+    [t("admin.twofa"), yesNo(u.two_factor)],
     [t("admin.termsAt"), u.terms_accepted_at ? formatDate(u.terms_accepted_at) : t("admin.no")],
     [t("admin.marketing"), u.marketing_opt_in ? t("admin.marketingYes", { date: u.marketing_opt_in_at ? formatDate(u.marketing_opt_in_at) : "–" }) : t("admin.no")],
     [t("admin.iban"), yesNo(u.has_iban)],

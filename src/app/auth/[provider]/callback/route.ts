@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { createSession } from "@/server/auth";
-import { COOKIE, getUser, sessionCookieOptions } from "@/server/session";
+import { COOKIE, TWOFA_COOKIE, getUser, sessionCookieOptions, twoFactorCookieOptions } from "@/server/session";
+import { createChallenge, requiresTwoFactor } from "@/server/twofactor";
 import { completeOAuth, isProvider, takeState, type Provider } from "@/server/oauth";
 import { OAUTH_COOKIE, clientIpFrom, errorCode, oauthCookie, redirectTo } from "@/server/oauth-http";
 import { rateLimit } from "@/server/ratelimit";
@@ -44,6 +45,12 @@ async function finish(req: NextRequest, provider: string, i: { code: string | nu
     if (st.mode === "link" && (await getUser())?.id !== st.user_id) throw new AppError("oauth_expired");
     const r = await completeOAuth({ provider: provider as Provider, ...i, binding }, st);
     if (r.mode === "link") return done(`/profile?toast=oauth_linked`);
+    // İki adımlı doğrulama açıksa Google/Apple girişi de ikinci adımdan geçer.
+    if (await requiresTwoFactor(r.userId)) {
+      const res = done("/login/2fa");
+      res.cookies.set(TWOFA_COOKIE, await createChallenge(r.userId, r.next), twoFactorCookieOptions());
+      return res;
+    }
     const s = await createSession(r.userId);
     const res = done(r.next);
     res.cookies.set(COOKIE, s.token, sessionCookieOptions(s.expires));

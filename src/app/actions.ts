@@ -16,13 +16,14 @@ import { draftExpenseFromText } from "@/server/nl";
 import { suggestRate } from "@/server/fx";
 import { markAllRead } from "@/server/activity";
 import { signedFileUrl } from "@/server/storage";
+import * as twofa from "@/server/twofactor";
 import * as oauth from "@/server/oauth";
 import { pool } from "@/server/db";
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { log } from "@/server/log";
 import { rateLimit } from "@/server/ratelimit";
-import { clientIp, endSession, getUser, safeNext, sessionToken, startSession } from "@/server/session";
+import { clearTwoFactorCookie, clientIp, endSession, getUser, safeNext, sessionToken, setTwoFactorCookie, startSession, twoFactorToken } from "@/server/session";
 import { getLocale, LOCALES, t, tDyn } from "@/lib/i18n";
 
 export type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string; code: string };
@@ -62,12 +63,69 @@ export async function registerAction(input: { name: string; email: string; passw
     accountEmail.sendVerificationLater(u.id, getLocale());
   });
 }
-export async function loginAction(input: { email: string; password: string }) {
+/** Oturumu açar; iki adımlı doğrulama açıksa açmaz, ikinci adım için belirteç verir (istemci /login/2fa'ya gider). */
+async function startSessionOr2fa(userId: string, next: unknown): Promise<{ twoFactor: boolean }> {
+  if (await twofa.requiresTwoFactor(userId)) {
+    await setTwoFactorCookie(await twofa.createChallenge(userId, safeNext(next)));
+    return { twoFactor: true };
+  }
+  await startSession(userId);
+  return { twoFactor: false };
+}
+export async function loginAction(input: { email: string; password: string }, next?: string) {
   return run(async () => {
     rateLimit(`login:${await clientIp()}`, 10, 600);
     rateLimit(`login:${String(input.email).toLowerCase()}`, 8, 600);
     const u = await auth.login(input);
-    await startSession(u.id);
+    return startSessionOr2fa(u.id, next);
+  });
+}
+/** Giriş ikinci adımı: doğrulama uygulamasındaki kod ya da kurtarma kodu. */
+export async function verifyTwoFactorAction(code: string) {
+  return run(async () => {
+    rateLimit(`2fa:${await clientIp()}`, 20, 600);
+    const tok = await twoFactorToken();
+    const info = await twofa.challengeInfo(tok);
+    if (info) rateLimit(`2fa-user:${info.userId}`, 10, 900);
+    const r = await twofa.completeChallenge(tok, code).catch(async (e) => {
+      if (e instanceof AppError && e.code === "twofa_expired") await clearTwoFactorCookie();
+      throw e;
+    });
+    await clearTwoFactorCookie();
+    await startSession(r.userId);
+    return { next: safeNext(r.next), recoveryUsed: r.via === "recovery" };
+  });
+}
+export async function beginTwoFactorAction() {
+  return run(async () => {
+    const id = await uid();
+    rateLimit(`2fa-setup:${id}`, 10, 900);
+    const s = await twofa.beginSetup(id);
+    return { secret: s.secret, qr: s.qr };
+  });
+}
+/** Açar; kurtarma kodlarını bir kez döndürür. Güvenlik için diğer cihazlardaki oturumlar kapatılır. */
+export async function confirmTwoFactorAction(code: string) {
+  return run(async () => {
+    const id = await uid();
+    rateLimit(`2fa-setup:${id}`, 10, 900);
+    const codes = await twofa.confirmSetup(id, code);
+    await auth.destroyOtherSessions(id, await sessionToken());
+    return { codes };
+  });
+}
+export async function disableTwoFactorAction(code: string) {
+  return run(async () => {
+    const id = await uid();
+    rateLimit(`2fa-setup:${id}`, 10, 900);
+    await twofa.disableTwoFactor(id, code);
+  }, ["/profile"]);
+}
+export async function regenerateRecoveryAction(code: string) {
+  return run(async () => {
+    const id = await uid();
+    rateLimit(`2fa-setup:${id}`, 10, 900);
+    return { codes: await twofa.regenerateRecoveryCodes(id, code) };
   });
 }
 export async function unlinkIdentityAction(provider: string) {
@@ -99,7 +157,7 @@ export async function resetPasswordAction(token: string, password: string) {
   return run(async () => {
     rateLimit(`resetpw:${await clientIp()}`, 10, 600);
     const userId = await accountEmail.resetPassword(token, password);
-    await startSession(userId);
+    return startSessionOr2fa(userId, "/");
   });
 }
 export async function verifyEmailAction(token: string) {

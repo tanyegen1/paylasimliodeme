@@ -21,6 +21,18 @@ export async function startSession(userId: string) {
   const s = await createSession(userId);
   (await cookies()).set(COOKIE, s.token, { httpOnly: true, sameSite: "lax", secure: env.isProd, path: "/", expires: s.expires });
 }
+/** İkinci adım bekleyen giriş: kısa ömürlü çerez (yalnızca belirteç; özeti veritabanında). */
+export const TWOFA_COOKIE = "pz_2fa";
+export const twoFactorCookieOptions = () => ({ httpOnly: true, sameSite: "lax" as const, secure: env.isProd, path: "/", maxAge: 600 });
+export async function setTwoFactorCookie(token: string) {
+  (await cookies()).set(TWOFA_COOKIE, token, twoFactorCookieOptions());
+}
+export async function twoFactorToken() {
+  return (await cookies()).get(TWOFA_COOKIE)?.value;
+}
+export async function clearTwoFactorCookie() {
+  (await cookies()).delete(TWOFA_COOKIE);
+}
 export async function endSession() {
   const jar = await cookies();
   const tok = jar.get(COOKIE)?.value;

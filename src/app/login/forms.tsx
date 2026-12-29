@@ -20,7 +20,7 @@ export function AuthForms({ next, initial, canReset, providers = [], oauthError 
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (mode === "login") run(() => loginAction({ email: f.email, password: f.password }), done);
+    if (mode === "login") run(() => loginAction({ email: f.email, password: f.password }, next), (d) => { if (d.twoFactor) router.push("/login/2fa"); else done(); });
     else if (mode === "register") run(() => registerAction(f), done);
     else run(() => startGuestAction({ name: f.name, terms: f.terms }), done);
   };

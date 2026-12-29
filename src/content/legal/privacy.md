@@ -6,6 +6,7 @@ Bu metin bir TASLAKTIR. Yayına alınmadan önce bir hukuk danışmanı tarafın
 
 - Hesap: görünen ad; hesabını güvenceye alanlarda e-posta adresi ve parola özeti; hesabın açılış ve son kullanım zamanı.
 - Google ya da Apple ile girersen: o hizmetin sana verdiği değişmez hesap kimliği, adın ve (paylaştıysan) e-posta adresin. Google veya Apple parolan bize gelmez; o hizmetlerin erişim anahtarlarını saklamayız. Bağlantıyı Profil'den kaldırabilirsin.
+- İki adımlı doğrulamayı açarsan: doğrulama uygulaması için gizli anahtar (şifreli olarak) ve kurtarma kodlarının geri çevrilemez özetleri.
 - Ödeme alabilmen için kendi isteğinle eklediğin IBAN ve hesap sahibi adı.
 - Grup kayıtları: harcama başlıkları, tutarlar, paylar, ödeme bildirimleri ve onayları.
 - Yüklediğin fiş ve belge görselleri.

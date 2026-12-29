@@ -17,6 +17,8 @@ import { AssistantToggle, DangerZone, EmailVerify, PasswordForm, PrefsForm, Prof
 import { enabledProviders, listIdentities } from "@/server/oauth";
 import { q1 } from "@/server/db";
 import { oauthErrorKey } from "@/lib/oauth-errors";
+import { twoFactorStatus } from "@/server/twofactor";
+import { TwoFactorSettings } from "@/components/two-factor-settings";
 import { ProviderMark, SocialButton, providerName } from "@/components/social-login";
 
 export const generateMetadata = () => ({ title: t("meta.profile") });
@@ -25,7 +27,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
   const user = await requireUser("/profile");
   const oauthError = oauthErrorKey((await searchParams).oauth_error);
   const providers = enabledProviders();
-  const [identities, pw] = await Promise.all([listIdentities(user.id), q1<{ has: boolean }>(`select password_hash is not null as has from users where id=$1`, [user.id])]);
+  const [identities, pw, tf] = await Promise.all([listIdentities(user.id), q1<{ has: boolean }>(`select password_hash is not null as has from users where id=$1`, [user.id]), twoFactorStatus(user.id)]);
   const hasPassword = !!pw?.has;
   const linked = (p: string) => identities.find((i) => i.provider === p);
   const [prefs, plan, used, mail, asst] = await Promise.all([getPrefs(user.id), userPlan(user.id), usage(user.id), emailStatus(user.id), assistantVisible(user.id)]);
@@ -89,7 +91,7 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
           {!hasPassword && <p className="muted mt-3 text-xs">{t("social.noPassword")}</p>}
         </section>
       )}
-      {!user.is_guest && <section className="card mt-4"><h2 className="mb-3">{t("profile.security")}</h2><PasswordForm withPassword={hasPassword} /></section>}
+      {!user.is_guest && <section id="twofa" className="card mt-4 scroll-mt-4"><h2 className="mb-3">{t("profile.security")}</h2><TwoFactorSettings enabled={tf.enabled} recoveryLeft={tf.recoveryLeft} /><hr className="my-5 border-paper-line" /><PasswordForm withPassword={hasPassword} /></section>}
       <section className="card mt-4"><h2 className="mb-1">{t("profile.data")}</h2><p className="muted mb-3">{t("profile.dataBody")}</p>
         <a href="/api/account-export" className="btn-secondary btn-sm">{t("profile.export")}</a>
         <DangerZone />

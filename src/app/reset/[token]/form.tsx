@@ -15,7 +15,7 @@ export function ResetForm({ token }: { token: string }) {
     <form className="mt-5 grid gap-4" onSubmit={(e) => {
       e.preventDefault();
       if (pw !== pw2) return setError(t("reset.mismatch"));
-      run(() => resetPasswordAction(token, pw), () => { router.replace("/"); router.refresh(); });
+      run(() => resetPasswordAction(token, pw), (d) => { router.replace(d.twoFactor ? "/login/2fa" : "/"); router.refresh(); });
     }}>
       <Field label={t("reset.password")} hint={t("auth.passwordHint")}><input className="input" type="password" required minLength={8} autoComplete="new-password" value={pw} onChange={(e) => setPw(e.target.value)} /></Field>
       <Field label={t("reset.password2")}><input className="input" type="password" required minLength={8} autoComplete="new-password" value={pw2} onChange={(e) => setPw2(e.target.value)} /></Field>

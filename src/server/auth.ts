@@ -169,7 +169,7 @@ export async function setPrefs(userId: string, p: Prefs) {
 
 /** Hesap dışa aktarımı: kullanıcının kendi verisi ve üyesi olduğu gruplardaki kendi kayıtları. */
 export async function exportUserData(userId: string) {
-  const user = await q1(`select id, display_name, email, iban, iban_holder, timezone, marketing_opt_in, terms_accepted_at, created_at from users where id=$1`, [userId]);
+  const user = await q1(`select id, display_name, email, iban, iban_holder, timezone, marketing_opt_in, terms_accepted_at, created_at, (totp_enabled_at is not null) as two_factor_enabled from users where id=$1`, [userId]);
   const memberships = await q(
     `select m.id as member_id, g.id as group_id, g.name as group_name, g.type, m.display_name, m.role, m.status, m.joined_at
      from members m join groups g on g.id=m.group_id where m.user_id=$1`, [userId]);
@@ -223,10 +223,12 @@ export async function deleteAccount(userId: string) {
     await db.query(`delete from admin_notes where user_id=$1`, [userId]);
     await db.query(`delete from admin_sessions where user_id=$1`, [userId]);
     await db.query(`delete from user_identities where user_id=$1`, [userId]);
+    await db.query(`delete from user_recovery_codes where user_id=$1`, [userId]);
+    await db.query(`delete from login_challenges where user_id=$1`, [userId]);
     await db.query(`delete from oauth_states where user_id=$1`, [userId]);
     await db.query(
       `update users set display_name='Silinmiş hesap', email=null, password_hash=null, iban=null, iban_holder=null,
-         marketing_opt_in=false, deleted_at=now() where id=$1`, [userId]);
+         marketing_opt_in=false, totp_secret_enc=null, totp_enabled_at=null, totp_pending_enc=null, deleted_at=now() where id=$1`, [userId]);
     await db.query(`insert into data_requests (user_id, kind) values ($1,'delete')`, [userId]);
   });
 }
