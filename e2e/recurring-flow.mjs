@@ -80,16 +80,35 @@ try {
   if ((await tan.evaluate(() => document.documentElement.scrollWidth)) > 390) throw new Error("Yatay taşma var");
   await tan.screenshot({ path: OUT + "recurring-form.png", fullPage: true });
   await tan.getByRole("button", { name: "Kaydet" }).click();
-  await see(tan, "Render sunucusu");
+  // Kaydedince: kısa "Kaydedildi" bildirimi + grubun harcama listesine dönüş, yeni harcama vurgulu.
+  await tan.waitForURL(/\/groups\/[0-9a-f-]{36}\?.*hl=/);
+  const toast = tan.getByTestId("toast");
+  await toast.getByText("Kaydedildi").waitFor();
+  await toast.getByText("ilk harcama aşağıdaki listede").waitFor();
+  const hl = tan.locator("#hl-item");
+  await hl.getByText("Render sunucusu").waitFor();
+  await hl.getByText("$7,00").waitFor();
+  if (tan.url().includes("toast=")) throw new Error("Bildirim adresten kaldırılmadı");
+  await tan.waitForTimeout(600);
+  await tan.screenshot({ path: OUT + "recurring-group.png" });
+  await toast.waitFor({ state: "detached", timeout: 8000 });
+  ok("Kaydedince “Kaydedildi” bildirimi çıktı, grup listesine dönüldü, ilk harcama ($7,00) vurgulu");
+
+  // Kural, tekrarlayan giderler sayfasında da görünüyor
+  await tan.goto(group + "/recurring");
   await see(tan, "Tan → Tan, Can");
   ok("7 USD aylık gider kaydedildi; yalnızca Tan ve Can arasında");
 
-  // Bugünden başladığı için ilk kayıt hemen eklendi, dolar cinsinden
-  await tan.goto(group);
-  await see(tan, "Render sunucusu");
-  await see(tan, "$7,00");
-  await tan.screenshot({ path: OUT + "recurring-group.png", fullPage: true });
-  ok("İlk dönem harcaması grupta göründü ($7,00)");
+  // Gelecekte başlayan gider: henüz harcama yok → aynı sayfada üstteki listeye gidilir, yeni kural vurgulu
+  const next = new Date(Date.now() + 20 * 86_400_000).toISOString().slice(0, 10);
+  await tan.getByRole("button", { name: /Muhasebe/ }).click();
+  await tan.getByLabel("Tutar", { exact: true }).fill("1500");
+  await tan.getByLabel("İlk tarih").fill(next);
+  await tan.getByRole("button", { name: "Kaydet" }).click();
+  await tan.waitForURL(/\/recurring\?.*hl=/);
+  await tan.getByTestId("toast").getByText("başlangıç tarihinde oluşacak").waitFor();
+  await tan.locator("#hl-item").getByText(/Muhasebe/).first().waitFor();
+  ok("Gelecekte başlayan gider kaydedilince bildirim çıktı ve yeni kural listede vurgulu");
 
   await tan.goto(group + "/recurring");
   await tan.screenshot({ path: OUT + "recurring-list.png", fullPage: true });

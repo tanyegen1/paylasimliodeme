@@ -479,6 +479,7 @@ export const tr = {
     a_note_add: "{target} için not ekledi",
     a_note_delete: "{target} notunu sildi",
   },
+  toast: { saved: "Kaydedildi", recurring_added: "Tekrarlayan gider eklendi; ilk harcama aşağıdaki listede.", recurring_saved: "Tekrarlayan gider eklendi; ilk harcama başlangıç tarihinde oluşacak." },
   errors: { admin_login_failed: "Yönetici parolası hatalı.", admin_locked: "Çok fazla hatalı deneme. 15 dakika sonra tekrar dene.", admin_session_expired: "Panel oturumun kapandı. Sayfayı yenileyip yeniden giriş yap.", admin_note_empty: "Not boş olamaz.", admin_note_long: "Not en fazla 2000 karakter olabilir.", assistant_unavailable: "Asistan şu an yanıt veremiyor. Biraz sonra tekrar dene.", assistant_quota: "Bu ayki asistan mesaj hakkın doldu.", assistant_invalid: "Mesaj gönderilemedi. Sayfayı yenileyip tekrar dene.", message_too_long: "Mesaj çok uzun. Daha kısa yazar mısın?", attachment_required: "Bu grupta her harcamaya belge (fiş ya da fatura) eklenmesi gerekiyor.", email_unavailable: "E-posta ile parola sıfırlama şu an açık değil.", email_send_failed: "E-posta gönderilemedi. Biraz sonra tekrar dene.", link_invalid: "Bu bağlantı artık geçerli değil. Yeni bir bağlantı iste.",
     generic: "Bir şeyler ters gitti. Biraz sonra tekrar dener misin?", network: "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
     auth_required: "Devam etmek için giriş yapmalısın.", forbidden: "Bu işlem için yetkin yok.", not_found: "Bulunamadı ya da erişimin yok.", rate_limited: "Çok fazla deneme oldu. Birkaç dakika sonra tekrar dene.",

@@ -278,8 +278,11 @@ export async function deleteReceiptAction(groupId: string, receiptId: string) {
 export async function createRuleAction(groupId: string, input: unknown) {
   return run(async () => {
     const id = await uid();
-    await recurring.createRule(groupId, id, input);
+    const ruleId = await recurring.createRule(groupId, id, input);
     await recurring.runRecurring(undefined, groupId);
+    // Başlangıç tarihi bugün ya da geçmişteyse ilk harcama hemen oluşur: kullanıcı onu görsün diye kimliğini döndür.
+    const first = await pool.query(`select expense_id from recurring_runs where rule_id=$1 and expense_id is not null order by created_at limit 1`, [ruleId]);
+    return { ruleId, expenseId: (first.rows[0]?.expense_id as string | undefined) ?? null };
   }, g(groupId));
 }
 export async function updateRuleAction(groupId: string, ruleId: string, input: unknown) {

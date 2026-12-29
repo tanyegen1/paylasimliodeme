@@ -95,7 +95,11 @@ export function RuleForm({ groupId, members, meId, today, currency, groupType }:
       e.preventDefault();
       if (!f.variable && !amount) return setError(t("errors.amount_required"));
       if (f.participantIds?.length === 0) return setError(t("recurring.whoPick"));
-      run(() => createRuleAction(groupId, { ...f, amount, variable: undefined, participantIds: f.participantIds ?? [] }), () => { setF({ ...f, title: "", amount: "" }); router.refresh(); });
+      // Kaydedilince: ilk harcama oluştuysa grubun harcama listesine (yeni kayıt vurgulu), oluşmadıysa bu sayfanın üstündeki listeye; kısa "Kaydedildi" bildirimiyle.
+      run(() => createRuleAction(groupId, { ...f, amount, variable: undefined, participantIds: f.participantIds ?? [] }), (d) => {
+        setF({ ...f, title: "", amount: "" });
+        router.push(d.expenseId ? `/groups/${groupId}?toast=recurring_added&hl=${d.expenseId}#hl-item` : `/groups/${groupId}/recurring?toast=recurring_saved&hl=${d.ruleId}#hl-item`);
+      });
     }}>
       <h2>{t("recurring.new")}</h2>
       <div className="flex flex-wrap gap-2">{presets.map((p) => { const title = names[p.key]; return <button type="button" key={p.key} className={`chip ${f.title === title ? "chip-on" : ""}`} onClick={() => setF({ ...f, title, category: p.category, variable: p.variable, frequency: p.frequency ?? f.frequency })}><span aria-hidden>{CATEGORY_EMOJI[p.category]}</span>{title}</button>; })}</div>
@@ -137,7 +141,7 @@ export function RuleForm({ groupId, members, meId, today, currency, groupType }:
   );
 }
 
-export function RuleRow({ groupId, rule, members, canEdit }: { groupId: string; rule: Rule; members: M[]; canEdit: boolean }) {
+export function RuleRow({ groupId, rule, members, canEdit, highlight = false }: { groupId: string; rule: Rule; members: M[]; canEdit: boolean; highlight?: boolean }) {
   const [open, setOpen] = useState(false);
   const [f, setF] = useState({
     title: rule.title, amount: rule.amount_minor ? minorToInput(rule.amount_minor) : "", payerMemberId: rule.payer_member_id,
@@ -153,7 +157,7 @@ export function RuleRow({ groupId, rule, members, canEdit }: { groupId: string; 
     ? members.filter((m) => rule.participant_member_ids!.includes(m.id)).map((m) => m.name).join(", ") || t("recurring.everyone")
     : t("recurring.everyone");
   return (
-    <li className={`card grid gap-2 ${rule.active ? "" : "opacity-70"}`}>
+    <li id={highlight ? "hl-item" : undefined} className={`card grid scroll-mt-24 gap-2 ${rule.active ? "" : "opacity-70"} ${highlight ? "ring-2 ring-brand-500" : ""}`}>
       <div className="row">
         <p className="font-semibold"><span aria-hidden>{CATEGORY_EMOJI[rule.category as Category] ?? "🧾"}</span> {rule.title}</p>
         <p className="font-bold">{rule.amount_minor ? formatMoney(rule.amount_minor, rule.currency) : <Badge tone="warn">{t("recurring.variableShort")}</Badge>}</p>

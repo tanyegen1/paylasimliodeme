@@ -27,7 +27,7 @@ type Tab = (typeof TABS)[number] | "settings";
 /** Eski bağlantılar (bildirimler, e-postalar) yeni sekmelere yönlenir. */
 const ALIAS: Record<string, Tab> = { summary: "expenses", expenses: "expenses", balances: "settle", payments: "settle", settle: "settle", members: "people", people: "people", settings: "settings" };
 
-export default async function GroupPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; deleted?: string }> }) {
+export default async function GroupPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string; deleted?: string; hl?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
   const user = await requireUser(`/groups/${id}`);
@@ -181,7 +181,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
             <h3 className="mb-2 px-1 text-[13px] font-bold text-ink-mute">{d.date === "draft" ? t("expenses.waiting") : formatDate(d.date)}</h3>
             <ul className="card divide-y divide-paper-line/80 !p-1">
               {d.items.map((e) => (
-                <li key={e.id}>
+                <li key={e.id} id={e.id === sp.hl ? "hl-item" : undefined} className={e.id === sp.hl ? "scroll-mt-24 rounded-2xl ring-2 ring-brand-500" : undefined}>
                   <Link href={e.status === "draft" ? `/groups/${id}/expenses/${e.id}/edit` : `/groups/${id}/expenses/${e.id}`} className="flex items-center gap-3 rounded-2xl px-3 py-3 transition hover:bg-paper">
                     <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-paper text-[22px]">{CATEGORY_EMOJI[e.category as Category] ?? "🧾"}</span>
                     <span className="min-w-0 flex-1">
